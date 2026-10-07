@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "seed": 4281,
+  "asset": {
+    "mesh_rotation_degrees_xyz": [0.0, 0.0, 0.0],
+    "smooth_shading": true
+  },
+  "fixed_scene": {
+    "dragon_base_color_linear_rgb": [0.45, 0.60, 0.85],
+    "floor_base_color_linear_rgb": [0.55, 0.55, 0.55],
+    "floor_roughness": 0.5,
+    "floor_size": 200.0,
+    "sensor_width_mm": 36.0
+  },
+  "sampling": {
+    "camera_azimuth_degrees": [0.0, 360.0],
+    "camera_elevation_degrees": [12.0, 50.0],
+    "ood_camera_elevation_degrees": [60.0, 70.0],
+    "camera_radius": [3.4, 4.8],
+    "focal_length_mm": [36.0, 54.0],
+    "ambient_strength": [0.10, 0.35],
+    "roughness": [0.20, 0.85],
+    "light_count": [1, 4],
+    "light_azimuth_degrees": [0.0, 360.0],
+    "light_elevation_degrees": [20.0, 75.0],
+    "light_radius": [2.0, 4.0],
+    "light_energy_watts": [45.0, 180.0],
+    "light_size": [0.40, 1.20],
+    "light_color_min_channel": 0.75,
+    "camera_frame_margin": 0.03,
+    "camera_min_bbox_fraction": 0.35,
+    "max_camera_attempts": 1000
+  },
+  "render": {
+    "resolution": 512,
+    "samples": 128,
+    "noise_threshold": 0.01,
+    "denoise": true,
+    "view_transform": "AgX",
+    "look": "AgX - Base Contrast",
+    "exposure": 0.0,
+    "color_depth": "16",
+    "file_format": "PNG"
+  }
+}

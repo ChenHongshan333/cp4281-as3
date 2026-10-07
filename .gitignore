@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.scratch_test/
+assets/
+data/
+outputs/
+checkpoints/
