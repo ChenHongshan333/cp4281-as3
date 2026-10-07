@@ -2,7 +2,7 @@
   "version": 1,
   "seed": 4281,
   "asset": {
-    "mesh_rotation_degrees_xyz": [0.0, 0.0, 0.0],
+    "mesh_rotation_degrees_xyz": [90.0, 0.0, 0.0],
     "smooth_shading": true
   },
   "fixed_scene": {

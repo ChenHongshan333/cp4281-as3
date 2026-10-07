@@ -156,7 +156,10 @@ def setup_scene(config: dict, mesh_path: Path):
     dragon.data.materials.clear()
     dragon.data.materials.append(dragon_material)
 
-    floor_z = min(corner[2] for corner in dragon.bound_box)
+    # Mesh edits can leave Object.bound_box cached at the source PLY scale.
+    # Place the floor using actual normalized vertices, after updating the scene.
+    bpy.context.view_layer.update()
+    floor_z = min((dragon.matrix_world @ vertex.co).z for vertex in dragon.data.vertices)
     bpy.ops.mesh.primitive_plane_add(size=float(fixed["floor_size"]), location=(0, 0, floor_z))
     floor = bpy.context.object
     floor.name = "Floor"
@@ -273,7 +276,17 @@ def main() -> None:
     scene, dragon, camera, dragon_material = setup_scene(config, mesh_path)
     setup_render(scene, settings)
     backend = configure_device(scene, args.device)
+    bpy.context.view_layer.update()
+    corners = [dragon.matrix_world @ Vector(corner) for corner in dragon.bound_box]
+    geometry = {
+        "dragon_bounds_min": [min(point[axis] for point in corners) for axis in range(3)],
+        "dragon_bounds_max": [max(point[axis] for point in corners) for axis in range(3)],
+        "floor_z": bpy.data.objects["Floor"].location.z,
+        "vertex_count": len(dragon.data.vertices),
+        "face_count": len(dragon.data.polygons),
+    }
     print(f"Mesh: {mesh_path}; vertices: {len(dragon.data.vertices)}; device: {backend}")
+    print(f"Scene geometry: dragon bottom={geometry['dragon_bounds_min'][2]:.6f}; floor z={geometry['floor_z']:.6f}")
     if args.rerender_json:
         apply_record(scene, camera, dragon_material, record)
         render_png(scene, args.output_file)
@@ -300,6 +313,7 @@ def main() -> None:
             "scene_config": config,
             "render_settings": settings,
             "render_device": backend,
+            "scene_geometry": geometry,
         })
         apply_record(scene, camera, dragon_material, record)
         render_png(scene, image_path)
