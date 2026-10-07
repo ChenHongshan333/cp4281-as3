@@ -4,7 +4,7 @@ This README records project progress, decisions, and verification results. See [
 
 ## Current status and immediate next action
 
-Step 2 preparation is complete: the execution plan is chosen, the generator is implemented locally, both resources are present on the cluster, and Cycles detects an allocated CUDA GPU. Step 3 has not started and awaits the user's explicit go-ahead. The generator has only been rendered with a temporary local cube; no dragon images or model training have been completed.
+Step 2 preparation is complete: the execution plan is chosen, the generator is implemented locally, both resources are present on the cluster, and Cycles detects an allocated CUDA GPU. Step 3a (code upload) is complete: the user confirmed the expected remote paths for `generate.py`, `sampler.py`, `scene_config.json`, and `cluster/smoke_test.sh`. Step 3b (five-image smoke rendering) awaits the user's next explicit go-ahead. No dragon images or model training have been completed.
 
 The user has selected cluster rendering and training and created `/home/h/hongshan/cp4281/as3`. The cluster runs Ubuntu 24.04.5 LTS on x86_64 with glibc 2.39. Slurm and Python are on PATH; Blender and the environment-module command are not. The quota query did not provide a numeric personal storage allowance.
 
@@ -12,7 +12,21 @@ Both approved archives have been downloaded and extracted. The user reported `bl
 
 The explicit `gpu:a100-40:1` check succeeded on `xgph13`: NVIDIA driver 580.178.04, physical A100 80GB PCIe, and an allocated `NVIDIA A100 80GB PCIe MIG 3g.40gb` instance with approximately 40 GB usable GPU memory. Blender 5.0.1 (build hash `a3db93c5b259`) detected this instance as both CUDA and OptiX and exited normally. A HIPEW initialization warning did not prevent this CUDA detection. Actual GPU rendering remains to be verified by the smoke test. Use Slurm compute jobs for Blender execution, with the tested typed GPU request. See [cluster/check_cuda.sh](cluster/check_cuda.sh) and the [official Slurm GRES documentation](https://slurm.schedmd.com/gres.html).
 
-When the user authorizes Step 3, first transfer `generate.py`, `sampler.py`, and `scene_config.json` from the local workspace to the remote project. Then render the assignment's five-image smoke test at 64×64, four samples, and no denoising, using CUDA. Inspect the dragon orientation, floor, framing, and saved metadata before any full-quality pilot. No new resource downloads are needed for this smoke test.
+Completed upload procedure: transfer `generate.py`, `sampler.py`, `scene_config.json`, `README.md`, and the `cluster/` helper directory from the local workspace to the remote project. The command was supplied for the user's local Windows PowerShell, where the SSH alias is configured:
+
+```powershell
+cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
+scp -r generate.py sampler.py scene_config.json README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+The user confirmed file presence using this cluster Linux command. The listing reported approximately 15 KB for the generator, 5.1 KB for the sampler, 1.3 KB for the config, and 620 bytes for the smoke-test script:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+ls -lh generate.py sampler.py scene_config.json cluster/smoke_test.sh
+```
+
+The next substep, after the user's go-ahead, is to run the five-image smoke test using [cluster/smoke_test.sh](cluster/smoke_test.sh). It uses CUDA, 64×64 resolution, four samples, and no denoising. Output locations are `data/smoke/pilot/images/`, `data/smoke/pilot/metadata/`, and `outputs/smoke/render.log`. The script is uploaded but has not been executed. Inspect dragon orientation, floor, framing, and JSON records before proceeding to full-quality pilots. No new resource downloads are required for this smoke test.
 
 The assistant currently cannot connect using the user's local SSH alias, so remote checks are being performed through commands run by the user. Agree on project and data locations after checking quota and software availability. `Select-String` is a Windows PowerShell command and should not be run in the cluster's Linux shell.
 
@@ -37,7 +51,7 @@ Start each subsequent step only after the user's explicit go-ahead. Update this 
 |---|---|---|
 | 1 | Inspect the local environment | Completed on 2026-10-07 |
 | 2 | Choose execution locations and prepare the generator | Preparation completed on 2026-10-07; cluster CUDA detection verified |
-| 3 | Run the dragon smoke test and calibration pilots | Not started |
+| 3 | Run the dragon smoke test and calibration pilots | In progress: 3a upload complete; 3b smoke rendering awaits go-ahead |
 | 4 | Generate the final dataset and verify JSON re-rendering | Not started |
 | 5 | Implement encoding, downsampling, and caches | Not started |
 | 6 | Implement and train both models | Not started |
@@ -77,6 +91,7 @@ The local GPU is near the assignment's 8 GB minimum. CPU rendering was verified 
 | `cluster/setup_resources.sh` | Approved remote downloads, Blender checksum verification, archive extraction, and basic resource checks |
 | `cluster/check_blender.sh` | Check Blender startup and report GPU/driver information on a Slurm compute node |
 | `cluster/check_cuda.sh` | Request an A100 resource and check NVIDIA visibility and Cycles CUDA detection |
+| `cluster/smoke_test.sh` | Run five 64×64 CUDA renders and preserve the render log |
 
 Sampling ranges are provisional and have not passed exposure calibration. The current OOD choice changes camera elevation from the training range of 12°–50° to 60°–70°; other sampling ranges stay the same.
 
@@ -93,7 +108,7 @@ Verification completed on 2026-10-07:
 
 The cube check verifies the program flow only. The required dragon smoke test, exposure pilots, and five final training-sample re-render checks remain outstanding.
 
-The upcoming dragon smoke test will run on the cluster using the extracted full-resolution mesh and CUDA. Its commands will be provided only when the user starts Step 3.
+The upcoming dragon smoke test will run on the cluster using the extracted full-resolution mesh and CUDA. Code transfer is confirmed; smoke-test execution awaits the user's next go-ahead.
 
 ## Downloads and installation policy
 
@@ -112,7 +127,7 @@ Blender source: [official Blender 5.0 release directory](https://download.blende
 
 ## Outstanding decisions
 
-- After the user's go-ahead, transfer the generator files and run the real dragon smoke test on CUDA.
+- After the user's next go-ahead, run the real dragon smoke test on CUDA.
 - Choose the full dataset location and clarify applicable storage policy before the full dataset render.
 - Confirm storage quota and available space for the dataset, caches, checkpoints, and videos.
 - Validate dragon orientation, floor placement, framing, and the render device with the real mesh.
