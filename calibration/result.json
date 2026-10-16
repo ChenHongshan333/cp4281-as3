@@ -1,0 +1,44 @@
+{
+  "status": "complete",
+  "completed_date": "2026-10-15",
+  "run_name": "pilot_final",
+  "config_file": "calibration/scene_config.json",
+  "config_sha256": "d04aa0ba86b18dd93a4248131f249d930eac2be37e4569917e4d9d445780f9f6",
+  "source_data_root": "/home/h/hongshan/cp4281/as3/data/pilot_01",
+  "source_artifact_root": "outputs/smoke_review/pilot_final",
+  "sample_ids": {
+    "split": "pilot",
+    "start": 0,
+    "count": 200
+  },
+  "statistics": {
+    "image_count": 200,
+    "median_image_mean": 0.5888521535867237,
+    "p05_image_mean": 0.4441870627947047,
+    "p95_image_mean": 0.6560167769673899,
+    "min_image_mean": 0.3761508905330307,
+    "max_image_mean": 0.6839767258397842,
+    "images_with_more_than_1pct_saturated_values": 0,
+    "fraction_of_images_with_more_than_1pct_saturated_values": 0.0,
+    "light_count_histogram": {
+      "1": 54,
+      "2": 32,
+      "3": 51,
+      "4": 63
+    },
+    "max_camera_attempts": 3
+  },
+  "numeric_target_checks": {
+    "median_mean_in_0.40_to_0.60": true,
+    "p05_mean_at_least_0.20": true,
+    "p95_mean_at_most_0.80": true,
+    "fraction_of_saturated_images_at_most_0.01": true
+  },
+  "minimum_200_images_pass": true,
+  "visual_review_pass": true,
+  "visual_review_record": "outputs/smoke_review/pilot_final/visual_review.json",
+  "reviewed_unique_preview_count": 34,
+  "extension_record": "outputs/smoke_review/pilot_final/extension_manifest.json",
+  "formal_dataset_generated": false,
+  "mesh_sha256": "fea87ff48f2aba22fb53e7b67c3ff3f7b8c2a3b3a0653af62c48bba67c6d5744"
+}
