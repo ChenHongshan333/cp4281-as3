@@ -1,0 +1,276 @@
+{
+  "completed_at_utc": "2026-10-18T10:56:53.826850+00:00",
+  "cuda": {
+    "device": "NVIDIA A100-PCIE-40GB",
+    "runtime": "12.8",
+    "total_memory_bytes": 42404806656
+  },
+  "formal_test_evaluation_started": false,
+  "host": "xgpg6",
+  "inference": {
+    "attention_backend": "auto",
+    "batch_size": 8,
+    "deterministic_algorithms": true,
+    "dtype": "float32",
+    "tf32": false
+  },
+  "job_id": "971044",
+  "loss_weights": {
+    "backbone": {
+      "bytes": 553433881,
+      "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
+    },
+    "calibration": {
+      "bytes": 7289,
+      "sha256": "a78928a0af1e5f0fcb1f3b9e8f8c3a2a5a3de244d830ad5c1feddc79b8432868"
+    }
+  },
+  "metric_spec": {
+    "aggregation": "arithmetic mean of per-image scores; equal weight per image",
+    "image_size": 128,
+    "input": "cached uint8 RGB / 255, float32 BCHW; no augmentation/color transform",
+    "lpips": {
+      "arithmetic": "float32",
+      "input_mapping": "2*x-1",
+      "net": "vgg",
+      "report": "raw distance per image, without the training loss coefficient 0.15",
+      "version": "0.1",
+      "weights": "previously approved offline files"
+    },
+    "prediction": "selected EMA, eval mode, float32, no autocast, no clipping or quantization",
+    "psnr": {
+      "data_range": 1.0,
+      "identity_cap_db": 120.0,
+      "mse_dtype": "float64",
+      "mse_floor": 1e-12,
+      "spatial_channels": "one MSE over all RGB pixels per image"
+    },
+    "selection": "validation only; earliest step attaining the maximum recorded PSNR",
+    "ssim": {
+      "K1": 0.01,
+      "K2": 0.03,
+      "arithmetic": "float64; per-channel SSIM then RGB mean; 5-pixel valid crop",
+      "data_range": 1.0,
+      "gaussian_weights": true,
+      "implementation": "skimage.metrics.structural_similarity",
+      "sigma": 1.5,
+      "use_sample_covariance": false,
+      "win_size": 11
+    },
+    "torch_numpy_psnr_absolute_tolerance_db": 1e-08,
+    "validation_reproduction_absolute_tolerance_db": 0.0001,
+    "version": "rgb128_metrics_v1"
+  },
+  "models": {
+    "film_conv": {
+      "absolute_delta_db": 0.0,
+      "checkpoint": "/home/h/hongshan/cp4281/as3/checkpoints/film_conv_v1/best_step_00022000.pt",
+      "numpy_validation_psnr": 32.313425632126105,
+      "parameter_count": 17466499,
+      "recomputed_validation_psnr": 32.313425632126105,
+      "recorded_validation_psnr": 32.313425632126105,
+      "repeated_forward_exact": true,
+      "sha256": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+      "step": 22000,
+      "torch_numpy_per_image_max_delta_db": 7.105427357601002e-15,
+      "training_job_id": "969359",
+      "validation_images": 1000,
+      "validation_prefix_metrics": {
+        "lpips": [
+          0.1084526851773262,
+          0.12013433873653412,
+          0.0758044421672821,
+          0.048076044768095016,
+          0.04097388684749603,
+          0.06071671098470688,
+          0.036870308220386505,
+          0.054622575640678406
+        ],
+        "mean": {
+          "lpips": 0.06820637406781316,
+          "psnr": 31.856261567683838,
+          "ssim": 0.9370275076115281
+        },
+        "psnr": [
+          26.159199172705755,
+          28.08487234506226,
+          31.24354965833255,
+          34.11404855834633,
+          35.23626162812268,
+          32.6592799450901,
+          33.72056896028665,
+          33.632312273524406
+        ],
+        "sample_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "scope": "validation prefix only; not E1/test results",
+        "ssim": [
+          0.8880587510563028,
+          0.8869416617759168,
+          0.9537906139212868,
+          0.9551024253799886,
+          0.9628433442033009,
+          0.9491188148575412,
+          0.9541387816709171,
+          0.94622566802697
+        ]
+      },
+      "weights": "EMA"
+    },
+    "query_token": {
+      "absolute_delta_db": 0.0,
+      "checkpoint": "/home/h/hongshan/cp4281/as3/checkpoints/query_token_v1/best_step_00040000.pt",
+      "numpy_validation_psnr": 38.39337414226308,
+      "parameter_count": 24693040,
+      "recomputed_validation_psnr": 38.39337414226308,
+      "recorded_validation_psnr": 38.39337414226308,
+      "repeated_forward_exact": true,
+      "sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+      "step": 40000,
+      "torch_numpy_per_image_max_delta_db": 1.4210854715202004e-14,
+      "training_job_id": "969358",
+      "validation_images": 1000,
+      "validation_prefix_metrics": {
+        "lpips": [
+          0.030674686655402184,
+          0.05887507274746895,
+          0.02064843662083149,
+          0.02113872393965721,
+          0.01525111310184002,
+          0.02653072029352188,
+          0.019410695880651474,
+          0.021394032984972
+        ],
+        "mean": {
+          "lpips": 0.02674043527804315,
+          "psnr": 37.441444091671315,
+          "ssim": 0.9736316599620858
+        },
+        "psnr": [
+          35.52266038552299,
+          34.22737640100406,
+          37.89275188041148,
+          38.18624896101989,
+          39.90324804875685,
+          36.22089812770238,
+          39.07573807925893,
+          38.50263084969393
+        ],
+        "sample_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "scope": "validation prefix only; not E1/test results",
+        "ssim": [
+          0.9636922244638102,
+          0.9552129581232095,
+          0.9831900099613063,
+          0.97436716265385,
+          0.9821508575224381,
+          0.9741433182870803,
+          0.9803436509273015,
+          0.97595309775769
+        ]
+      },
+      "weights": "EMA"
+    }
+  },
+  "new_downloads": false,
+  "optimizer_created": false,
+  "parameter_updates": 0,
+  "peak_cuda_allocated_bytes": 525702144,
+  "predictions_saved": false,
+  "protected_inputs_unchanged": true,
+  "protected_sha256": {
+    ".cache-training/torch/hub/checkpoints/vgg16-397923af.pth": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0",
+    "/home/h/hongshan/miniconda3/envs/vipe/lib/python3.10/site-packages/lpips/weights/v0.1/vgg.pth": "a78928a0af1e5f0fcb1f3b9e8f8c3a2a5a3de244d830ad5c1feddc79b8432868",
+    "cache_data.py": "cbf04de1f360a95c6e36f2a29e2dc5f2516d6888da24803095947f05a42b0012",
+    "calibration/scene_config.json": "d04aa0ba86b18dd93a4248131f249d930eac2be37e4569917e4d9d445780f9f6",
+    "checkpoints/film_conv_v1/best_step_00022000.pt": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+    "checkpoints/film_conv_v1/last_invocation.json": "51e8cd6d5d849a299f1ac08e11bdfe5de354d0fdc1c65d7065cf24cdfa3197cb",
+    "checkpoints/film_conv_v1/run.json": "4092c551847c1fd12783c817c53424a8bf2cfc8653f797fcd1fc34718987c00e",
+    "checkpoints/query_token_v1/best_step_00040000.pt": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+    "checkpoints/query_token_v1/last_invocation.json": "4cbc97429e9216cc08d9285919d06310a625b37bac9539586940952d5e2b8edd",
+    "checkpoints/query_token_v1/run.json": "98048a4a366d910b6b842d93f8099cd35727945ef041d0a20a2b47f1983edbd2",
+    "data/cache128/contract.json": "b3afa8354195b72315fb6be340ef8590ed2fe20bb7b9527a4ef57165a1d73e98",
+    "data/cache128/manifest.json": "ba78a10b5922b59d519964772ffeb2bc958b41ffc218c5aae8118bebd8d6c2f1",
+    "data/cache128/validation/images.npy": "6c80d25b89fbc5980de830b37d1f6d266df6f209dfcdf5621f563ef36e34f2e4",
+    "data/cache128/validation/inputs.npy": "892dfc3256bc81089fcd45fd6193911baf703e7cb00a635c1bf9d5fcc9612a3c",
+    "data/cache128/validation/manifest.json": "fc0e5b2b1af7cab789d35bd8947e9dff74b030d6fef1dc9e845b72f7cce3f516",
+    "data/cache128/validation/sources.json": "7b6bad431a9ed559f27c9b3cb64ee864ebaeb7f64b569c0f154aacbc9e447e85",
+    "encoding.py": "35070a10b75a806bd258112a94880e308fa3fd78da76a6106002f9e2c3990e92",
+    "models/__init__.py": "5d7cb7329729723aaaeddb26f72fb74ebac4a36bfb6d70fe77a407cd91158fdf",
+    "models/film_conv.py": "8ba79c69a78ffe910d19139bed16783f627bb78234cbd4d4b8f54ce02f92430c",
+    "models/query_token.py": "7ace75e9b9047f2ea2a0b52d22a3d0b2461b02999a8ed40702788805d86cd554",
+    "preprocessing.py": "9ff345e39f0aeab7230f3915516f37163a442b4e3789dbf44eada8abea7a921e",
+    "report/training_completion_969358_969359.reported.json": "9dd75ab736189fd0ee0e2cd9d2d00c3bcf7312a471777ec75ca0885d6e82716a",
+    "train.py": "6269491ba91d15379d4076deb34da3e0f5d482bb615f4e835f6a2632284f4eb7",
+    "training/__init__.py": "8a360e2df70bc8d79c157af2f0c6dcf55d103b9e0207b1a2d2f64ffeb78c95f3",
+    "training/config.py": "5537d026749c4430af003a98380c22d6d4e554dbe5fc9bddc584b6f4a3019fa5",
+    "training/core.py": "84adca3e05e6f8ddd737d56844ca1e0c1f7d02a8091d2265350c6c2dff78aa5a",
+    "training/data.py": "29cccb3198a36aac55312bc6a3f537b5b51454a3c40d7cecfedb966c61eda65d",
+    "training/loss.py": "4cfd6143c295f5e837b8425dfb948511f3a2d1c8c4c0c12f285c82d7987f633b",
+    "training/runner.py": "932e94125ac457d04e2e688795a195403d87a39b548e04d6208bf59234874d96"
+  },
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "python_version": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "source_sha256": {
+    "cluster/check_evaluation.py": "c6e8ec43c2a436f2cd966b7305891c6c39559b35224dcf871831d0783f5338e2",
+    "evaluation/__init__.py": "037a4fe81efaffbeb70b96ac57b70e26d47b7b566e16a6a5bab3bea38875ee99",
+    "evaluation/metrics.py": "c83d6af2a6a74a0497a15428c1ccfebe477dfda65ad3bb778559b3d2fb330a3f",
+    "evaluation/protocol.py": "48ca02505c9f93456b39095355e7d4967327132b339de5e34263bf75c50cc05e",
+    "tests/test_evaluation.py": "cb4301aa79df8037b80409b92d195e980556dc8d3456624c4fd97c21d0845c31"
+  },
+  "splits_read": [
+    "validation"
+  ],
+  "status": "PASS",
+  "synthetic_lpips": {
+    "different": [
+      1.0985877513885498
+    ],
+    "identical": [
+      0.0
+    ]
+  },
+  "test_ood_read": false,
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 15,
+    "skipped": 0
+  },
+  "validation_cache_identity": {
+    "contract_sha256": "b3afa8354195b72315fb6be340ef8590ed2fe20bb7b9527a4ef57165a1d73e98",
+    "rows_used": 1000,
+    "sha256": {
+      "images.npy": "6c80d25b89fbc5980de830b37d1f6d266df6f209dfcdf5621f563ef36e34f2e4",
+      "inputs.npy": "892dfc3256bc81089fcd45fd6193911baf703e7cb00a635c1bf9d5fcc9612a3c",
+      "sources.json": "7b6bad431a9ed559f27c9b3cb64ee864ebaeb7f64b569c0f154aacbc9e447e85"
+    },
+    "split": "validation"
+  },
+  "versions": {
+    "lpips": "0.1.4",
+    "numpy": "2.1.2",
+    "scikit-image": "0.25.2",
+    "scipy": "1.15.1",
+    "torch": "2.7.0+cu128",
+    "torchvision": "0.22.0+cu128"
+  }
+}

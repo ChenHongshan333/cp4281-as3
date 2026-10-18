@@ -1,0 +1,330 @@
+{
+  "artifact_bytes": 5296021,
+  "checkpoint_files_opened": false,
+  "completed_at_utc": "2026-10-18T12:20:09.787523+00:00",
+  "contract_sha256": "67e8300b99d60bd09da4d87406dbe5a5e245f5d1a9789add18b37533da977d0f",
+  "host": "xcnz5",
+  "image_metrics_recomputed": false,
+  "job_id": "971455",
+  "manifest_sha256": "a9f570632be0c6eda8c794801250c9e00229226e2a8728412fc150863e0dbfa7",
+  "model_forward_calls": 0,
+  "native_triptych_count": 24,
+  "new_downloads": false,
+  "output_directory": "/home/h/hongshan/cp4281/as3/outputs/qualitative/e3_v1",
+  "page_png_count": 6,
+  "parameter_updates": 0,
+  "pdf_count": 2,
+  "png_roundtrip_exact": true,
+  "protected_inputs_unchanged": true,
+  "protected_sha256": {
+    "cluster/check_evaluation.py": "c6e8ec43c2a436f2cd966b7305891c6c39559b35224dcf871831d0783f5338e2",
+    "cluster/evaluate_metrics.py": "440198eab7d8e8fcd4294189f503a44f438a63dd76175805751dc4a9bf49ef8f",
+    "cluster/make_qualitative.py": "372bee38cc6be5ca03028dcf6ba407f0f81ee467a6e310b7743e65fb555d60f4",
+    "data/cache128/test/images.npy": "9906c4d06e766653377b55703a661daf6a0a46a2b889151f808dc6042cece3eb",
+    "evaluation/__init__.py": "037a4fe81efaffbeb70b96ac57b70e26d47b7b566e16a6a5bab3bea38875ee99",
+    "evaluation/artifacts.py": "02e204d0e6d233c0385cb596c4690b2b0d25846a274fe19bd119bc90bfd324fe",
+    "evaluation/baselines.py": "a2f19e01a29eb008ff78a446629077c1ed3574d5511afd6fe4424a9769122fb7",
+    "evaluation/data.py": "d58eb1dabc4afcc189ac93f0c984cbb8c4b9e2b300f6c90d618e60676acb43cb",
+    "evaluation/metrics.py": "c83d6af2a6a74a0497a15428c1ccfebe477dfda65ad3bb778559b3d2fb330a3f",
+    "evaluation/protocol.py": "48ca02505c9f93456b39095355e7d4967327132b339de5e34263bf75c50cc05e",
+    "evaluation/qualitative.py": "463d6e406dd84be0bcee888a8851e68dff43a1b094ffff7fd6595f9171580d02",
+    "evaluation/run_protocol.py": "6143ec59067295e1551218c01dd29976852240f23288e9dd728c765b8a69e4ed",
+    "evaluation/runner.py": "5f3bf7ae56a3621ecb22841431c0d659aab07848874f93780abc806f2ce47050",
+    "outputs/evaluation/formal_v1/contract.json": "41fb64bc559074b081ed2e9370460f104ba6597506f58001ce33ef67029ae95c",
+    "outputs/evaluation/formal_v1/film_conv/test/manifest.json": "1da20cdea3327901e08f432df19bf80b051404fbf1f35c5f586b78b0735b8923",
+    "outputs/evaluation/formal_v1/film_conv/test/per_image.json": "7f68558a0f221dc17686897e28af5f1dbf4d72f2b309780a139f649898867e06",
+    "outputs/evaluation/formal_v1/film_conv/test/predictions.npy": "3093d7c06414d2c3ee13b3b8102678acae7ef477050e843a742a91c598d19265",
+    "outputs/evaluation/formal_v1/manifest.json": "b8ae04fece5809389b67ebe1440ef6b1093bd4e91488ceea1041a2b25a19604d",
+    "outputs/evaluation/formal_v1/query_token/test/manifest.json": "a8a7244d4d363174773222d1204804c78b6d3614c56b71c24583ea8ca4a1b8b7",
+    "outputs/evaluation/formal_v1/query_token/test/per_image.json": "643a087d77af9287a8f2ea0408af726b0588faaf070a74feab108920a2df2b53",
+    "outputs/evaluation/formal_v1/query_token/test/predictions.npy": "01d7b84e8d35d13f4580c931e5e3d2a3b8f8861d60adeedd1a513cf36a5a0208",
+    "outputs/evaluation/formal_v1/summary.json": "d1895249c4101f4c774bd34fc1e508282f1c5fb5012abdec72badef8d04c3ec7",
+    "report/evaluation_metrics_971300.reported.json": "781d3e081165ba839b571d046fde6355ff8c9d6e381e71ab20bf4addf2979872",
+    "tests/test_evaluation.py": "cb4301aa79df8037b80409b92d195e980556dc8d3456624c4fd97c21d0845c31",
+    "tests/test_evaluation_run.py": "e43295f2a097553e47e8d6149ebee1ad5260ab1d67b81de68ff0679fbb920e13",
+    "tests/test_qualitative.py": "7a25bd1b380a671322f5667705182a81644b5defafd28c01ad60810ead17ff0d"
+  },
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "qualitative_spec": {
+    "common_random_ids": [
+      734,
+      61,
+      34,
+      405,
+      119,
+      621,
+      367,
+      995
+    ],
+    "display": "RGB uint8, floor(255*x+0.5); original metrics/predictions unchanged",
+    "error": "clip(4*abs(float32_prediction - float32_cached_uint8/255),0,1); no per-image rescaling",
+    "native_triptych_shape": [
+      128,
+      384,
+      3
+    ],
+    "overlap": "retain any random/worst overlap; no resampling",
+    "page_contents": [
+      "random IDs 1-4",
+      "random IDs 5-8",
+      "4 worst IDs"
+    ],
+    "page_size": [
+      1280,
+      1810
+    ],
+    "page_zoom": "3x nearest; no crop, flip, smoothing or color transform",
+    "pages_per_model": 3,
+    "panels": [
+      "ground truth",
+      "prediction",
+      "absolute error x4"
+    ],
+    "random_seed": 4281,
+    "random_selection": "Python Random(4281).sample(range(1000),8); fixed before viewing images",
+    "scope": "E3; test only; reuse evaluation 971300",
+    "version": "e3_v1",
+    "worst_count_per_model": 4,
+    "worst_order": "lowest saved test PSNR; sample_id breaks ties"
+  },
+  "reused_outputs": false,
+  "selection": {
+    "film_conv": {
+      "overlap_ids": [],
+      "random_ids": [
+        734,
+        61,
+        34,
+        405,
+        119,
+        621,
+        367,
+        995
+      ],
+      "rows": {
+        "random": [
+          {
+            "light_count": 1,
+            "lpips": 0.06749282032251358,
+            "psnr": 30.44602198864071,
+            "sample_id": 734,
+            "ssim": 0.9246692054807738
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.10152344405651093,
+            "psnr": 30.519024301394193,
+            "sample_id": 61,
+            "ssim": 0.9364507400277985
+          },
+          {
+            "light_count": 2,
+            "lpips": 0.033529434353113174,
+            "psnr": 33.289583150058284,
+            "sample_id": 34,
+            "ssim": 0.9594704962941152
+          },
+          {
+            "light_count": 4,
+            "lpips": 0.04921481013298035,
+            "psnr": 33.35514666200473,
+            "sample_id": 405,
+            "ssim": 0.9497534650000138
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.056635063141584396,
+            "psnr": 31.400937014684512,
+            "sample_id": 119,
+            "ssim": 0.9559346269604082
+          },
+          {
+            "light_count": 4,
+            "lpips": 0.04739173874258995,
+            "psnr": 31.91610437914801,
+            "sample_id": 621,
+            "ssim": 0.9513243243851859
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.04170408099889755,
+            "psnr": 30.876651179911946,
+            "sample_id": 367,
+            "ssim": 0.9610377065832899
+          },
+          {
+            "light_count": 1,
+            "lpips": 0.04518928751349449,
+            "psnr": 36.56395184663207,
+            "sample_id": 995,
+            "ssim": 0.9574315778617932
+          }
+        ],
+        "worst": [
+          {
+            "light_count": 2,
+            "lpips": 0.14075644314289093,
+            "psnr": 24.306008147150592,
+            "sample_id": 858,
+            "ssim": 0.8534049844674881
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.11009380221366882,
+            "psnr": 25.66670188927196,
+            "sample_id": 830,
+            "ssim": 0.9069121121106982
+          },
+          {
+            "light_count": 2,
+            "lpips": 0.1052124872803688,
+            "psnr": 25.943383448958425,
+            "sample_id": 514,
+            "ssim": 0.8806400039057914
+          },
+          {
+            "light_count": 4,
+            "lpips": 0.14305832982063293,
+            "psnr": 25.962714279699107,
+            "sample_id": 58,
+            "ssim": 0.8782296555163184
+          }
+        ]
+      },
+      "worst_ids": [
+        858,
+        830,
+        514,
+        58
+      ]
+    },
+    "query_token": {
+      "overlap_ids": [],
+      "random_ids": [
+        734,
+        61,
+        34,
+        405,
+        119,
+        621,
+        367,
+        995
+      ],
+      "rows": {
+        "random": [
+          {
+            "light_count": 1,
+            "lpips": 0.027755141258239746,
+            "psnr": 35.80696166938038,
+            "sample_id": 734,
+            "ssim": 0.9651795955982635
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.03239908069372177,
+            "psnr": 36.37647118075458,
+            "sample_id": 61,
+            "ssim": 0.9672018611639728
+          },
+          {
+            "light_count": 2,
+            "lpips": 0.015092352405190468,
+            "psnr": 37.759784303176,
+            "sample_id": 34,
+            "ssim": 0.9817653111935405
+          },
+          {
+            "light_count": 4,
+            "lpips": 0.020974449813365936,
+            "psnr": 39.12081109474188,
+            "sample_id": 405,
+            "ssim": 0.9762590485917849
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.016049489378929138,
+            "psnr": 40.27553321822322,
+            "sample_id": 119,
+            "ssim": 0.9831790729658815
+          },
+          {
+            "light_count": 4,
+            "lpips": 0.018863046541810036,
+            "psnr": 37.2371534051071,
+            "sample_id": 621,
+            "ssim": 0.9756695428841263
+          },
+          {
+            "light_count": 3,
+            "lpips": 0.016909807920455933,
+            "psnr": 37.41904612479543,
+            "sample_id": 367,
+            "ssim": 0.9854330705589925
+          },
+          {
+            "light_count": 1,
+            "lpips": 0.0176259595900774,
+            "psnr": 41.97341733760191,
+            "sample_id": 995,
+            "ssim": 0.9819498468090707
+          }
+        ],
+        "worst": [
+          {
+            "light_count": 1,
+            "lpips": 0.048045892268419266,
+            "psnr": 31.564400093760597,
+            "sample_id": 657,
+            "ssim": 0.9480358748588597
+          },
+          {
+            "light_count": 1,
+            "lpips": 0.043005745857954025,
+            "psnr": 31.70138240981569,
+            "sample_id": 519,
+            "ssim": 0.9500776235033586
+          },
+          {
+            "light_count": 1,
+            "lpips": 0.07506498694419861,
+            "psnr": 32.16065341659692,
+            "sample_id": 526,
+            "ssim": 0.9522840214283678
+          },
+          {
+            "light_count": 2,
+            "lpips": 0.050512317568063736,
+            "psnr": 32.29752073627081,
+            "sample_id": 923,
+            "ssim": 0.9444437019096993
+          }
+        ]
+      },
+      "worst_ids": [
+        657,
+        519,
+        526,
+        923
+      ]
+    }
+  },
+  "source_sha256": {
+    "cluster/make_qualitative.py": "372bee38cc6be5ca03028dcf6ba407f0f81ee467a6e310b7743e65fb555d60f4",
+    "evaluation/qualitative.py": "463d6e406dd84be0bcee888a8851e68dff43a1b094ffff7fd6595f9171580d02",
+    "tests/test_qualitative.py": "7a25bd1b380a671322f5667705182a81644b5defafd28c01ad60810ead17ff0d"
+  },
+  "status": "PASS",
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 11,
+    "skipped": 0
+  },
+  "versions": {
+    "Pillow": "11.0.0",
+    "matplotlib": "3.9.0",
+    "numpy": "2.1.2"
+  },
+  "visual_review_pending": true
+}

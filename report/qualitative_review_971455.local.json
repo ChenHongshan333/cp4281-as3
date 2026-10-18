@@ -1,0 +1,79 @@
+{
+  "copied_artifacts_modified": false,
+  "formal_evaluation_job_id": "971300",
+  "generation_job_id": "971455",
+  "image_metrics_recomputed": false,
+  "integrity": {
+    "all_24_page_triptychs_match_native_at_3x": "PASS",
+    "artifact_bytes": 5296021,
+    "common_random_ground_truth_identical": "PASS",
+    "contract_hash_verified": "67e8300b99d60bd09da4d87406dbe5a5e245f5d1a9789add18b37533da977d0f",
+    "listed_file_hashes_verified": 34,
+    "manifest_hash_verified": "a9f570632be0c6eda8c794801250c9e00229226e2a8728412fc150863e0dbfa7",
+    "png_count": 30,
+    "png_modes_dimensions": "PASS",
+    "total_files": 36
+  },
+  "later_experiments_started": false,
+  "local_directory": "outputs/qualitative_review/e3_v1",
+  "model_forward_calls": 0,
+  "new_downloads_or_installations_during_review": false,
+  "observations": [
+    "On the eight common random test examples, query-token more closely preserves dragon silhouettes, horns/ridges and shading; its error panels are generally darker than FiLM at the shared x4 scale.",
+    "FiLM random examples show softer contours and small details, with broader residuals on the ground, shadows and background (e.g. IDs 734, 61 and 367).",
+    "Query-token worst examples retain overall geometry but show silhouette/detail and cast-shadow discrepancies. ID 526 has conspicuous shadow-boundary residuals; IDs 657 and 519 show lighting-boundary and object-detail residuals.",
+    "FiLM worst examples show stronger blur, silhouette deviations and broad shadow/intensity mismatch; ID 858 has a prominent ground-shadow residual and ID 514 has a large residual near the foreground shadow.",
+    "These are descriptive observations of the fixed E3 selections, not causal architectural claims or new metrics. No sample replacement, test tuning or checkpoint reselection was performed."
+  ],
+  "pdf_content_checks": {
+    "film_conv": {
+      "RGB_image_count": 3,
+      "embedded_pixels_after_declared_placement_match_reviewed_PNGs": [
+        "random_01.png",
+        "random_02.png",
+        "worst_01.png"
+      ],
+      "page_boxes_full_image_placement_and_order": "PASS",
+      "page_count": 3
+    },
+    "query_token": {
+      "RGB_image_count": 3,
+      "embedded_pixels_after_declared_placement_match_reviewed_PNGs": [
+        "random_01.png",
+        "random_02.png",
+        "worst_01.png"
+      ],
+      "page_boxes_full_image_placement_and_order": "PASS",
+      "page_count": 3
+    }
+  },
+  "pdf_method": "Read-only standard-library PDF image-stream decoding with existing Pillow; RGB pixels after declared vertical placement, page boxes and image order verified against reviewed PNGs. No independent PDF renderer was available; no installation performed.",
+  "reviewed_at_utc": "2026-10-18T12:51:39.709252+00:00",
+  "scope": "E3 local transfer integrity and visual review; final report assembly pending",
+  "status": "PASS",
+  "training_started": false,
+  "visual_checks": {
+    "all_six_pages_readable": true,
+    "captions_match_selected_ids_light_counts_and_rounded_metrics": true,
+    "ema_steps_correct_40000_and_22000": true,
+    "fixed_error_gain_and_clipping_labeled": true,
+    "image_content_not_blank_or_corrupt": true,
+    "image_orientation_consistent": true,
+    "no_visible_page_clipping_or_label_overlap": true,
+    "panel_order_correct": true
+  },
+  "visually_reviewed_native_triptychs": [
+    "query_token/native/random_01_id00000734.png",
+    "query_token/native/worst_03_id00000526.png",
+    "film_conv/native/random_01_id00000734.png",
+    "film_conv/native/worst_01_id00000858.png"
+  ],
+  "visually_reviewed_pages": [
+    "query_token/random_01.png",
+    "query_token/random_02.png",
+    "query_token/worst_01.png",
+    "film_conv/random_01.png",
+    "film_conv/random_02.png",
+    "film_conv/worst_01.png"
+  ]
+}

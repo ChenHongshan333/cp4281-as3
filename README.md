@@ -3,7 +3,7 @@
 Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
 See [assignment3.md](assignment3.md) for the full specification.
 
-**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both formal models completed 40k updates (969358/969359, COMPLETED / 0:0). Best validation PSNR: query_token 38.393374 dB, film_conv 32.313426 dB; selected EMA files reported present. Test/OOD, E1-E7, final report formatting and orbit video pending. No packages installed.
+**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both formal models completed 40k updates (969358/969359); readiness passed (971044). E1/E2/E5 passed (971300). Test PSNR: query_token 38.442125 dB, film_conv 32.334418 dB; OOD: 33.056930 / 27.966067 dB. E3 generation and local visual review passed (971455). E4/E6/E7 and final report/video pending. No packages installed.
 
 ## 0. Setup
 
@@ -182,7 +182,7 @@ Final report formatting and distribution figures remain to be assembled from sav
 
 ## Part 2: Train the neural renderer
 
-**Both formal training runs completed 40k updates.** Encoding/preprocessing, model, recovery and resource checks passed (960678/962224/963294/963589/969097/969218); cache job 962507 reports PASS, with final Slurm accounting pending. User-reported jobs 969358/969359 finished COMPLETED / 0:0; best validation PSNRs and selected EMA paths are recorded below. Reuse `vipe` for training and standalone Blender Python/OpenImageIO for preprocessing. Test/OOD and E1-E7 evaluation remain pending.
+**Both formal training runs and E1/E2/E5 completed.** Encoding/preprocessing, model, recovery and resource checks passed (960678/962224/963294/963589/969097/969218); cache job 962507 reports PASS, with final Slurm accounting pending. Formal jobs 969358/969359 and readiness 971044 passed. Evaluation 971300 passed on full test/OOD, including baselines and light-count groups. E3 generation and local visual review passed (971455), reusing saved predictions. E4/E6/E7 remain later steps.
 
 | Assignment section | Planned implementation / required result |
 |---|---|
@@ -190,7 +190,7 @@ Final report formatting and distribution figures remain to be assembled from sav
 | 2.2 Data pipeline | Four full caches built and verified: 12,500 pairs, 40/40 tests (job 962507); Slurm final accounting pending; no augmentation |
 | 2.3 Models | Both passed synthetic checks: Model 1 24,693,040 parameters (job 963294); Model 2 FiLM convolutional decoder 17,466,499 parameters (job 963589), below 50M |
 | 2.4 Training | Complete: both 40000 updates, jobs 969358/969359 COMPLETED / 0:0; best validation PSNR 38.393374 / 32.313426 dB |
-| 2.5 Evaluation | Pending: E1 metrics + mean/nearest baselines; E2 light-count groups; E3 random/worst comparisons; E4 orbit/temporal error; E5 OOD; E6 light permutation; E7 speed, for both models |
+| 2.5 Evaluation | E1/E2/E5 passed (971300). E3 generation and visual review passed (971455). E4/E6/E7 not started |
 | 2.6 Deliverables | Document architectures, training settings/process and all E1-E7 results |
 
 Proceed one authorized step at a time: environment inspection; environment setup if needed (separate installation approval); encoding; caches; models and training/resume smoke checks; training with validation selection; E1-E7 evaluation; final report/video assembly. Wait for the user's explicit authorization before advancing.
@@ -490,6 +490,141 @@ tail -n 20 outputs/training/*_*.log
 ```
 
 Startup success: two recorded job IDs, then logs show the expected config and finite loss at step 1; `PD` means queued, not failed. Formal outputs: `checkpoints/{query_token,film_conv}_v1/` with `run.json`, periodic `latest.pt`/`progress.json`, validation-selected best EMA and final `last_invocation.json`. Completion requires **step 40000 and formal_training_complete=true**, plus Slurm `COMPLETED / 0:0`; an early graceful save exits the batch script with code 3. SSH disconnection after submission does not stop jobs. Keep training source/config files unchanged while jobs run. See [monitoring and recovery](training/README.md#formal-submission-and-recovery).
+
+### Evaluation readiness (passed)
+
+[Checkpoint/metric check](cluster/check_evaluation.py), **validation only**, before opening test/OOD arrays. Verify selected EMA hashes/metadata, all 20 validation records, unchanged training sources/config/runtime/assets and validation-cache identity. Recompute all 1000 validation images per model in float32, batch 8; require PSNR reproduction within **0.0001 dB**, with an independent NumPy per-image PSNR cross-check within **1e-8 dB**. Check PSNR/SSIM/raw LPIPS on the first eight validation rows only. Do not change checkpoint selection or train any parameters.
+
+[Metric contract and remaining evaluation plan](evaluation/README.md): RGB [0,1], per-image float64 PSNR; SSIM Gaussian 11x11, sigma 1.5, range 1, population covariance, RGB mean; offline LPIPS-VGG on 2*x-1 without the training coefficient. [Tests](tests/test_evaluation.py): local 7 passed / 8 skipped, followed by cluster **15/15 with zero skips/failures/errors**. No dependency installation/download was needed.
+
+User-reported **PASS**, job **971044**, **xgpg6 / A100-PCIE-40GB**, Slurm **COMPLETED / 0:0**, elapsed **29 s**. Both selected EMA hashes matched, repeated inference was exact, protected inputs were unchanged, and offline LPIPS checks passed. [Full reported result](report/evaluation_check_971044.reported.json); all five evaluation source hashes, 15 locally available protected-file hashes, metric contract and score arithmetic verified locally. Remote checkpoints/cache files were not independently retrieved.
+
+| Model | Selected EMA step | Recomputed full-validation PSNR | Difference from training record |
+| --- | ---: | ---: | ---: |
+| query_token | 40000 | 38.39337414226308 dB | 0.0 dB |
+| film_conv | 22000 | 32.313425632126105 dB | 0.0 dB |
+
+Maximum per-image Torch/NumPy PSNR differences were **1.42e-14 / 7.11e-15 dB**, respectively. Prefix-eight SSIM/LPIPS values are validation diagnostics only. This readiness job read only validation; no test/OOD access, prediction arrays, optimizer/parameter updates or downloads. The subsequent authorized formal test/OOD evaluation has also completed below.
+
+Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\evaluation .\tests .\cluster .\report .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Reproduction in the **cluster Linux terminal**; job 971044 already passed, no rerun needed:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/evaluation_check
+sbatch --job-name=as3_evalchk --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=16G --time=00:15:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/evaluation_check/check_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/check_evaluation.py"
+# After completion, replace JOBID with the submitted numeric ID:
+cat /home/h/hongshan/cp4281/as3/outputs/evaluation_check/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+```
+
+Success: **PASS**, all 15 tests pass, both selected EMA hashes match and validation PSNRs reproduce; protected inputs unchanged, `test_ood_read=false`, no training/downloads, Slurm **COMPLETED / 0:0**. Job 971044 meets these criteria. Result JSON records checkpoint identities for later evaluation; no image/prediction arrays were written.
+
+### Formal E1/E2/E5 (completed)
+
+User-reported **PASS**, job **971300**, **xgpg2 / A100-PCIE-40GB**, Slurm **COMPLETED / 0:0**, elapsed **1m36s**; **29/29 tests**, zero skips/failures/errors. All eight predictor/split phases completed fresh in this job (1000 test / 500 OOD each, no reused rows). Selected checkpoint hashes match readiness; protected inputs unchanged, no training/downloads or checkpoint reselection. Artifacts: **592,485,565 bytes** under `outputs/evaluation/formal_v1/`, including float32 model predictions for later reuse.
+
+| Split | Predictor | PSNR (dB, higher better) | SSIM (higher better) | LPIPS (lower better) |
+| --- | --- | ---: | ---: | ---: |
+| test | Mean training image | 20.518474 | 0.813536 | 0.408113 |
+| test | Nearest training image | 20.962814 | 0.773760 | 0.236313 |
+| test | Query-token EMA 40k | 38.442125 | 0.975137 | 0.025568 |
+| test | FiLM-conv EMA 22k | 32.334418 | 0.939617 | 0.070650 |
+| ood | Mean training image | 18.249227 | 0.845001 | 0.416844 |
+| ood | Nearest training image | 19.468438 | 0.786239 | 0.280723 |
+| ood | Query-token EMA 40k | 33.056930 | 0.928643 | 0.090520 |
+| ood | FiLM-conv EMA 22k | 27.966067 | 0.887415 | 0.182889 |
+
+Light-count group sizes (1/2/3/4): **test 254/253/264/229**, **OOD 105/128/134/133**, identical for all predictors. Overall scores match count-weighted group means; models outperform both baselines on all three metrics in each split. Query-token leads FiLM on all three; PSNR drops from test to OOD by **5.385196 / 4.368351 dB**, respectively. E3 qualitative evidence is recorded below; orbit/permutation/speed evidence remains pending.
+
+[Full reported JSON](report/evaluation_metrics_971300.reported.json), [overall CSV](report/evaluation_metrics_971300.reported.csv), [light-count CSV](report/evaluation_light_counts_971300.reported.csv). All **12 source hashes**, **28 locally available protected-file hashes**, selected EMA identities, counts and weighted means verified locally. Remote prediction arrays/manifests were not independently retrieved. Contract SHA256: `a8c47e66ae04a5c9f5caf212b865c914c0577cdf6542bf3204bdb8aeb7422896`; final manifest SHA256: `b8ae04fece5809389b67ebe1440ef6b1093bd4e91488ceea1041a2b25a19604d`.
+
+[Runner](cluster/evaluate_metrics.py): fixed **query_token 40k EMA / film_conv 22k EMA**, float32, batch 8, validated metric contract. Evaluate **1000 test / 500 OOD** images, plus two shared baselines fitted only on the 10000 training rows: mean training image and nearest training image by float64 Euclidean distance in fixed 62-D encoding (lowest training ID on ties). Save overall and light-count-group PSNR/SSIM/raw LPIPS, per-image CSV/JSON and unquantized model predictions. No E3 figures, E4 video or E6/E7 runs in this step.
+
+[Protocol, storage and recovery](evaluation/README.md#formal-e1e2e5-completed). Outputs: `outputs/evaluation/formal_v1/`; predicted image payload **589,824,000 bytes (562.5 MiB)** plus small score/index files, with a 2 GiB shared-free-space preflight. Original data/caches/checkpoints are read-only. Atomic batch commits reuse completed rows after technical interruption; completed runs verify/reuse saved results without rescoring. No source/config changes or test-based selection. Source/runtime identities are pinned to readiness 971044.
+
+[Tests](tests/test_evaluation_run.py): **29 total** including the established metric tests; local **13 passed / 16 skipped**, subsequently **29/29 passed on cluster**. Baselines, nearest-neighbor precision/ties, row/group aggregation, corruption detection and recovery are covered. No software/weights were installed/downloaded.
+
+Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\evaluation .\tests .\cluster .\report .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Reproduction in the **cluster Linux terminal**; job 971300 passed, no resubmission needed:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/evaluation
+sbatch --job-name=as3_e125 --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=16G --time=01:00:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/evaluation/metrics_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/evaluate_metrics.py"
+# After completion, replace JOBID with the submitted numeric ID:
+cat /home/h/hongshan/cp4281/as3/outputs/evaluation/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+```
+
+Success: **PASS**, 29 tests with zero skips/errors/failures, four predictors x two splits with totals 1000/500 and correct group counts, saved prediction/score artifacts, protected inputs unchanged and Slurm **COMPLETED / 0:0**. Job 971300 meets these criteria. This substep is complete; E3 is recorded below. E4/E6/E7 await later authorization.
+
+### E3 qualitative figures (complete)
+
+User-reported **PASS**, job **971455**, **xcnz5**, Slurm **COMPLETED / 0:0**, elapsed **11 s**; **11/11 tests**, zero skips/failures/errors. Generated **6 page PNGs, 2 PDFs and 24 native triptychs**, totaling **5,296,021 bytes (5.05 MiB)**. Exact PNG round trips and unchanged protected inputs passed; zero model forwards, metric recomputations, checkpoint loading or downloads. [Reported JSON](report/qualitative_generation_971455.reported.json). All **3 source hashes** and **16 locally available protected-file hashes** match. Approved local transfer and E3 visual review are complete.
+
+Worst test IDs by saved PSNR: **query_token 657/519/526/923**; **film_conv 858/830/514/58**. Both random sets match the fixed seed and the selected worst rows are in ascending PSNR order.
+
+**Local review PASS (2026-10-18):** pinned manifest/contract and **34 listed file hashes** match; all 30 PNGs decode as RGB at the prescribed dimensions. All 24 page triptychs match native pixels at exact 3x zoom, and shared random ground-truth panels match across models. All six real comparison pages and four native triptychs were visually inspected: readable captions, correct EMA steps/panel order, consistent orientation and no visible layout clipping. Both three-page PDFs contain the reviewed page pixels in the correct order/placement; checked by lossless stream decoding, not an independent PDF renderer. [Local evidence](report/qualitative_review_971455.local.json).
+
+On these fixed examples, query-token preserves contours/details and shading more closely; FiLM shows more blur and broader shadow/background residuals. Both models' worst examples show silhouette and cast-shadow errors (notably query-token 526 and FiLM 858/514). These are descriptive E3 observations, not causal claims or new metrics. E3 artifacts are ready for final report layout; E4/E6/E7 remain pending.
+
+[CPU generator](cluster/make_qualitative.py) reuses the pinned test predictions and per-image scores from 971300; **no torch/model/checkpoint loading or image-metric recomputation**. Common random IDs (seed 4281): **734, 61, 34, 405, 119, 621, 367, 995**. Each model also gets its four lowest saved test PSNRs, ties by sample ID. Retain any overlap with the random set; no cherry-picking or resampling.
+
+For each model, produce 12 native 128x384 RGB triptychs, two random pages, one worst page and a three-page PDF. Columns: ground truth / prediction / absolute error x4; error clips to [0,1] only for display, with no per-image normalization. Pages show exact 3x nearest pixel zoom; metrics/float32 predictions stay unchanged. [Protocol](evaluation/README.md#e3-qualitative-figures-complete). Output: `outputs/qualitative/e3_v1/` (**6 page PNGs, 2 PDFs, 24 native PNGs**, selection/contract/manifests). No E4/E6/E7 work in this step.
+
+[Tests](tests/test_qualitative.py): **local 8 passed / 3 skipped** (NumPy absent); **cluster 11/11 passed**. Python 3.10 syntax passed. Synthetic layout and actual E3 visual checks passed. All 12 E1/E2/E5 source hashes remain unchanged. No installation/download is required to generate figures. Allow 256 MiB shared free space when reproducing generation.
+
+Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\evaluation .\tests .\cluster .\report .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Reproduction in the **cluster Linux terminal**, CPU partition only; job 971455 passed, no resubmission needed:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/qualitative
+sbatch --job-name=as3_e3 --partition=normal --cpus-per-task=2 \
+  --mem=4G --time=00:10:00 --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/qualitative/figures_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/make_qualitative.py"
+# After completion, replace JOBID with the submitted numeric ID:
+cat /home/h/hongshan/cp4281/as3/outputs/qualitative/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+```
+
+Generation success: **PASS**, 11 tests without skips/failures/errors, correct random/worst selections and file counts, exact PNG round trips, protected inputs unchanged, zero model forwards, Slurm **COMPLETED / 0:0**. Job 971455 meets these criteria; the subsequent local integrity and real-image review also passed.
+
+Approved figure transfer in **local Windows PowerShell**, one SCP authentication; 5.05 MiB to `outputs/qualitative_review/e3_v1/`. Already complete; reproduction only:
+
+```powershell
+cd "D:\NUS CS\Y3 S1\CP4281\assignments\as3"
+New-Item -ItemType Directory -Force ".\outputs\qualitative_review" | Out-Null
+scp -r soc-cluster:/home/h/hongshan/cp4281/as3/outputs/qualitative/e3_v1 .\outputs\qualitative_review\
+if ($LASTEXITCODE -ne 0) { throw "E3 figure transfer failed; report the SCP output." }
+```
+
+The completed transfer matches the pinned manifest and every listed hash; all six actual comparison pages and selected native triptychs have been inspected. No further cluster commands are needed for E3.
 
 ### Training environment inspection
 
