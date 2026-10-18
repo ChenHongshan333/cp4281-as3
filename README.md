@@ -3,7 +3,7 @@
 Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
 See [assignment3.md](assignment3.md) for the full specification.
 
-**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both models passed synthetic CUDA verification: jobs 963294 and 963589. Training is not implemented or started. No packages installed; final report formatting and orbit video pending.
+**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both models and training/resume checks passed (jobs 963294/963589/969097). Resource-profile script prepared; measurements pending. Formal training has not started. No packages installed; final report formatting and orbit video pending.
 
 ## 0. Setup
 
@@ -182,14 +182,14 @@ Final report formatting and distribution figures remain to be assembled from sav
 
 ## Part 2: Train the neural renderer
 
-**Encoding, preprocessing, full-cache and both model synthetic checks passed.** Jobs 960678/962224 verified encoding and native preprocessing; job 962507 reports all 40 tests passing and all 12,500 cached pairs verified. Final Slurm accounting for 962507 is pending. Model 1 passed 16 tests (job 963294), Model 2 passed 15 tests (job 963589); both full models passed float32/bfloat16 CUDA forward/backward checks. Training requires the next authorization. Reuse `vipe` for training and standalone Blender Python/OpenImageIO for preprocessing. The login-node torch import failure remains undiagnosed; use Slurm for torch runtime checks. No trained-model results are available yet.
+**Data, both models and checkpoint recovery passed their checks.** Jobs 960678/962224 verified encoding/preprocessing; cache job 962507 reports PASS (Slurm final accounting pending). Model checks passed in 963294/963589. Job 969097 passed all 17 training tests and exact continuous/resumed-state checks for both models. Resource profiling is prepared; formal training needs later authorization. Reuse `vipe` for training and standalone Blender Python/OpenImageIO for preprocessing. Use Slurm for torch runtime checks. No formal model-quality results are available yet.
 
 | Assignment section | Planned implementation / required result |
 |---|---|
 | 2.1 Input encoding | Complete: `encoding.py`, 15/15 cluster tests passed without skips and all 12,500 formal JSON records verified (job 960678) |
 | 2.2 Data pipeline | Four full caches built and verified: 12,500 pairs, 40/40 tests (job 962507); Slurm final accounting pending; no augmentation |
 | 2.3 Models | Both passed synthetic checks: Model 1 24,693,040 parameters (job 963294); Model 2 FiLM convolutional decoder 17,466,499 parameters (job 963589), below 50M |
-| 2.4 Training | Start from the specified L1 + 0.15 LPIPS-VGG, AdamW, warmup/cosine and EMA recipe; select checkpoints using validation only |
+| 2.4 Training | Framework and exact resume checks passed (job 969097); 128px memory/throughput profile pending; no formal training |
 | 2.5 Evaluation | E1 metrics + mean/nearest baselines; E2 light-count groups; E3 random/worst comparisons; E4 orbit/temporal error; E5 OOD; E6 light permutation; E7 speed, for both models |
 | 2.6 Deliverables | Document architectures, training settings/process and all E1-E7 results |
 
@@ -407,7 +407,49 @@ sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 # If failed, also inspect outputs/model2_check/check_JOBID.log.
 ```
 
-All Model 2 synthetic-check success criteria are met; this step is complete. Training infrastructure requires the user's next authorization.
+All Model 2 synthetic-check success criteria are met; this step is complete.
+
+### Training and checkpoint recovery (diagnostic passed)
+
+[Entry point](train.py) and [framework guide](training/README.md): specified L1 + 0.15 LPIPS-VGG, AdamW, 1k warmup/40k cosine, clipping 1.0, EMA 0.999 and validation-only best selection. Formal defaults are batch 64 at 128x128; micro-batching preserves the effective batch. Resume restores model/EMA/optimizer, step/schedule, RNG and shuffle position, with source/cache/runtime checks. Latest saves are atomic; best files contain EMA weights. Frozen LPIPS loads only the approved local weights with downloads blocked. Formal runs use `checkpoints/`; diagnostics use `outputs/training_check/`.
+
+[Tests](tests/test_training.py): local 6 passed/11 skipped; subsequent cluster job **969097** passed **17/17 with zero skips/failures/errors**. On **xgph14, A100 MIG 3g.40gb**, both models matched exactly between 3 continuous updates and 1 + fresh-process resume to 3: online/EMA/AdamW/RNG/shuffle state, diagnostics and best EMA tensors. Slurm **COMPLETED / 0:0**, elapsed **1m25s**. Debug only: **64x64, batch 2/micro 1, first 8 train and 4 validation rows**, 12 model updates across both branches/models. Caches unchanged; no test/OOD access or formal training. Artifacts: **1,425,775,772 bytes** under `outputs/training_check/job_969097/`. [User-reported result](report/training_resume_result.reported.json); all 11 source hashes match local files, remote checkpoints not independently retrieved. Diagnostic PSNR/loss is not formal evaluation evidence.
+
+Reproduction entry: `cluster/check_training.py` with vipe in a GPU Slurm job; see the [framework guide](training/README.md). No rerun needed.
+
+### Training resource profile (prepared; measurements pending)
+
+[Profiler](cluster/profile_training.py) measures both models at **128x128, effective batch 64, bf16, auto SDPA** using the unchanged training path. Each micro-batch candidate (64/32/16/8/4/2/1) gets a fresh process: **2 warmup + 5 timed updates**, then EMA inference on 64 validation rows. Stop after two candidates with tensor peak <=85% and reserved peak <=95% of initial free GPU memory; choose the fastest measured safe candidate. CUDA is synchronized for timing. Only OOM triggers a smaller candidate; other errors stop the profile. [Five planning tests](tests/test_profile_plan.py) passed locally; Python 3.10 syntax checks passed. Actual CUDA measurements are pending.
+
+Safe candidates save isolated diagnostic checkpoints (~2 GB total; 4 GiB shared-filesystem headroom required). Results include update throughput, allocated/reserved GPU peaks, validation/checkpoint time, proposed JSON configs and a **40k runtime estimate** with 25% + 15 min planning allowance. No test/OOD reads, downloads or formal training launch. Probe weights will not initialize formal runs. See [protocol details](training/README.md#resource-profile-prepared-execution-pending).
+
+Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\training .\tests .\cluster .\report .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Submit in the **cluster Linux terminal**; this command profiles resources only:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/training_profile
+if [ -f cluster/profile_training.py ] && [ -f training/profile_plan.py ] && [ -f tests/test_profile_plan.py ]; then
+  sbatch --job-name=as3_profile --partition=gpu --gres=gpu:a100-40:1 \
+    --cpus-per-task=2 --mem=16G --time=00:30:00 \
+    --chdir=/home/h/hongshan/cp4281/as3 \
+    --output=outputs/training_profile/profile_%j.log \
+    --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/profile_training.py"
+else
+  echo "Upload incomplete; job not submitted."
+fi
+# Replace JOBID with the submitted numeric job ID:
+cat /home/h/hongshan/cp4281/as3/outputs/training_profile/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/training_profile/profile_JOBID.log.
+```
+
+Success: `PASS`, both models have a safe measured candidate and proposed config/runtime estimate, caches unchanged, no test/OOD access, Slurm `COMPLETED` / `0:0`. OOM trials are recorded capacity findings. Await the user's results before choosing the formal launch plan; formal training requires the next authorization.
 
 ### Training environment inspection
 

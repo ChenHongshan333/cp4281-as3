@@ -1,0 +1,345 @@
+{
+  "artifact_bytes": 1425775772,
+  "cache_unchanged": true,
+  "checkpoint_root": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097",
+  "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+  "diagnostic_model_optimizer_updates_total": 12,
+  "filesystem_free_bytes": 7532922798080,
+  "formal_training_started": false,
+  "host": "xgph14",
+  "job_id": "969097",
+  "models": {
+    "film_conv": {
+      "best_ema_exact": true,
+      "config": {
+        "attention_backend": "math",
+        "batch_size": 2,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "ema_decay": 0.999,
+        "grad_clip": 1.0,
+        "image_size": 64,
+        "learning_rate": 0.0002,
+        "log_every": 1,
+        "lpips_weight": 0.15,
+        "micro_batch": 1,
+        "min_lr_ratio": 0.05,
+        "model": "film_conv",
+        "precision": "bf16",
+        "purpose": "smoke",
+        "save_every": 1,
+        "seed": 4281,
+        "total_steps": 40000,
+        "train_limit": 8,
+        "validation_batch": 2,
+        "validation_every": 2,
+        "validation_limit": 4,
+        "warmup_steps": 1000,
+        "weight_decay": 0.01
+      },
+      "continuous_latest_sha256": "311de40842e59f5e9fe3088d6a1276bc19a9b257d86aa564e47028b363611b6c",
+      "phases": [
+        {
+          "best": {
+            "filename": "best_step_00000002.pt",
+            "score": 15.764062433837022,
+            "sha256": "37bf131ad12a25929d52ae3728690bd2a1abef11fa7099d7f025f7ac3eb90a69",
+            "step": 2
+          },
+          "dataset_splits": [
+            "train",
+            "validation"
+          ],
+          "formal_training_complete": false,
+          "job_id": "969097",
+          "last_update": {
+            "batch_ids": [
+              1,
+              7
+            ],
+            "gradient_norm_before_clip": 1.8345842361450195,
+            "l1": 0.12966009974479675,
+            "loss": 0.23245208710432053,
+            "lpips": 0.6852798759937286,
+            "lr": 6.000000000000001e-07,
+            "step": 3
+          },
+          "latest": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097/film_conv_continuous/latest.pt",
+          "peak_cuda_allocated_bytes": 431680512,
+          "purpose": "smoke",
+          "start_step": 0,
+          "step": 3,
+          "stop_reason": "requested_step",
+          "test_ood_read": false,
+          "updates_this_invocation": 3,
+          "validation_history": [
+            {
+              "images": 4,
+              "mean_image_psnr": 15.764062433837022,
+              "purpose": "smoke",
+              "step": 2,
+              "weights": "EMA"
+            }
+          ]
+        },
+        {
+          "best": null,
+          "dataset_splits": [
+            "train",
+            "validation"
+          ],
+          "formal_training_complete": false,
+          "job_id": "969097",
+          "last_update": {
+            "batch_ids": [
+              4,
+              0
+            ],
+            "gradient_norm_before_clip": 1.8855760097503662,
+            "l1": 0.14145926758646965,
+            "loss": 0.24459794163703918,
+            "lpips": 0.6875911355018616,
+            "lr": 2.0000000000000002e-07,
+            "step": 1
+          },
+          "latest": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097/film_conv_resumed/latest.pt",
+          "peak_cuda_allocated_bytes": 376598016,
+          "purpose": "smoke",
+          "start_step": 0,
+          "step": 1,
+          "stop_reason": "requested_step",
+          "test_ood_read": false,
+          "updates_this_invocation": 1,
+          "validation_history": []
+        },
+        {
+          "best": {
+            "filename": "best_step_00000002.pt",
+            "score": 15.764062433837022,
+            "sha256": "37bf131ad12a25929d52ae3728690bd2a1abef11fa7099d7f025f7ac3eb90a69",
+            "step": 2
+          },
+          "dataset_splits": [
+            "train",
+            "validation"
+          ],
+          "formal_training_complete": false,
+          "job_id": "969097",
+          "last_update": {
+            "batch_ids": [
+              1,
+              7
+            ],
+            "gradient_norm_before_clip": 1.8345842361450195,
+            "l1": 0.12966009974479675,
+            "loss": 0.23245208710432053,
+            "lpips": 0.6852798759937286,
+            "lr": 6.000000000000001e-07,
+            "step": 3
+          },
+          "latest": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097/film_conv_resumed/latest.pt",
+          "peak_cuda_allocated_bytes": 428014592,
+          "purpose": "smoke",
+          "start_step": 1,
+          "step": 3,
+          "stop_reason": "requested_step",
+          "test_ood_read": false,
+          "updates_this_invocation": 2,
+          "validation_history": [
+            {
+              "images": 4,
+              "mean_image_psnr": 15.764062433837022,
+              "purpose": "smoke",
+              "step": 2,
+              "weights": "EMA"
+            }
+          ]
+        }
+      ],
+      "resume_exact": true,
+      "resumed_latest_sha256": "a17c500d3ff1ee93353763dcb0d8fbbc0dbfaa7fa5e04eb3a3bcbf39e250c8cf",
+      "status": "PASS"
+    },
+    "query_token": {
+      "best_ema_exact": true,
+      "config": {
+        "attention_backend": "math",
+        "batch_size": 2,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "ema_decay": 0.999,
+        "grad_clip": 1.0,
+        "image_size": 64,
+        "learning_rate": 0.0002,
+        "log_every": 1,
+        "lpips_weight": 0.15,
+        "micro_batch": 1,
+        "min_lr_ratio": 0.05,
+        "model": "query_token",
+        "precision": "bf16",
+        "purpose": "smoke",
+        "save_every": 1,
+        "seed": 4281,
+        "total_steps": 40000,
+        "train_limit": 8,
+        "validation_batch": 2,
+        "validation_every": 2,
+        "validation_limit": 4,
+        "warmup_steps": 1000,
+        "weight_decay": 0.01
+      },
+      "continuous_latest_sha256": "4d5608bcb8e94205ab7592363ac54223205ac75d992b7cd7c91a63a1d7ce53d6",
+      "phases": [
+        {
+          "best": {
+            "filename": "best_step_00000002.pt",
+            "score": 14.137990787640625,
+            "sha256": "30a56ae5dbaf3a3a1e3bb89d1c7a6d442f9ae00b1be90518ccb0beed794c8ff7",
+            "step": 2
+          },
+          "dataset_splits": [
+            "train",
+            "validation"
+          ],
+          "formal_training_complete": false,
+          "job_id": "969097",
+          "last_update": {
+            "batch_ids": [
+              1,
+              7
+            ],
+            "gradient_norm_before_clip": 1.0620015859603882,
+            "l1": 0.15548937767744064,
+            "loss": 0.2706126421689987,
+            "lpips": 0.767488420009613,
+            "lr": 6.000000000000001e-07,
+            "step": 3
+          },
+          "latest": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097/query_token_continuous/latest.pt",
+          "peak_cuda_allocated_bytes": 805455360,
+          "purpose": "smoke",
+          "start_step": 0,
+          "step": 3,
+          "stop_reason": "requested_step",
+          "test_ood_read": false,
+          "updates_this_invocation": 3,
+          "validation_history": [
+            {
+              "images": 4,
+              "mean_image_psnr": 14.137990787640625,
+              "purpose": "smoke",
+              "step": 2,
+              "weights": "EMA"
+            }
+          ]
+        },
+        {
+          "best": null,
+          "dataset_splits": [
+            "train",
+            "validation"
+          ],
+          "formal_training_complete": false,
+          "job_id": "969097",
+          "last_update": {
+            "batch_ids": [
+              4,
+              0
+            ],
+            "gradient_norm_before_clip": 0.9347420334815979,
+            "l1": 0.1654202565550804,
+            "loss": 0.28268471360206604,
+            "lpips": 0.7817630469799042,
+            "lr": 2.0000000000000002e-07,
+            "step": 1
+          },
+          "latest": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097/query_token_resumed/latest.pt",
+          "peak_cuda_allocated_bytes": 633406464,
+          "purpose": "smoke",
+          "start_step": 0,
+          "step": 1,
+          "stop_reason": "requested_step",
+          "test_ood_read": false,
+          "updates_this_invocation": 1,
+          "validation_history": []
+        },
+        {
+          "best": {
+            "filename": "best_step_00000002.pt",
+            "score": 14.137990787640625,
+            "sha256": "30a56ae5dbaf3a3a1e3bb89d1c7a6d442f9ae00b1be90518ccb0beed794c8ff7",
+            "step": 2
+          },
+          "dataset_splits": [
+            "train",
+            "validation"
+          ],
+          "formal_training_complete": false,
+          "job_id": "969097",
+          "last_update": {
+            "batch_ids": [
+              1,
+              7
+            ],
+            "gradient_norm_before_clip": 1.0620015859603882,
+            "l1": 0.15548937767744064,
+            "loss": 0.2706126421689987,
+            "lpips": 0.767488420009613,
+            "lr": 6.000000000000001e-07,
+            "step": 3
+          },
+          "latest": "/home/h/hongshan/cp4281/as3/outputs/training_check/job_969097/query_token_resumed/latest.pt",
+          "peak_cuda_allocated_bytes": 810042880,
+          "purpose": "smoke",
+          "start_step": 1,
+          "step": 3,
+          "stop_reason": "requested_step",
+          "test_ood_read": false,
+          "updates_this_invocation": 2,
+          "validation_history": [
+            {
+              "images": 4,
+              "mean_image_psnr": 14.137990787640625,
+              "purpose": "smoke",
+              "step": 2,
+              "weights": "EMA"
+            }
+          ]
+        }
+      ],
+      "resume_exact": true,
+      "resumed_latest_sha256": "04198c162f886ef97341388ff40350db02d22dbfbb3272f22c402aada3ce41b3",
+      "status": "PASS"
+    }
+  },
+  "new_downloads": false,
+  "purpose": "training_resume_diagnostic",
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "python_version": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "source_sha256": {
+    "cluster/check_training.py": "861a6fe3c4f8451578b6fcc36b49ab7c9d1504d96b23a6c78a8b4565ddfc6f32",
+    "models/film_conv.py": "8ba79c69a78ffe910d19139bed16783f627bb78234cbd4d4b8f54ce02f92430c",
+    "models/query_token.py": "7ace75e9b9047f2ea2a0b52d22a3d0b2461b02999a8ed40702788805d86cd554",
+    "tests/test_training.py": "a5f76f3c797651ba48795e2bca781c12cd5899f9aa97dba3b4448395f5f1a7f5",
+    "train.py": "6269491ba91d15379d4076deb34da3e0f5d482bb615f4e835f6a2632284f4eb7",
+    "training/__init__.py": "8a360e2df70bc8d79c157af2f0c6dcf55d103b9e0207b1a2d2f64ffeb78c95f3",
+    "training/config.py": "5537d026749c4430af003a98380c22d6d4e554dbe5fc9bddc584b6f4a3019fa5",
+    "training/core.py": "84adca3e05e6f8ddd737d56844ca1e0c1f7d02a8091d2265350c6c2dff78aa5a",
+    "training/data.py": "29cccb3198a36aac55312bc6a3f537b5b51454a3c40d7cecfedb966c61eda65d",
+    "training/loss.py": "4cfd6143c295f5e837b8425dfb948511f3a2d1c8c4c0c12f285c82d7987f633b",
+    "training/runner.py": "932e94125ac457d04e2e688795a195403d87a39b548e04d6208bf59234874d96"
+  },
+  "status": "PASS",
+  "test_ood_read": false,
+  "torch_version": "2.7.0+cu128",
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 17,
+    "skipped": 0
+  }
+}
