@@ -1,0 +1,239 @@
+{
+  "artifact_bytes": 294149270,
+  "checkpoint_identities": {
+    "film_conv": {
+      "checkpoint": "checkpoints/film_conv_v1/best_step_00022000.pt",
+      "parameter_count": 17466499,
+      "sha256": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+      "step": 22000,
+      "weights": "EMA"
+    },
+    "query_token": {
+      "checkpoint": "checkpoints/query_token_v1/best_step_00040000.pt",
+      "parameter_count": 24693040,
+      "sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+      "step": 40000,
+      "weights": "EMA"
+    }
+  },
+  "checkpoint_selection_changed": false,
+  "completed_at_utc": "2026-10-18T13:21:54.034976+00:00",
+  "contract_sha256": "ec66b526be23f2902241e3ad038f92422afa8935989dc541a6e8bc151bb03c83",
+  "cuda": {
+    "device": "NVIDIA A100-PCIE-40GB",
+    "runtime": "12.8",
+    "total_memory_bytes": 42404806656
+  },
+  "host": "xgpg5",
+  "job_id": "971699",
+  "lpips_weights_loaded": false,
+  "manifest_sha256": "1df174efad180c9da9f36efcbff87752911b5376ed5cf85b9bbbb62140ed5179",
+  "model_forward_calls": 250,
+  "new_downloads": false,
+  "optimizer_created": false,
+  "output_directory": "/home/h/hongshan/cp4281/as3/outputs/permutation/e6_v1",
+  "parameter_updates": 0,
+  "peak_cuda_allocated_bytes": 273982976,
+  "permutation_spec": {
+    "batch_layout": "same consecutive batches of 8 as E1; one-light rows unchanged as numerical controls, excluded from E6 scores",
+    "batch_size": 8,
+    "before": "reuse unquantized float32 test predictions and original PSNR from E1 job 971300",
+    "eligible": "at least two active lights; 746 rows (2:253, 3:264, 4:229)",
+    "inference": "selected EMA; float32, eval, no autocast, deterministic, TF32 off, auto SDPA",
+    "one_light_control_max_abs_tolerance": 1e-05,
+    "permutation": "reverse complete 13-D active slots only; keep camera/global, empty slots and scalar encodings unchanged",
+    "psnr": "RGB float64 MSE per image; floor 1e-12, identity cap 120 dB; arithmetic mean of image PSNRs",
+    "recovery": "reuse checksum-verified committed batches; retry only uncommitted batches; never change original evaluation",
+    "report": "eligible overall and separate counts 2/3/4; delta is after minus before",
+    "saved_before_psnr_tolerance_db": 1e-08,
+    "scores": [
+      "before_vs_ground_truth_psnr_db",
+      "reversed_vs_ground_truth_psnr_db",
+      "before_vs_reversed_psnr_db"
+    ],
+    "selection": "fixed validation-selected EMA; no training or test tuning",
+    "split": "test",
+    "test_rows": 1000,
+    "version": "e6_v1"
+  },
+  "phase_work": {
+    "film_conv": {
+      "evaluation_job_ids": [
+        "971699"
+      ],
+      "new_eligible_images": 746,
+      "new_forward_images_including_controls": 1000,
+      "reused_eligible_images": 0
+    },
+    "query_token": {
+      "evaluation_job_ids": [
+        "971699"
+      ],
+      "new_eligible_images": 746,
+      "new_forward_images_including_controls": 1000,
+      "reused_eligible_images": 0
+    }
+  },
+  "protected_inputs_unchanged": true,
+  "protected_sha256": {
+    "cache_data.py": "cbf04de1f360a95c6e36f2a29e2dc5f2516d6888da24803095947f05a42b0012",
+    "calibration/scene_config.json": "d04aa0ba86b18dd93a4248131f249d930eac2be37e4569917e4d9d445780f9f6",
+    "checkpoints/film_conv_v1/best_step_00022000.pt": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+    "checkpoints/film_conv_v1/last_invocation.json": "51e8cd6d5d849a299f1ac08e11bdfe5de354d0fdc1c65d7065cf24cdfa3197cb",
+    "checkpoints/film_conv_v1/run.json": "4092c551847c1fd12783c817c53424a8bf2cfc8653f797fcd1fc34718987c00e",
+    "checkpoints/query_token_v1/best_step_00040000.pt": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+    "checkpoints/query_token_v1/last_invocation.json": "4cbc97429e9216cc08d9285919d06310a625b37bac9539586940952d5e2b8edd",
+    "checkpoints/query_token_v1/run.json": "98048a4a366d910b6b842d93f8099cd35727945ef041d0a20a2b47f1983edbd2",
+    "cluster/check_evaluation.py": "c6e8ec43c2a436f2cd966b7305891c6c39559b35224dcf871831d0783f5338e2",
+    "cluster/evaluate_metrics.py": "440198eab7d8e8fcd4294189f503a44f438a63dd76175805751dc4a9bf49ef8f",
+    "cluster/evaluate_permutation.py": "0ba383eace1c947c968ac312a2eb473c2c4b20d6215267480f89dc58e78b089e",
+    "data/cache128/contract.json": "b3afa8354195b72315fb6be340ef8590ed2fe20bb7b9527a4ef57165a1d73e98",
+    "data/cache128/manifest.json": "ba78a10b5922b59d519964772ffeb2bc958b41ffc218c5aae8118bebd8d6c2f1",
+    "data/cache128/test/images.npy": "9906c4d06e766653377b55703a661daf6a0a46a2b889151f808dc6042cece3eb",
+    "data/cache128/test/inputs.npy": "28492021355737031b732d7c6948ea4211387e87e10ed9338fccdc69f67bf273",
+    "data/cache128/test/manifest.json": "5f85fc4f73d270718f36ffb5a1aeec1de919313690ad175d5071b1d2885fd784",
+    "data/cache128/test/sources.json": "3057be194679e3c7642eb0184e8627847c134817171fbc68b0e8c1c3a34f5541",
+    "encoding.py": "35070a10b75a806bd258112a94880e308fa3fd78da76a6106002f9e2c3990e92",
+    "evaluation/__init__.py": "037a4fe81efaffbeb70b96ac57b70e26d47b7b566e16a6a5bab3bea38875ee99",
+    "evaluation/artifacts.py": "02e204d0e6d233c0385cb596c4690b2b0d25846a274fe19bd119bc90bfd324fe",
+    "evaluation/baselines.py": "a2f19e01a29eb008ff78a446629077c1ed3574d5511afd6fe4424a9769122fb7",
+    "evaluation/data.py": "d58eb1dabc4afcc189ac93f0c984cbb8c4b9e2b300f6c90d618e60676acb43cb",
+    "evaluation/metrics.py": "c83d6af2a6a74a0497a15428c1ccfebe477dfda65ad3bb778559b3d2fb330a3f",
+    "evaluation/permutation.py": "c0b0db7f962ca96e76620bd0b06cf9793ed4f0f288014e5208f373f3821fbf60",
+    "evaluation/permutation_runner.py": "ee0e14f0a2e84a877a63301638e3f7b2ae42022d8b6cb51363c1c725844d4dbd",
+    "evaluation/protocol.py": "48ca02505c9f93456b39095355e7d4967327132b339de5e34263bf75c50cc05e",
+    "evaluation/run_protocol.py": "6143ec59067295e1551218c01dd29976852240f23288e9dd728c765b8a69e4ed",
+    "evaluation/runner.py": "5f3bf7ae56a3621ecb22841431c0d659aab07848874f93780abc806f2ce47050",
+    "models/__init__.py": "5d7cb7329729723aaaeddb26f72fb74ebac4a36bfb6d70fe77a407cd91158fdf",
+    "models/film_conv.py": "8ba79c69a78ffe910d19139bed16783f627bb78234cbd4d4b8f54ce02f92430c",
+    "models/query_token.py": "7ace75e9b9047f2ea2a0b52d22a3d0b2461b02999a8ed40702788805d86cd554",
+    "outputs/evaluation/formal_v1/contract.json": "41fb64bc559074b081ed2e9370460f104ba6597506f58001ce33ef67029ae95c",
+    "outputs/evaluation/formal_v1/film_conv/test/manifest.json": "1da20cdea3327901e08f432df19bf80b051404fbf1f35c5f586b78b0735b8923",
+    "outputs/evaluation/formal_v1/film_conv/test/per_image.json": "7f68558a0f221dc17686897e28af5f1dbf4d72f2b309780a139f649898867e06",
+    "outputs/evaluation/formal_v1/film_conv/test/predictions.npy": "3093d7c06414d2c3ee13b3b8102678acae7ef477050e843a742a91c598d19265",
+    "outputs/evaluation/formal_v1/manifest.json": "b8ae04fece5809389b67ebe1440ef6b1093bd4e91488ceea1041a2b25a19604d",
+    "outputs/evaluation/formal_v1/query_token/test/manifest.json": "a8a7244d4d363174773222d1204804c78b6d3614c56b71c24583ea8ca4a1b8b7",
+    "outputs/evaluation/formal_v1/query_token/test/per_image.json": "643a087d77af9287a8f2ea0408af726b0588faaf070a74feab108920a2df2b53",
+    "outputs/evaluation/formal_v1/query_token/test/predictions.npy": "01d7b84e8d35d13f4580c931e5e3d2a3b8f8861d60adeedd1a513cf36a5a0208",
+    "outputs/evaluation/formal_v1/summary.json": "d1895249c4101f4c774bd34fc1e508282f1c5fb5012abdec72badef8d04c3ec7",
+    "preprocessing.py": "9ff345e39f0aeab7230f3915516f37163a442b4e3789dbf44eada8abea7a921e",
+    "report/evaluation_check_971044.reported.json": "0b0c7dfb314b25d894aa17e8431ae6d24996a623e96a28a9fc597bcbd22d64e9",
+    "report/evaluation_metrics_971300.reported.json": "781d3e081165ba839b571d046fde6355ff8c9d6e381e71ab20bf4addf2979872",
+    "report/training_completion_969358_969359.reported.json": "9dd75ab736189fd0ee0e2cd9d2d00c3bcf7312a471777ec75ca0885d6e82716a",
+    "tests/test_evaluation.py": "cb4301aa79df8037b80409b92d195e980556dc8d3456624c4fd97c21d0845c31",
+    "tests/test_evaluation_run.py": "e43295f2a097553e47e8d6149ebee1ad5260ab1d67b81de68ff0679fbb920e13",
+    "tests/test_permutation.py": "c745984e8561ddf690cc3f7677b99b9074907b9b66e2f7078953ec45a6279624",
+    "train.py": "6269491ba91d15379d4076deb34da3e0f5d482bb615f4e835f6a2632284f4eb7",
+    "training/__init__.py": "8a360e2df70bc8d79c157af2f0c6dcf55d103b9e0207b1a2d2f64ffeb78c95f3",
+    "training/config.py": "5537d026749c4430af003a98380c22d6d4e554dbe5fc9bddc584b6f4a3019fa5",
+    "training/core.py": "84adca3e05e6f8ddd737d56844ca1e0c1f7d02a8091d2265350c6c2dff78aa5a",
+    "training/data.py": "29cccb3198a36aac55312bc6a3f537b5b51454a3c40d7cecfedb966c61eda65d",
+    "training/loss.py": "4cfd6143c295f5e837b8425dfb948511f3a2d1c8c4c0c12f285c82d7987f633b",
+    "training/runner.py": "932e94125ac457d04e2e688795a195403d87a39b548e04d6208bf59234874d96"
+  },
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "python_version": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "reused_completed_output": false,
+  "scope": "E6",
+  "scores": {
+    "film_conv": {
+      "by_light_count": {
+        "2": {
+          "before_vs_ground_truth_psnr_db": 31.346626023791615,
+          "before_vs_reversed_psnr_db": 120.0,
+          "count": 253,
+          "delta_ground_truth_psnr_db": 0.0,
+          "reversed_vs_ground_truth_psnr_db": 31.346626023791615
+        },
+        "3": {
+          "before_vs_ground_truth_psnr_db": 32.098620530552324,
+          "before_vs_reversed_psnr_db": 120.0,
+          "count": 264,
+          "delta_ground_truth_psnr_db": -1.1317851544845325e-08,
+          "reversed_vs_ground_truth_psnr_db": 32.09862051923447
+        },
+        "4": {
+          "before_vs_ground_truth_psnr_db": 32.47939516568028,
+          "before_vs_reversed_psnr_db": 120.0,
+          "count": 229,
+          "delta_ground_truth_psnr_db": 1.0531582006478857e-07,
+          "reversed_vs_ground_truth_psnr_db": 32.4793952709961
+        }
+      },
+      "eligible_prediction_max_abs_difference": 1.8477439880371094e-06,
+      "one_light_control": {
+        "count": 254,
+        "max_abs_difference": 0.0
+      },
+      "overall": {
+        "before_vs_ground_truth_psnr_db": 31.96047412469957,
+        "before_vs_reversed_psnr_db": 120.0,
+        "count": 746,
+        "delta_ground_truth_psnr_db": 2.832360124216393e-08,
+        "reversed_vs_ground_truth_psnr_db": 31.96047415302317
+      }
+    },
+    "query_token": {
+      "by_light_count": {
+        "2": {
+          "before_vs_ground_truth_psnr_db": 37.81203989083903,
+          "before_vs_reversed_psnr_db": 61.011676040150746,
+          "count": 253,
+          "delta_ground_truth_psnr_db": 0.0016660436962325775,
+          "reversed_vs_ground_truth_psnr_db": 37.813705934535264
+        },
+        "3": {
+          "before_vs_ground_truth_psnr_db": 38.88797573665408,
+          "before_vs_reversed_psnr_db": 62.38633796684311,
+          "count": 264,
+          "delta_ground_truth_psnr_db": -0.001557342942504647,
+          "reversed_vs_ground_truth_psnr_db": 38.88641839371157
+        },
+        "4": {
+          "before_vs_ground_truth_psnr_db": 39.265109937302064,
+          "before_vs_reversed_psnr_db": 59.90080440840246,
+          "count": 229,
+          "delta_ground_truth_psnr_db": 0.0033915231508601096,
+          "reversed_vs_ground_truth_psnr_db": 39.268501460452924
+        }
+      },
+      "eligible_prediction_max_abs_difference": 0.051559627056121826,
+      "one_light_control": {
+        "count": 254,
+        "max_abs_difference": 0.0
+      },
+      "overall": {
+        "before_vs_ground_truth_psnr_db": 38.63884968163689,
+        "before_vs_reversed_psnr_db": 61.157146743872495,
+        "count": 746,
+        "delta_ground_truth_psnr_db": 0.0010549990883106375,
+        "reversed_vs_ground_truth_psnr_db": 38.6399046807252
+      }
+    }
+  },
+  "source_sha256": {
+    "cluster/evaluate_permutation.py": "0ba383eace1c947c968ac312a2eb473c2c4b20d6215267480f89dc58e78b089e",
+    "evaluation/permutation.py": "c0b0db7f962ca96e76620bd0b06cf9793ed4f0f288014e5208f373f3821fbf60",
+    "evaluation/permutation_runner.py": "ee0e14f0a2e84a877a63301638e3f7b2ae42022d8b6cb51363c1c725844d4dbd",
+    "tests/test_permutation.py": "c745984e8561ddf690cc3f7677b99b9074907b9b66e2f7078953ec45a6279624"
+  },
+  "splits_read": [
+    "test"
+  ],
+  "status": "PASS",
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 28,
+    "skipped": 0
+  },
+  "versions": {
+    "lpips": "0.1.4",
+    "numpy": "2.1.2",
+    "scikit-image": "0.25.2",
+    "scipy": "1.15.1",
+    "torch": "2.7.0+cu128",
+    "torchvision": "0.22.0+cu128"
+  }
+}

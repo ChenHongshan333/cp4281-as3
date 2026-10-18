@@ -1,8 +1,9 @@
 # Evaluation
 
-Current step: **E3 generation (971455), local transfer and visual review complete**.
-Formal training, readiness (971044) and E1/E2/E5 (971300) passed. The user has
-authorized E3, reusing saved test predictions. E4/E6/E7 remain later steps.
+Current step: **E7.1 network speed prepared; cluster execution pending**.
+Formal training, readiness (971044), E1/E2/E5 (971300), and E3 generation/local
+visual review (971455) passed. E6 also passed (971699). E7.1 is now authorized;
+Cycles timing and E4 remain later steps.
 
 User-reported **PASS**, xgpg6 / A100-PCIE-40GB, Slurm **COMPLETED / 0:0**,
 elapsed **29 s**, **15/15 tests without skips/failures/errors**. Selected EMA
@@ -177,7 +178,8 @@ PASS, 29/29 tests, all eight predictor/split phases with correct totals/groups,
 saved predictions/indices, unchanged protected inputs and Slurm COMPLETED / 0:0.
 The per-job report distinguishes newly scored and reused images in `phase_work`.
 The reported result meets these success criteria. The subsequent E3 step
-below has passed generation and visual review. E4/E6/E7 still await later authorization.
+below has passed generation and visual review. E6 has also completed below;
+E4/E7 still await later authorization.
 
 ## E3 qualitative figures (complete)
 
@@ -206,7 +208,7 @@ For these fixed selections, query-token retains contours/details and shading
 more closely; FiLM has more blur and broad shadow/background residuals.
 Worst examples show silhouette/cast-shadow discrepancies (query-token 526,
 FiLM 858/514). These are visual observations, not new metrics or causal claims.
-E3 artifacts are ready for final report layout; E4/E6/E7 remain pending.
+E3 artifacts are ready for final report layout; E6 passed below, while E4/E7 remain pending.
 
 `cluster/make_qualitative.py` uses existing NumPy/Pillow/Matplotlib through vipe
 on a normal CPU Slurm node. It imports no torch/model code, opens no checkpoint
@@ -262,11 +264,126 @@ the single-SCP reproduction command is linked above. Transfer, pinned-manifest
 and file-hash checks, and visual inspection of all six comparison pages passed.
 E3 is complete; final report placement remains pending.
 
-## Later authorized steps
+## E6 light permutation (complete)
 
-- E6/E7: reverse active light slots for the required separate permutation
-  inference; benchmark batch 1
-  and batched inference with CUDA synchronization and compare to Cycles.
+User-reported **PASS**, job **971699**, xgpg5 / A100-PCIE-40GB, Slurm
+**COMPLETED / 0:0**, **25 s**, **28/28 tests** without skips/failures/errors.
+Each model scored 746 eligible test rows (2/3/4 lights: 253/264/229), with
+254 unchanged single-light controls reproducing exactly (max pixel change 0).
+Both phases were fresh: 1000 forward images per model including controls,
+250 total batch forwards. No training, downloads, LPIPS loading or reselection;
+protected inputs unchanged. Artifacts: **294,149,270 bytes (280.52 MiB)**.
+
+| Model | Original/truth PSNR | Reversed/truth PSNR | Original/reversed PSNR | Truth PSNR delta |
+| --- | ---: | ---: | ---: | ---: |
+| query_token | 38.638850 | 38.639905 | 61.157147 | +0.001055 |
+| film_conv | 31.960474 | 31.960474 | 120.000000 | +2.83236e-8 |
+
+All values are dB, averaged over the **746-row subset**. Query-token shows
+small average order dependence, with maximum absolute pixel change 0.0515596271;
+FiLM changes at floating-point rounding scale (max 1.847743988e-6).
+The **120 dB cap** for FiLM does not imply bitwise identity. Neither result
+is a reason to change checkpoints or tune against test data.
+
+[Reported JSON](../report/permutation_971699.reported.json),
+[overall and group CSV](../report/permutation_971699.reported.csv).
+All four E6 source hashes and 33 locally available protected hashes match;
+selected EMA identities, E1 original group PSNRs and weighted group means
+verified. Remote E6 arrays/manifests were not independently retrieved.
+Contract SHA256: `ec66b526be23f2902241e3ad038f92422afa8935989dc541a6e8bc151bb03c83`;
+manifest SHA256: `1df174efad180c9da9f36efcbff87752911b5376ed5cf85b9bbbb62140ed5179`.
+
+Entry: `cluster/evaluate_permutation.py`; helpers:
+`evaluation/permutation.py` and `evaluation/permutation_runner.py`.
+Use existing vipe in a typed `gpu:a100-40:1` Slurm allocation. No training,
+new packages/downloads, LPIPS loading, checkpoint reselection, E4 or E7.
+
+- Reverse complete 13-D active slots only; preserve camera/global parameters,
+  zero empty slots and fixed encoding constants. Score the **746** test rows
+  with 2/3/4 lights (**253/264/229**); share this subset between both models.
+- Use the original selected EMA identities and saved E1 float32 predictions.
+  Retain E1's consecutive batch-8 layout: 1000 reversed-input forward images
+  per model, with the **254 unchanged single-light rows** acting only as
+  numerical controls (maximum pixel difference <=1e-5, excluded from E6).
+  This preserves batch shapes/positions; there is no new original multi-light
+  inference pass. Use float32 eval, deterministic algorithms, TF32 off, auto SDPA.
+- Preserve CUDA float32 target conversion from E1. Verify original prediction
+  PSNR against every saved E1 row within 1e-8 dB. Report equal-image mean PSNR
+  original/truth, reversed/truth and original/reversed for eligible overall
+  and groups 2/3/4, plus counts and after-minus-before delta.
+- Apply existing float64 RGB MSE and 1e-12 floor (identity capped at 120 dB).
+  Record eligible maximum absolute prediction difference to distinguish small
+  floating-point residuals from exact invariance; do not assume FiLM is bitwise
+  invariant merely because its light pooling is mathematically invariant.
+- Preserve E1's source/runtime/checkpoint/cache identities with locks and hashes.
+  Store separate checksummed batch commits and reversed float32 prediction
+  arrays under `outputs/permutation/e6_v1/`. Resume only uncommitted batches;
+  completed output is verified/reused without inference. Per-image CSV/JSON,
+  overall/group summaries, contract and final manifest provide report evidence.
+
+Tests: **28 total**, comprising 15 existing metric/selection checks and 13 new
+checks for full-slot reversal, involution, empty slots, invalid flags, paired
+subset scores/weighting, identity PSNR cap and corruption/interruption recovery.
+Local Windows: **12 passed / 16 skipped** (numerical packages absent), Python
+3.10 syntax passed. Cluster job 971699 passed all 28 without skips before reading
+test data. All 12 frozen E1/E2/E5 source hashes remain unchanged.
+
+Prediction payload for both models: **293,339,136 bytes (279.75 MiB)**, plus
+small metadata; allow 1 GiB shared free space. This is generated output, not
+a download. User-run JSON and Slurm accounting have been reviewed; E6 is complete.
+[Reproduction commands and success criteria](../README.md#e6-light-permutation-complete).
+
+## E7.1 network speed (prepared; cluster execution pending)
+
+Entry: `cluster/benchmark_network.py`; helpers `evaluation/speed.py` and
+`evaluation/speed_runner.py`. Measure only the selected query-token 40k EMA and
+FiLM 22k EMA, at 128x128, batch **1 and 64**, on one typed GPU allocation.
+No training, Cycles rendering, downloads, target image IO, test/OOD input access
+or image metric computation. Use validation encoded rows 0-63, already resident
+on CUDA; batch 1 uses row 0. Preserve float32 eval/inference_mode, no autocast,
+TF32 off, deterministic algorithms and auto SDPA from formal quality evaluation.
+
+Each case has two untimed shape/range/repeatability calls, **20 warmup** and
+**100 timed** calls. Prime lazy CUDA events outside measurement. Synchronize
+before and after **each** timed forward, retaining wall-clock and event times.
+Primary: mean wall milliseconds/image, including Python dispatch/event/sync
+overhead; secondary: CUDA-event milliseconds/image. Retain every sample and
+mean/median/P05/P95/min/max/population standard deviation. Quantiles interpolate
+at `(n-1)*q`; per-image time is batch milliseconds divided by batch size, and
+throughput is `1000*B/mean_wall_batch_ms`. No trimming or fastest-run selection.
+See [PyTorch 2.7 CUDA timing](https://docs.pytorch.org/docs/2.7/notes/cuda.html#asynchronous-execution)
+and [CUDA events](https://docs.pytorch.org/docs/2.7/generated/torch.cuda.Event.html).
+
+Timing excludes model/checkpoint loading, encoding, H2D/D2H copies, disk IO,
+metrics, event initialization and warmup. The fixed case order is query-token
+batch 1/64, then FiLM batch 1/64. OOM fails without batch substitution. Record
+the actual usable GPU memory/device/MIG identity, driver inventory, runtime and
+source/checkpoint/input hashes; parent-GPU memory from nvidia-smi is not the
+allocation's usable memory. Rehash protected files afterward.
+
+Local tests: **11/11 passed, zero skips**; Python 3.10 syntax and non-Slurm guard
+passed. These tests verify timing logic with simulated clocks/events; no local
+GPU benchmark result is claimed. All 12 E1 and four E6 source hashes remain
+unchanged. Cluster must pass all 11 tests before real benchmarking, followed
+by actual float32 output/range/repeatability checks for all four cases.
+
+Save all raw timing samples plus summaries in job-specific
+`outputs/speed/network_JOBID/`; per-job JSON is
+`outputs/speed/network_result_JOBID.json`. Partial cases are preserved, never
+combined with a different job's timings. Outputs are small metadata (<1 MiB
+expected), with no saved predictions. The incremental upload ZIP contains only
+four new E7 files and two updated README files.
+[Upload and Slurm commands](../README.md#e71-network-speed-prepared-cluster-execution-pending).
+
+E7 remains incomplete: **Cycles timing and comparison require the next separate
+authorization**. No network/Cycles speedup ratio is reported in this substep.
+
+## Later steps
+
+- E7.2: independently measure Cycles seconds/image and compare with the E7.1
+  network timings, stating hardware, resolution and timing boundaries. Formal
+  dataset chunk wall time includes process/setup overhead and cannot stand in
+  for isolated rendering latency.
 - E4: use the first test record with exactly two lights, render the prescribed
   96-frame orbit, apply the existing preprocessing, and produce predictions,
   three-panel videos, per-frame PSNR and temporal error for both models.
