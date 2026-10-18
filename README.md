@@ -3,7 +3,7 @@
 Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
 See [assignment3.md](assignment3.md) for the full specification.
 
-**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both models and training/resume checks passed (jobs 963294/963589/969097). Resource-profile script prepared; measurements pending. Formal training has not started. No packages installed; final report formatting and orbit video pending.
+**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both formal models completed 40k updates (969358/969359, COMPLETED / 0:0). Best validation PSNR: query_token 38.393374 dB, film_conv 32.313426 dB; selected EMA files reported present. Test/OOD, E1-E7, final report formatting and orbit video pending. No packages installed.
 
 ## 0. Setup
 
@@ -182,15 +182,15 @@ Final report formatting and distribution figures remain to be assembled from sav
 
 ## Part 2: Train the neural renderer
 
-**Data, both models and checkpoint recovery passed their checks.** Jobs 960678/962224 verified encoding/preprocessing; cache job 962507 reports PASS (Slurm final accounting pending). Model checks passed in 963294/963589. Job 969097 passed all 17 training tests and exact continuous/resumed-state checks for both models. Resource profiling is prepared; formal training needs later authorization. Reuse `vipe` for training and standalone Blender Python/OpenImageIO for preprocessing. Use Slurm for torch runtime checks. No formal model-quality results are available yet.
+**Both formal training runs completed 40k updates.** Encoding/preprocessing, model, recovery and resource checks passed (960678/962224/963294/963589/969097/969218); cache job 962507 reports PASS, with final Slurm accounting pending. User-reported jobs 969358/969359 finished COMPLETED / 0:0; best validation PSNRs and selected EMA paths are recorded below. Reuse `vipe` for training and standalone Blender Python/OpenImageIO for preprocessing. Test/OOD and E1-E7 evaluation remain pending.
 
 | Assignment section | Planned implementation / required result |
 |---|---|
 | 2.1 Input encoding | Complete: `encoding.py`, 15/15 cluster tests passed without skips and all 12,500 formal JSON records verified (job 960678) |
 | 2.2 Data pipeline | Four full caches built and verified: 12,500 pairs, 40/40 tests (job 962507); Slurm final accounting pending; no augmentation |
 | 2.3 Models | Both passed synthetic checks: Model 1 24,693,040 parameters (job 963294); Model 2 FiLM convolutional decoder 17,466,499 parameters (job 963589), below 50M |
-| 2.4 Training | Framework and exact resume checks passed (job 969097); 128px memory/throughput profile pending; no formal training |
-| 2.5 Evaluation | E1 metrics + mean/nearest baselines; E2 light-count groups; E3 random/worst comparisons; E4 orbit/temporal error; E5 OOD; E6 light permutation; E7 speed, for both models |
+| 2.4 Training | Complete: both 40000 updates, jobs 969358/969359 COMPLETED / 0:0; best validation PSNR 38.393374 / 32.313426 dB |
+| 2.5 Evaluation | Pending: E1 metrics + mean/nearest baselines; E2 light-count groups; E3 random/worst comparisons; E4 orbit/temporal error; E5 OOD; E6 light permutation; E7 speed, for both models |
 | 2.6 Deliverables | Document architectures, training settings/process and all E1-E7 results |
 
 Proceed one authorized step at a time: environment inspection; environment setup if needed (separate installation approval); encoding; caches; models and training/resume smoke checks; training with validation selection; E1-E7 evaluation; final report/video assembly. Wait for the user's explicit authorization before advancing.
@@ -417,11 +417,18 @@ All Model 2 synthetic-check success criteria are met; this step is complete.
 
 Reproduction entry: `cluster/check_training.py` with vipe in a GPU Slurm job; see the [framework guide](training/README.md). No rerun needed.
 
-### Training resource profile (prepared; measurements pending)
+### Training resource profile (passed)
 
-[Profiler](cluster/profile_training.py) measures both models at **128x128, effective batch 64, bf16, auto SDPA** using the unchanged training path. Each micro-batch candidate (64/32/16/8/4/2/1) gets a fresh process: **2 warmup + 5 timed updates**, then EMA inference on 64 validation rows. Stop after two candidates with tensor peak <=85% and reserved peak <=95% of initial free GPU memory; choose the fastest measured safe candidate. CUDA is synchronized for timing. Only OOM triggers a smaller candidate; other errors stop the profile. [Five planning tests](tests/test_profile_plan.py) passed locally; Python 3.10 syntax checks passed. Actual CUDA measurements are pending.
+[Profiler](cluster/profile_training.py) measures both models at **128x128, effective batch 64, bf16, auto SDPA** using the unchanged training path. Each micro-batch candidate (64/32/16/8/4/2/1) gets a fresh process: **2 warmup + 5 timed updates**, then EMA inference on 64 validation rows. Stop after two candidates with tensor peak <=85% and reserved peak <=95% of initial free GPU memory; choose the fastest measured safe candidate. CUDA is synchronized for timing. Only OOM triggers a smaller candidate; other errors stop the profile.
 
-Safe candidates save isolated diagnostic checkpoints (~2 GB total; 4 GiB shared-filesystem headroom required). Results include update throughput, allocated/reserved GPU peaks, validation/checkpoint time, proposed JSON configs and a **40k runtime estimate** with 25% + 15 min planning allowance. No test/OOD reads, downloads or formal training launch. Probe weights will not initialize formal runs. See [protocol details](training/README.md#resource-profile-prepared-execution-pending).
+User-reported job **969218**, **xgph14 / A100 MIG 3g.40gb** (39.25 GiB visible): **PASS**, five planning tests passed; Slurm **COMPLETED / 0:0**, elapsed **50 s**. Both micro-batches 64 and 32 fit safely for each model; 64 was faster in both cases. Selected **batch/micro 64**, with the default formal recipe unchanged.
+
+| Model | Seconds/update | Images/s | Peak allocated / reserved GiB | Estimated 40k run | Suggested Slurm limit |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Query-token transformer | 0.833 | 76.83 | 21.22 / 22.91 | 9.33 h | gpu-long, 12 h |
+| FiLM convolutional renderer | 0.394 | 162.39 | 8.06 / 9.88 | 4.40 h | gpu-long, 6 h |
+
+Estimates include 20 full validations extrapolated from 64 rows and 40 conservative full+best checkpoint writes. Planning budgets add 25% + 15 min (42,871 / 20,686 s), rounded up above; queue/startup time and future node/filesystem contention are excluded. These short training measurements are not E7 inference benchmarks or quality results. Diagnostic artifacts: **1,697,585,736 bytes** under `outputs/training_profile/job_969218/`, alongside proposed formal JSON configs. [User-reported result](report/training_profile_result.reported.json); all 11 source hashes, selected configs and estimate arithmetic verified locally. Remote checkpoints were not independently retrieved. Caches unchanged; no test/OOD reads, downloads or formal training. Formal runs must start fresh. See [protocol details](training/README.md#resource-profile-passed).
 
 Upload from **local Windows PowerShell**, one SCP authentication:
 
@@ -429,7 +436,7 @@ Upload from **local Windows PowerShell**, one SCP authentication:
 scp -r .\training .\tests .\cluster .\report .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
 ```
 
-Submit in the **cluster Linux terminal**; this command profiles resources only:
+Reproduction in the **cluster Linux terminal**; no rerun needed. This command profiles resources only:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
@@ -449,7 +456,40 @@ sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 # If failed, also inspect outputs/training_profile/profile_JOBID.log.
 ```
 
-Success: `PASS`, both models have a safe measured candidate and proposed config/runtime estimate, caches unchanged, no test/OOD access, Slurm `COMPLETED` / `0:0`. OOM trials are recorded capacity findings. Await the user's results before choosing the formal launch plan; formal training requires the next authorization.
+Success: `PASS`, both models have a safe measured candidate and proposed config/runtime estimate, caches unchanged, no test/OOD access, Slurm `COMPLETED` / `0:0`. Job 969218 meets these checks. The subsequent formal-launch step has now been authorized.
+
+### Formal training (completed)
+
+User-reported completion on **2026-10-18**: both jobs and their batch/extern/Python steps are **COMPLETED / 0:0**. Both summaries report **40000 updates**, `formal_training_complete=true`, `stop_reason=requested_step`, and an existing selected EMA checkpoint. [Completion record](report/training_completion_969358_969359.reported.json); remote JSON/checkpoints were not independently retrieved or rehashed.
+
+| Model | Job / node | Elapsed | Best validation PSNR | Selected EMA step |
+| --- | --- | --- | ---: | ---: |
+| query_token | 969358 / xgpg7 | 05:15:59 | 38.393374 dB | 40000 |
+| film_conv | 969359 / xgph12 | 04:30:57 | 32.313426 dB | 22000 |
+
+Selected files: `checkpoints/query_token_v1/best_step_00040000.pt` and `checkpoints/film_conv_v1/best_step_00022000.pt`. Preserve these for later evaluation; FiLM selection uses its 22k EMA rather than final-step weights. These are **validation PSNRs**, not test/OOD results. No resubmission is needed; E1-E7 requires the user's next authorization.
+
+[Configs](training/configs/) exactly match the reviewed 969218 proposals: **128px, batch/micro 64, bf16, seed 4281**, full train/validation splits and the [40k recipe](training/README.md#recipe). Start both models from fresh initialization, in separate jobs/checkpoint directories. Each requests `gpu-long`, **gpu:a100-40:1**, 2 CPUs, 16 GiB host RAM; limits **12 h / 6 h** for query_token / film_conv. Slurm determines concurrency. No test/OOD evaluation is launched.
+
+[Submitter](cluster/submit_training.py) uses system Python without importing torch on login. It checks the reviewed source hashes/configs, prevents duplicate active jobs and existing-run overwrites, and validates **both** jobs with `sbatch --test-only` before submitting either. Scheduler/resource errors stop submission; no automatic partition/GPU fallback. Each accepted job is immediately recorded in `outputs/training/submissions.jsonl`. Seven local tests passed (mocked scheduler, no jobs submitted); Python 3.10 syntax passed. Bash syntax and scheduler checks run on the cluster during submission.
+
+Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\training .\cluster .\tests .\report .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Reproduction in the **cluster Linux terminal**; formal runs are complete, so do not resubmit:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+/usr/bin/python3 -B -u cluster/submit_training.py
+squeue -u hongshan -n as3_qtok,as3_film -o "%.18i %.12P %.12j %.2t %.10M %R"
+# Once running and log files exist:
+tail -n 20 outputs/training/*_*.log
+```
+
+Startup success: two recorded job IDs, then logs show the expected config and finite loss at step 1; `PD` means queued, not failed. Formal outputs: `checkpoints/{query_token,film_conv}_v1/` with `run.json`, periodic `latest.pt`/`progress.json`, validation-selected best EMA and final `last_invocation.json`. Completion requires **step 40000 and formal_training_complete=true**, plus Slurm `COMPLETED / 0:0`; an early graceful save exits the batch script with code 3. SSH disconnection after submission does not stop jobs. Keep training source/config files unchanged while jobs run. See [monitoring and recovery](training/README.md#formal-submission-and-recovery).
 
 ### Training environment inspection
 

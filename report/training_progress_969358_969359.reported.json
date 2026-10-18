@@ -1,0 +1,52 @@
+{
+  "recorded_at_local": "2026-10-18T16:52:04.691035+08:00",
+  "evidence": "User-pasted squeue, log tails and checkpoint listings; not independently retrieved",
+  "status": "RUNNING_REPORTED",
+  "completion_verified": false,
+  "total_steps": 40000,
+  "models": {
+    "film_conv": {
+      "job_id": "969359",
+      "partition": "gpu-long",
+      "name": "as3_film",
+      "slurm_state": "R",
+      "reported_elapsed": "4:16:12",
+      "elapsed_seconds": 15372,
+      "node": "xgph12",
+      "last_logged_update": {
+        "loss": 0.00720727164298296,
+        "l1": 0.004888610448688269,
+        "lpips": 0.015457742847502232,
+        "step": 37800,
+        "lr": 1.1487895997103215e-05,
+        "gradient_norm_before_clip": 0.04215262457728386
+      },
+      "progress_fraction": 0.945,
+      "estimated_remaining_minutes_at_observed_average_rate": 14.91111111111111,
+      "retained_best_filename_reported": "best_step_00022000.pt",
+      "latest_pt_and_progress_json_listed": true
+    },
+    "query_token": {
+      "job_id": "969358",
+      "partition": "gpu-long",
+      "name": "as3_qtok",
+      "slurm_state": "R",
+      "reported_elapsed": "4:21:13",
+      "elapsed_seconds": 15673,
+      "node": "xgpg7",
+      "last_logged_update": {
+        "loss": 0.006606344133615494,
+        "l1": 0.004565627314150333,
+        "lpips": 0.013604779727756977,
+        "step": 33000,
+        "lr": 2.4706941873339515e-05,
+        "gradient_norm_before_clip": 0.14175543189048767
+      },
+      "progress_fraction": 0.825,
+      "estimated_remaining_minutes_at_observed_average_rate": 55.40959595959596,
+      "retained_best_filename_reported": "best_step_00032000.pt",
+      "latest_pt_and_progress_json_listed": true
+    }
+  },
+  "estimate_limit": "Remaining time extrapolates elapsed time and last logged step; future contention and validation/checkpoint overhead may differ. No validation or test quality scores supplied."
+}

@@ -23,7 +23,7 @@ See the [PyTorch AMP](https://docs.pytorch.org/docs/2.7/amp.html) and
 each micro-batch mean loss weighted by its fraction of the effective batch,
 then clip, apply AdamW and update EMA once. The schedule counts optimizer
 updates, not micro-batches. No automatic batch-size or precision changes occur.
-Formal settings still need a separately authorized memory/throughput check.
+The formal 128px batch/micro 64 setting passed the resource check below.
 
 ## Data and recovery
 
@@ -83,7 +83,7 @@ both models' resumed state and best EMA exact, caches unchanged. Slurm
 All 11 reported source hashes match local files. Reproduction entry:
 `cluster/check_training.py`, through the existing vipe Python in a GPU Slurm job.
 
-## Resource profile (prepared; execution pending)
+## Resource profile (passed)
 
 `cluster/profile_training.py` measures the unchanged `Trainer.update()` at
 **128x128, effective batch 64, bf16, auto SDPA**, with deterministic algorithms
@@ -111,5 +111,102 @@ checkpoint timings are also reported. This is resource planning, not E7.
 
 No test/OOD cache is read. Probe weights are excluded from formal training,
 which must start fresh. Existing recovery-diagnostic files are preserved.
-Result: `outputs/training_profile/result_JOBID.json`. Formal launch awaits
-the user's next authorization after reviewing the measurements.
+Result: `outputs/training_profile/result_JOBID.json`. The user reviewed the
+measurements and subsequently authorized preparing/submitting formal runs.
+
+User-reported job **969218** passed on **xgph14 / A100 MIG 3g.40gb**;
+Slurm **COMPLETED / 0:0**, elapsed **50 s**, five planning tests passed.
+Both measured micro-batches (64/32) fit safely for both models; 64 was fastest.
+Selected batch/micro 64, 128px, bf16, auto SDPA; default formal recipe unchanged.
+
+| Model | Mean seconds/update | Peak allocated / reserved GiB | Estimated 40k hours | Rounded Slurm limit |
+| --- | ---: | ---: | ---: | --- |
+| query_token | 0.833 | 21.22 / 22.91 | 9.33 | gpu-long, 12 h |
+| film_conv | 0.394 | 8.06 / 9.88 | 4.40 | gpu-long, 6 h |
+
+Proposed configs are under `outputs/training_profile/job_969218/` as
+`query_token_proposed_formal.json` and `film_conv_proposed_formal.json`.
+Diagnostic artifacts total 1,697,585,736 bytes; caches unchanged, no test/OOD
+access, downloads or formal training. All 11 source hashes, selected configs
+and estimate arithmetic verified locally against the
+[user-reported JSON](../report/training_profile_result.reported.json).
+Remote checkpoints were not independently retrieved. No rerun is needed.
+
+## Formal submission and recovery
+
+`training/configs/{query_token,film_conv}.json` exactly match the reviewed
+profile proposals and default recipe. Each model starts fresh in a separate
+job and `checkpoints/{query_token,film_conv}_v1/`; probe weights are not used.
+No raw PNG/JSON files or frozen Part 1 sources are changed.
+
+`cluster/submit_training.py` runs on login using `/usr/bin/python3`, without
+importing torch. It checks source hashes against profile 969218, exact configs,
+existing artifacts, 4 GiB shared free space (not personal quota), run-directory
+state and active job names. A submission lock prevents concurrent launchers.
+All selected jobs pass Bash syntax and `sbatch --test-only` before any submit.
+Seven local tests passed, including duplicate prevention, scheduler rejection,
+check-only behavior and preserving the first receipt after partial submission.
+User-reported jobs **969358 / 969359** completed **40000 updates** on
+**xgpg7 / xgph12**, respectively; Slurm jobs and steps **COMPLETED / 0:0**.
+Both summaries report `formal_training_complete=true` and
+`stop_reason=requested_step`; selected checkpoint existence is reported true.
+
+| Model | Elapsed | Best validation PSNR | Selected EMA file under checkpoints/ |
+| --- | --- | ---: | --- |
+| query_token | 05:15:59 | 38.393374 dB | query_token_v1/best_step_00040000.pt |
+| film_conv | 04:30:57 | 32.313426 dB | film_conv_v1/best_step_00022000.pt |
+
+See the [completion record](../report/training_completion_969358_969359.reported.json).
+Remote JSON/checkpoints were not independently retrieved or rehashed.
+Preserve the selected EMA files. Validation scores are not test/OOD results;
+E1-E7 evaluation awaits the user's next authorization.
+
+The batch script requests `gpu-long`, `gpu:a100-40:1`, one task, two CPUs and
+16 GiB host memory. Limits: query_token 12 h; film_conv 6 h. There is no automatic
+resource/config fallback or requeue. Slurm determines whether jobs overlap.
+No software/weight downloads or installations occur. Stable checkpoints for
+both runs total approximately 0.85 GB, plus atomic-write temporary files/logs.
+
+Cluster Linux terminal, from `/home/h/hongshan/cp4281/as3`:
+
+```bash
+# Reproduction only: both formal runs completed; do not resubmit.
+# Validate and submit both independent fresh runs in an empty project run state:
+/usr/bin/python3 -B -u cluster/submit_training.py
+# Inspect accepted jobs and their exact log/run paths:
+cat outputs/training/submissions.jsonl
+squeue -u hongshan -n as3_qtok,as3_film -o "%.18i %.12P %.12j %.2t %.10M %R"
+# When running, logs print step 1 and every 50 updates:
+tail -n 20 outputs/training/*_*.log
+# After periodic saves (every 1000 updates):
+cat checkpoints/query_token_v1/progress.json
+cat checkpoints/film_conv_v1/progress.json
+```
+
+Optional validation only: add `--check-only`. If a two-job submission partially
+succeeds, inspect receipts/squeue and submit only the missing model using
+`--model query_token` or `--model film_conv`; never cancel an accepted job just
+to rerun the pair. Do not resubmit because SSH disconnects or a job is pending.
+
+The [Slurm signal option](https://slurm.schedmd.com/sbatch.html#OPT_signal)
+requests USR1 180 seconds before timeout. Training runs as an `srun` job step
+so it receives that signal and saves after an update. The batch script returns
+code 3 if the saved invocation stopped before 40k; inspect JSON rather than
+treating every graceful save as completion. Forced kills recover from the last
+committed periodic save; no progress before the first save is guaranteed.
+
+For an inspected, stopped run with `latest.pt`, use **one model at a time**:
+
+```bash
+/usr/bin/python3 -B -u cluster/submit_training.py --model query_token --resume
+# Or for the other stopped model:
+/usr/bin/python3 -B -u cluster/submit_training.py --model film_conv --resume
+```
+
+Resume retains the exact recipe and 40k endpoint; the runner verifies
+source/cache/runtime identities. Keep source/config files unchanged during
+training. Do not overwrite an existing run or use a diagnostic checkpoint.
+Final success requires `last_invocation.json` with step 40000,
+`formal_training_complete: true`, and Slurm COMPLETED / 0:0. The selected EMA
+checkpoint is recorded in its `best` field; no test/OOD results exist until a
+later, separately authorized evaluation step.
