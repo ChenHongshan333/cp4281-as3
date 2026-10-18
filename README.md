@@ -1,785 +1,688 @@
-﻿# Assignment 3 — A Neural Renderer for One Scene
+# Assignment 3: A Neural Renderer for One Scene
 
-This README records project progress, decisions, and verification results. See [assignment3.md](assignment3.md) for the specification. Submission deadline: October 19, 2026, at 23:59, subject to the course instructions.
+Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
+See [assignment3.md](assignment3.md) for the full specification.
 
-## Current status and immediate next action
+**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both models passed synthetic CUDA verification: jobs 963294 and 963589. Training is not implemented or started. No packages installed; final report formatting and orbit video pending.
 
-Steps 1–4 and Part 1 data generation and verification are complete as of October 16. Final calibration passed on 200 full-quality images. All 12,500 formal PNG/JSON pairs were decoded and checked remotely; all five JSON re-renders exceed 115 dB with originals unchanged. The derived statistics and provenance are now copied into `outputs/smoke_review/dataset_stats/`. Local consistency checks and visual review of all eight preview sheets passed. The completion record is [review_result.json](outputs/smoke_review/dataset_stats/review_result.json), and the concise dataset report is [dataset_report.md](outputs/smoke_review/dataset_stats/dataset_report.md).
+## 0. Setup
 
-Wait for the user's next-step instruction before step 5: Part 2 input encoding and 128×128 cache preparation. No training environment installation, training cache, or model training has begun. The final assignment report, E1–E7 results, and orbit video still need to be produced after Part 2.
+Rendering and training run on the NUS SoC cluster; local Windows is used for development and reviewing results.
 
-The user has selected cluster rendering and training and created `/home/h/hongshan/cp4281/as3`. The cluster runs Ubuntu 24.04.5 LTS on x86_64 with glibc 2.39. Slurm and Python are on PATH; Blender and the environment-module command are not. The quota query did not provide a numeric personal storage allowance.
+| Item | Project environment |
+|---|---|
+| Remote project | `/home/h/hongshan/cp4281/as3` |
+| Renderer | Blender 5.0.1, Cycles CUDA; `tools/blender-5.0.1-linux-x64/blender` |
+| Verified render allocation | Slurm `gpu` partition, `gpu:a100-40:1` (approximately 40 GB usable A100 MIG memory) |
+| Mesh | `assets/dragon_recon/dragon_vrip.ply`; 437,645 vertices, 871,414 triangles |
+| Data storage | 11.39 GB / 10.61 GiB for formal PNG/JSON pairs; allow additional space for tools, pilots, caches and checkpoints |
+| Training environment | Reuse `~/miniconda3/envs/vipe`: Python 3.10.20, torch 2.7.0+cu128, torchvision 0.22.0+cu128, lpips 0.1.4; basic compute-node checks passed (user-reported jobs 957726, 959584). Use its absolute interpreter path with `-s`; default `/usr/bin/python3` has no torch |
+| Perceptual-loss readiness | Cached standard LPIPS-VGG v0.1 passed offline float32 forward/backward on 128x128 synthetic images, job 960313; use project-local `TORCH_HOME` |
 
-Both approved archives have been downloaded and extracted. The user reported `blender-5.0.1-linux-x64.tar.xz: OK` and successful download of the 11,197,764-byte dragon archive. `assets/dragon_recon/dragon_vrip.ply` exists and is approximately 33 MB. `blender --version` crashed on login node `xlogin1`, but succeeded on compute node `xgpe6`. The reason for the login-node crash remains unknown. A generic GPU allocation on `xgpe6` reported no NVIDIA devices.
+Blender and the mesh are already installed remotely. Sources: [Blender 5.0 releases](https://download.blender.org/release/Blender5.0/) and [Stanford dragon](https://graphics.stanford.edu/pub/3Dscanrep/dragon/). Future downloads/installations require confirming necessity and destination with the user.
 
-The explicit `gpu:a100-40:1` check succeeded on `xgph13`: NVIDIA driver 580.178.04, physical A100 80GB PCIe, and an allocated `NVIDIA A100 80GB PCIe MIG 3g.40gb` instance with approximately 40 GB usable GPU memory. Blender 5.0.1 (build hash `a3db93c5b259`) detected this instance as both CUDA and OptiX. The five-image smoke test subsequently completed CUDA rendering. A HIPEW warning did not prevent detection. Full-quality rendering speed is not yet measured. Use Slurm compute jobs with the tested typed GPU request. See [cluster/check_cuda.sh](cluster/check_cuda.sh) and the [official Slurm GRES documentation](https://slurm.schedmd.com/gres.html).
-
-Completed upload procedure: transfer `generate.py`, `sampler.py`, `scene_config.json`, `README.md`, and the `cluster/` helper directory from the local workspace to the remote project. The command was supplied for the user's local Windows PowerShell, where the SSH alias is configured:
+Upload code from **local Windows PowerShell** when needed:
 
 ```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r generate.py sampler.py scene_config.json README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
+scp -r *.py scene_config.json README.md calibration cluster soc-cluster:/home/h/hongshan/cp4281/as3/
 ```
 
-The user confirmed file presence using this cluster Linux command. The listing reported approximately 15 KB for the generator, 5.1 KB for the sampler, 1.3 KB for the config, and 620 bytes for the smoke-test script:
+All subsequent shell commands below run in the **cluster Linux terminal**, from the project root. Blender must run on a Slurm compute node: it crashes on the login node. Use a typed GPU request; the generic `gpu:1` probe did not expose a working GPU.
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-ls -lh generate.py sampler.py scene_config.json cluster/smoke_test.sh
+bash cluster/check_cuda.sh
 ```
 
-The five-image smoke test using [cluster/smoke_test.sh](cluster/smoke_test.sh) completed, according to the user's render log. It uses CUDA, 64×64 resolution, four samples, and no denoising. Output locations are `data/smoke/pilot/images/`, `data/smoke/pilot/metadata/`, and `outputs/smoke/render.log`. The completed command was:
+## Part 1: Generate the data
+
+**Pipeline:** fixed scene -> deterministic sampling -> smoke test -> exposure calibration -> formal rendering -> JSON re-render checks -> dataset statistics and visual review.
+
+### 1.1 Fixed scene
+
+Implemented in [generate.py](generate.py); frozen settings in [calibration/scene_config.json](calibration/scene_config.json).
+
+- Full-resolution dragon rotated by `[90, 0, 0]` degrees, centered and normalized into `[-1, 1]^3`, standing on a floor at its lowest vertex.
+- Principled dragon material: metallic 0, linear RGB `(0.45, 0.60, 0.85)`; floor RGB `(0.55, 0.55, 0.55)`, roughness 0.5.
+- Perspective camera: 36 mm horizontal sensor, no depth of field. White world background with sampled ambient strength.
+- Cycles CUDA, **512x512**, **128 samples**, adaptive threshold **0.01**, denoising enabled; AgX, exposure 0, opaque **16-bit RGB PNG**.
+
+### 1.2 What to randomize
+
+[sampler.py](sampler.py) uses independent uniform draws within these ranges, before camera rejection and light-energy scaling:
+
+| Parameter | In-distribution sampling |
+|---|---|
+| Camera azimuth / elevation / radius | 0-360 deg / 12-50 deg / 3.4-4.8 |
+| Focal length | 36-54 mm |
+| Ambient strength | 0.10-0.35 |
+| Dragon roughness | 0.20-0.85 |
+| Number of lights | Discrete uniform, 1-4 |
+| Light azimuth / elevation / radius | 0-360 deg / 20-75 deg / 2-4 |
+| Light energy | `Uniform(45, 180) / sqrt(light_count)` W per light |
+| Light color | Each linear RGB channel uniform in 0.75-1.0 |
+| Square light size | 0.40-1.20 |
+
+Cameras and lights point at the origin with zero roll and remain above the floor. Camera proposals are rejected unless the projected dragon bounding box has a 3% frame margin and occupies at least 35% of the frame along its largest dimension; at most 1,000 attempts are allowed. Thus accepted camera parameters are conditioned on framing.
+
+**OOD changes only camera elevation to 60-70 deg**, disjoint from the training range, to test extrapolation to higher viewpoints. Individual light energy has an unconditional possible range of **22.5-180 W**, relevant to later input normalization.
+
+### 1.3 Generator requirements and reproduction
+
+The global seed is **4281**. Each sample uses the first eight SHA-256 bytes of `global_seed:split:sample_id` as its random seed. Every PNG has a matching JSON containing camera, world, material and all light parameters, plus config/render settings, mesh hash, geometry and Blender version.
+
+[dataset_jobs.py](dataset_jobs.py) freezes generator sources, config and mesh hashes under `outputs/final_render/`. Formal generation uses 25 chunks of 500 images, with at most two concurrent GPU tasks. Re-running the submission helper resumes incomplete chunks; valid pairs are preserved and partial pairs are moved aside for regeneration.
 
 ```bash
-cd /home/h/hongshan/cp4281/as3
+# Submit formal rendering; rerun after failed jobs finish to resume.
+bash cluster/submit_dataset.sh
+squeue -u "$USER" -n as3_final
+
+# After the array finishes:
+python3 outputs/final_render/source/dataset_jobs.py status
+python3 outputs/final_render/source/dataset_jobs.py verify
+```
+
+Re-render one sample directly from its JSON into a separate destination:
+
+```bash
+srun --partition=gpu --gres=gpu:a100-40:1 --cpus-per-task=4 --mem=16G --time=00:10:00 \
+  tools/blender-5.0.1-linux-x64/blender -b --factory-startup --python-exit-code 1 \
+  --python outputs/final_render/source/generate.py -- \
+  --mesh assets/dragon_recon/dragon_vrip.ply \
+  --rerender-json data/final/train/metadata/00000979.json \
+  --output-file outputs/manual_rerender/00000979.png --device CUDA
+```
+
+### 1.4 Pilot runs and exposure calibration
+
+| Stage | Action and outcome |
+|---|---|
+| Smoke, 5 images | 64x64, 4 samples, no denoising; established end-to-end rendering. Found and fixed floor intersection using normalized world-space vertices. |
+| Orientation diagnostics | Compared three rotations from two views; selected `[90, 0, 0]` for an upright dragon. |
+| Pilot 1, 100 images | Full-quality renders; exposure targets passed. |
+| Final pilot, 200 images | Added IDs 100-199 without changing settings or existing pairs. Numeric and visual checks passed; config frozen. |
+
+| Pilot | Median image mean | P05 | P95 | Images with >1% saturated values |
+|---|---:|---:|---:|---:|
+| 100 images | 0.589227 | 0.476946 | 0.665368 | 0% |
+| 200 images | 0.588852 | 0.444187 | 0.656017 | 0% |
+| Required final targets | 0.40-0.60 | >=0.20 | <=0.80 | <=1% |
+
+Reported pixel measurements use native uint16 PNG RGB divided by 65535 in float64, without linearization or alpha; saturation means a channel value above 0.98. Standalone Python reanalysis confirmed both pilots. Final visual review confirmed an upright, framed dragon distinguishable from the floor. No exposure retuning was needed between the 100- and 200-image pilots.
+
+To reproduce the pilot sequence with the current upright config:
+
+```bash
 bash cluster/smoke_test.sh
-```
-
-The final log reported five completed samples, Blender 5.0.1, successful PLY import, and normal exit. Local file inspection confirmed five images and five JSON files. This established program execution, but the visual review identified a floor-placement defect; these initial images are not valid dataset samples.
-
-The user approved copying the five generated PNGs and their JSON records from `data/smoke/pilot/` on the cluster to `outputs/smoke_review/` in the local workspace. The receiving directory has been created. The purpose is to inspect dragon orientation, floor, framing, image format, and metadata before full-quality pilots. Run this from the user's local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r soc-cluster:/home/h/hongshan/cp4281/as3/data/smoke/pilot outputs/smoke_review/
-```
-
-The copy completed into `outputs/smoke_review/pilot/images/` and `outputs/smoke_review/pilot/metadata/`. Inspection artifacts are [the contact sheet](outputs/smoke_review/contact_sheet.png) and [file checks](outputs/smoke_review/file_checks.json). No external resource or package download was involved.
-
-The assistant currently cannot connect using the user's local SSH alias, so remote checks are being performed through commands run by the user. Agree on project and data locations after checking quota and software availability. `Select-String` is a Windows PowerShell command and should not be run in the cluster's Linux shell.
-
-The earlier decision to defer the mesh download was superseded by approval for remote downloads. Both archives are present remotely, with the Blender checksum verified. Only the separately approved five smoke images and JSON files were copied locally; no external resources or packages were downloaded locally.
-
-Confirmed execution plan: render the full dataset and train both models on the cluster, while keeping local code and viewing results locally. This avoids uploading all 12,500 images (approximately 10 GB according to the assignment's estimate). GPU allocation and Blender CUDA detection are verified; actual rendering performance and storage policy for the full dataset still need checking. Local rendering followed by upload is the fallback if remote rendering or storage is unsuitable.
-
-The remote project root is `/home/h/hongshan/cp4281/as3`; the user reported successful creation. Blender and mesh download destinations below are approved.
-
-## Objectives and final submission
-
-- Generate reproducible Blender/Cycles images of a fixed Stanford dragon scene: 10,000 training, 1,000 validation, 1,000 test, and 500 OOD images, totaling 12,500.
-- Encode each image's JSON parameters as a 62-dimensional vector. Train the prescribed query-token transformer and a different model with at most 50 million parameters. Both output 128×128 RGB images.
-- Complete E1–E7 for both models: image metrics and trivial baselines, light-count groups, qualitative comparisons, a 96-frame orbit video and temporal error, OOD evaluation, light-order permutation, and speed measurements.
-- Submit the report and E4 orbit video. Do not submit dataset images. The report must cover sampling, calibration rounds, dataset statistics, five training-image re-render checks, model architecture, training, and evaluation.
-
-## Workflow
-
-Start each subsequent step only after the user's explicit go-ahead. Update this README after each step and whenever a material decision changes. Keep user instructions focused on the immediate task. Maintain this README entirely in English.
-
-| Step | Task | Status |
-|---|---|---|
-| 1 | Inspect the local environment | Completed on 2026-10-07 |
-| 2 | Choose execution locations and prepare the generator | Preparation completed on 2026-10-07; cluster CUDA detection verified |
-| 3 | Run the dragon smoke test and calibration pilots | Completed on October 15: 200-image numeric and preview checks pass; config frozen |
-| 4 | Generate the final dataset and verify JSON re-rendering | Completed on October 16: all 12,500 pairs, five re-renders, statistics, and eight preview sheets pass |
-| 5 | Implement encoding, downsampling, and caches | Not started |
-| 6 | Implement and train both models | Not started |
-| 7 | Complete E1–E7 and produce the orbit video | Not started |
-| 8 | Assemble and verify the final submission | Not started |
-
-## Environment findings
-
-The workspace initially contained only `assignment3.md` and `figures/model1_vs_gt.png`. It is not currently a Git repository.
-
-| Item | Finding |
-|---|---|
-| Local Python | 3.13.15 |
-| Local GPU | NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB VRAM; driver 616.92 |
-| Blender | 5.0.1 at `D:\Blender\blender.exe`; not on PATH |
-| Python packages | Pillow is available. The inspected Python environment lacks PyTorch, torchvision, NumPy, LPIPS, scikit-image, OpenCV, and imageio |
-| Other commands | SSH, Git, and FFmpeg are available |
-| Local disk | Approximately 41.55 GB free on D: at inspection; recheck before dataset generation |
-| Cluster login | User `hongshan` is logged into `xlogin1`; home directory is `/home/h/hongshan` |
-| Cluster OS | Ubuntu 24.04.5 LTS, x86_64, glibc 2.39; reported by the user |
-| Cluster software | `/usr/bin/sbatch` and `/usr/bin/python3` are available; `blender` was not found on PATH. `type module` and `module avail blender` confirm that the `module` command is unavailable in the current shell |
-| Cluster GPU partitions | `gpu` has a three-hour limit; `gpu-long` has a three-day limit. An allocation using `gpu:a100-40:1` on partition `gpu` succeeded. Other types and the long partition remain untested |
-| Verified cluster device | `xgph13`, NVIDIA driver 580.178.04; Cycles detects A100 MIG `3g.40gb`; five smoke images completed using CUDA |
-| Cluster storage | The shared `/home` filesystem reports approximately 11 TB free. `quota -s` returned `no limited resources used`, without a numeric personal allowance. Neither result establishes unlimited personal storage |
-
-The local GPU is near the assignment's 8 GB minimum. CPU rendering was verified for the cube test; local GPU rendering remains untested. The cluster provides a verified allocation with approximately 40 GB GPU memory and completed CUDA smoke rendering. Full-quality performance and full-dataset storage checks remain outstanding.
-
-## Generator implementation and preliminary checks
-
-| File | Purpose |
-|---|---|
-| `scene_config.json` | Fixed scene settings, provisional sampling ranges, and render settings |
-| `sampler.py` | Deterministic sampling based on global seed, split, and sample ID |
-| `generate.py` | Blender scene construction, camera rejection sampling, rendering, per-image JSON, and JSON re-rendering |
-| `tests/test_sampler.py` | Reproducibility, pose, light-count, and OOD checks |
-| `.gitignore` | Exclude assets, datasets, checkpoints, and temporary files from a future Git repository |
-| `cluster/setup_resources.sh` | Approved remote downloads, Blender checksum verification, archive extraction, and basic resource checks |
-| `cluster/check_blender.sh` | Check Blender startup and report GPU/driver information on a Slurm compute node |
-| `cluster/check_cuda.sh` | Request an A100 resource and check NVIDIA visibility and Cycles CUDA detection |
-| `cluster/smoke_test.sh` | Run five 64×64 CUDA renders and preserve the render log |
-| `diagnose_orientation.py` | Compare three mesh rotations from two fixed directions at 256×256, with 32 samples and denoising |
-| `cluster/diagnose_orientation.sh` | Run the six orientation diagnostic images on a typed A100 CUDA allocation |
-| `cluster/pilot_round.sh` | Snapshot the config, render a full-quality pilot, and verify image/JSON counts and settings |
-| `analyze_pilot.py` | Measure stored 16-bit PNG values and generate random and extreme-sample review sheets |
-| `cluster/analyze_pilot.sh` | Run image analysis with Blender's bundled NumPy on a compute node |
-| `tests/check_pilot_analysis_blender.py` | Verify 16-bit precision, saturation rules, sheet colors/orientation, and a synthetic 100-image analysis |
-| `prepare_pilot_extension.py` | Verify unchanged config/mesh, preserve original pair hashes, and validate the complete 200-image pilot |
-| `cluster/extend_pilot.sh` | Render IDs 100–199 and analyze IDs 0–199 into separate final-pilot artifacts |
-| `tests/test_pilot_extension.py` | Verify append/resume, config guards, and preservation of the original 100 image/JSON pairs |
-| `calibration/scene_config.json` | Frozen scene and sampling config from the passing 200-image pilot |
-| `calibration/result.json` | Final calibration statistics, config hash, and visual-review completion record |
-| `dataset_jobs.py` | Prepare immutable formal-run snapshots, plan 25 chunks, validate/recover pairs, and inspect completion |
-| `cluster/submit_dataset.sh` | Submit only incomplete formal-render tasks, with at most two simultaneous GPU tasks |
-| `cluster/render_dataset.sbatch` | Run one 500-image chunk on a typed A100 CUDA allocation |
-| `tests/test_dataset_jobs.py` | Verify exact split coverage, source/mesh guards, and interrupted-pair recovery |
-| `repro_check.py` | Select five random training samples, re-render from their JSON with the frozen generator, and protect original-file hashes |
-| `repro_metrics.py` | Measure full-resolution stored-PNG RGB PSNR for the five re-renders |
-| `cluster/submit_repro.sh` and `cluster/repro_check.sbatch` | Save formal verification, prepare fixed sample selection, and submit the reproduction job |
-| `tests/check_repro_metrics_blender.py` | Check 16-bit PSNR precision, threshold behavior, random selection, and source protection |
-| `analyze_dataset.py` | Decode all formal images and produce split exposure statistics, parameter distributions, and preview sheets |
-| `cluster/submit_dataset_stats.sh` and `cluster/dataset_stats.sbatch` | Freeze analysis sources and submit the full-dataset statistics job |
-| `tests/check_dataset_stats_blender.py` | Validate four-split image statistics, histograms, OOD ranges, and conditional light-energy bounds |
-| `inspect_smoke.py` | Check copied PNGs and JSON records and create a contact sheet |
-| `tests/check_floor_blender.py` | Regression check for floor contact after mesh normalization |
-
-The current sampling ranges passed exposure calibration on the final 200-image pilot and are frozen in `calibration/scene_config.json`. The OOD choice changes camera elevation from the training range of 12°–50° to 60°–70°; other sampling ranges stay the same. Formal rendering must use this calibrated config.
-
-The generator rotates and centers the mesh, scales its largest dimension to fit within `[-1,1]^3`, and places the floor at the mesh's lowest point. The selected [90, 0, 0] degree rotation was verified visually on the actual dragon in two fixed diagnostic views. Cameras face the origin and must pass a projected bounding-box check. Each scene has one to four square area lights.
-
-Each JSON stores sampled parameters, fixed configuration, render settings, Blender version, and mesh SHA-256. The corrected generator also records actual scene bounds, floor height, and vertex/face counts in `scene_geometry`. Image paths are relative to the dataset root. A relocated mesh can be supplied explicitly when re-rendering.
-
-Verification completed on 2026-10-07:
-
-- Three sampler tests passed using `python -m unittest discover -s tests -v`.
-- Blender loaded the script and generated deterministic parameters with `--dry-run`.
-- A temporary cube was rendered on the local CPU at 64×64, with four samples and denoising disabled. The generator saved a 16-bit RGB PNG and JSON. Re-rendering that JSON produced a maximum pixel difference of zero when both images were loaded in Blender.
-- Temporary cube files and outputs were removed after verification.
-- The real Stanford dragon smoke test completed five samples using CUDA. Every sample reported one camera attempt, and Blender exited normally.
-- `python inspect_smoke.py` confirmed five matching image/JSON pairs, 64×64 16-bit RGB PNG format, finite metadata, unit quaternions, expected smoke settings, matching config/seeds, and sampled parameters within a 1e-12 floating-point tolerance. Light counts were 4, 2, 2, 2, and 2.
-- Visual review of the contact sheet found an invalid scene: parts of the dragon were hidden by the floor. Four-sample noise is expected, but the floor defect must be corrected before pilots.
-
-The initial cube check only verified program flow and did not expose the normalization bug because its source dimensions already matched the target dimensions. Corrected dragon smoke images and orientation diagnostics have now been inspected, establishing floor contact and upright posture. Exposure pilots and five final training-sample re-render checks remain outstanding.
-
-The dragon smoke test ran on the cluster using the extracted full-resolution mesh and the CUDA script. It is separate from the later full-quality calibration pilots and formal training-sample reproducibility checks.
-
-## Initial smoke review and floor correction
-
-The original generator read `dragon.bound_box` immediately after normalizing the mesh vertices. Blender retained the source-scale object bounding box at that point, placing the floor too high and intersecting the dragon. This was reproduced with a small source-scale box: the normalized mesh bottom was -0.375, but the floor was at -0.030, a gap of +0.345.
-
-The local fix updates the view layer and derives floor height directly from actual normalized world-space vertices. The regression check, run with local Blender 5.0.1 using `tests/check_floor_blender.py`, reports mesh bottom -0.375, floor height -0.375, and zero gap. The corrected real-dragon smoke run also completed on the cluster, as recorded below. Mesh rotation was unchanged during that floor-fix run; its subsequent correction is recorded under step 3g.
-
-The smoke script now accepts a run name. The authorized corrected run is `smoke_floor_fix`, producing `data/smoke_floor_fix/pilot/` and `outputs/smoke_floor_fix/render.log`; this preserves the original images for debugging and reporting. The user must first upload the fixed generator and updated smoke script from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r generate.py README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then run this in the cluster terminal:
-
-```bash
-cd /home/h/hongshan/cp4281/as3
-bash cluster/smoke_test.sh smoke_floor_fix
-```
-
-The user reported the corrected run's results: CUDA rendering on A100 MIG `3g.40gb`, 437,645 vertices (matching the assignment's specified dragon mesh), `dragon bottom=-0.447175; floor z=-0.447175`, completion of samples 0–4 on the first camera attempt, and normal Blender exit. This verifies the floor-height fix numerically on the real mesh. The corrected images were subsequently reviewed in step 3e.
-
-The completed transfer copied this run's five PNGs and JSON records into `outputs/smoke_review/floor_fix/pilot/`, within the approved local review destination. The transfer command was run from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r soc-cluster:/home/h/hongshan/cp4281/as3/data/smoke_floor_fix/pilot outputs/smoke_review/floor_fix/
-```
-
-The user confirmed transfer completion. `python inspect_smoke.py --root outputs/smoke_review/floor_fix` completed successfully, and the corrected contact sheet was reviewed alongside the original results and the assignment's example figure. Inspection artifacts are [the corrected contact sheet](outputs/smoke_review/floor_fix/contact_sheet.png) and [file checks](outputs/smoke_review/floor_fix/file_checks.json). The original smoke results stay in `outputs/smoke_review/pilot/` for comparison.
-
-Verified results for step 3e:
-
-- Five matching 64×64, 16-bit RGB PNG/JSON pairs passed the format, deterministic parameter, seed, and render-setting checks.
-- Geometry metadata records 437,645 vertices and 871,414 faces, matching the required mesh. Normalized bounds fit inside [-1, 1] on every axis, and the floor matches the mesh's lowest Z coordinate (-0.44717511534690857).
-- The corrected images expose the previously hidden lower geometry, and the dragon remains within the image frame in the reviewed views.
-- Upright posture has not passed visual review: the dragon appears to lie sideways. Low resolution and four-sample noise limit confidence. The current rotation remains [0, 0, 0]; no orientation change was made during inspection.
-
-The next substep, 3f, was authorized by the user's next-step instruction. Its preparation and commands are recorded below. Full-quality calibration pilots remain pending until the dragon visibly stands on the floor. These diagnostic and smoke images are not formal dataset samples.
-
-## Orientation diagnostics (step 3f)
-
-The prepared diagnostic renders compare the current config rotation with [90, 0, 0] and [-90, 0, 0] degrees, each seen from negative Y and positive X. Camera positions, 45 mm focal length, two white square area lights, ambient strength 0.2, roughness 0.5, and Cycles seed 0 are identical across orientation candidates. Cameras look at the origin. Every candidate is normalized and placed on its own correctly computed floor. Images use 256×256 resolution, 32 samples, denoising, AgX, exposure 0, and 16-bit RGB PNG. Each image has a JSON record containing its rotation, geometry, rendering settings, and scene parameters. These views are intended to establish posture; they are not exposure calibration or formal dataset samples.
-
-`scene_config.json` was unchanged during diagnostic rendering; its rotation was corrected locally after visual review in step 3g. No new external downloads, packages, or local real-mesh copies were needed. Outputs are stored remotely under `/home/h/hongshan/cp4281/as3/outputs/orientation/images/` and `metadata/`, with the log at `outputs/orientation/render.log`. Existing diagnostic image/JSON files are protected from replacement; a new run directory can be selected through the shell script's run-name argument if a repeat is needed. The stored diagnostic label `current` refers to the original [0, 0, 0] rotation, as recorded in its JSON.
-
-Local verification completed using Blender 5.0.1 and a temporary source-scale box: script syntax, normalization, floor contact for all three rotations, and framing for all six fixed views passed with `--check-only`. Temporary files were removed automatically. That preliminary check did not render the real dragon; the subsequent cluster run and step 3g review did.
-
-Upload from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r diagnose_orientation.py README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then run in the cluster Linux terminal:
-
-```bash
-cd /home/h/hongshan/cp4281/as3
-bash cluster/diagnose_orientation.sh
-```
-
-The user reported `Completed diagnostic x_minus_90_from_plus_x`, `Orientation diagnostics completed: 6/6`, Blender 5.0.1, three successful PLY imports, and normal Blender exit. The copied log confirms these results, and all six images were subsequently reviewed locally in step 3g.
-
-## Orientation diagnostic transfer and review (step 3g)
-
-The user's next-step instruction authorized copying and reviewing the six generated diagnostic PNGs, their JSON records, and the render log. The local destination is `outputs/smoke_review/orientation/`, within the existing approved review directory. The generated results were used to choose an upright mesh rotation before calibration; the Blender archive, mesh, and dataset were not part of this transfer. The user confirmed the copy, and transfer and visual inspection are complete.
-
-Run from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r soc-cluster:/home/h/hongshan/cp4281/as3/outputs/orientation outputs/smoke_review/
-```
-
-Review artifacts are [the orientation contact sheet](outputs/smoke_review/orientation/contact_sheet.png) and [file checks](outputs/smoke_review/orientation/file_checks.json). All six image/JSON pairs passed: 256×256, 16-bit RGB PNG; CUDA; 32 samples with denoising; correct rotation labels; the required 437,645 vertices and 871,414 faces; normalized bounds; and floor contact. For each view, the camera, material, world, lights, mesh hash, and render settings are identical across the three rotations.
-
-| Rotation XYZ (degrees) | Visual result in both diagnostic views | Floor Z |
-|---|---|---|
-| [0, 0, 0] | Dragon lies sideways | -0.44717511534690857 |
-| [90, 0, 0] | Dragon stands upright, with its feet/base on the floor | -0.7049800753593445 |
-| [-90, 0, 0] | Dragon is upside down | -0.7049800157546997 |
-
-The chosen rotation is [90, 0, 0], matching the verified `x_plus_90` diagnostic config. The source mesh's positive Y direction becomes world positive Z under this rotation. The floor height is recomputed automatically after rotation and normalization; it is not a hard-coded constant. Earlier smoke and diagnostic metadata preserve their original scene snapshots for the report, even though the working config has changed. The updated config was uploaded before the successful `pilot_01` round.
-
-Step 3h was subsequently authorized to upload the corrected config and run the first full-quality calibration pilot of 100 random images (512×512, 128 samples, denoised). A final calibration pilot must contain at least 200 images and meet every exposure target. No pilot render was started during the orientation review.
-
-## First full-quality pilot (step 3h, authorized October 8)
-
-The prepared runner [cluster/pilot_round.sh](cluster/pilot_round.sh) uses the tested Slurm resource request: partition `gpu`, one `gpu:a100-40` GPU allocation, four CPUs, 16 GB host memory, and a one-hour job limit. Blender uses CUDA on a compute node. Actual full-quality runtime remains unknown, and Slurm may queue the request before execution. Keep the invoking terminal connected while this `srun` command runs.
-
-Round `pilot_01` renders sample IDs 0–99 with the existing seed scheme and provisional sampling ranges. Settings are 512×512, 128 samples, adaptive threshold 0.01, denoising, AgX exposure 0, and 16-bit RGB PNG. The runner checks the selected upright rotation and these required settings before requesting the GPU. It preserves a scene config snapshot and render request, rejects incompatible reuse of the same round name, and uses the generator's existing completed-pair skipping behavior. A partial image/JSON pair still requires investigation before a retry.
-
-All paths below are on the cluster, relative to `/home/h/hongshan/cp4281/as3`:
-
-| Artifact | Destination |
-|---|---|
-| 100 pilot images | `data/pilot_01/pilot/images/` |
-| 100 matching parameter records | `data/pilot_01/pilot/metadata/` |
-| Round config snapshot | `outputs/pilot_01/scene_config.json` |
-| Render request | `outputs/pilot_01/render_request.json` |
-| Appended render log | `outputs/pilot_01/render.log` |
-
-No new resource downloads, package installs, or generated-result transfers are needed for this rendering substep. The full dataset location and storage policy will be resolved before formal dataset generation.
-
-Upload from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r generate.py sampler.py scene_config.json README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then run in the cluster Linux terminal:
-
-```bash
-cd /home/h/hongshan/cp4281/as3
-bash -n cluster/pilot_round.sh
 bash cluster/pilot_round.sh pilot_01 100
-```
-
-The user reported the final marker `Pilot round completed: pilot_01; 100 image/JSON pairs; 512x512 16-bit RGB PNG`, Blender 5.0.1, successful PLY import, and normal Blender exit. The runner's post-render checks therefore passed: sample IDs, pair counts, PNG dimensions/depth/color type, matching config/render settings, and CUDA metadata. The real pilot's statistics were subsequently reported in step 3i, and its preview sheets passed visual review in step 3j.
-
-Local preparation checks passed: both embedded Python blocks parse, a valid config produces the expected snapshot, an old sideways config is rejected, and a changed config cannot silently reuse an existing round. The shell file has LF newlines. Git Bash was unavailable for local shell syntax checking; the supplied cluster commands check syntax with `bash -n` before running the job. Temporary verification files were removed. No pilot images were rendered locally or on the cluster by the assistant.
-
-After render completion and the next-step instruction, review a random contact sheet and calculate per-image means and saturation fractions from the stored images. Report the median, 5th/95th percentiles, and fraction of images with more than 1% of channel values above 0.98. Targets are median 0.40–0.60, 5th percentile at least 0.20, 95th percentile at most 0.80, and at most 1% of images exceeding the saturation criterion. Dragon/floor separation must also pass visual review. Record any sampling or material changes and their effect before further rounds. The final calibration gate remains a pilot of at least 200 images.
-
-## Pilot statistics and review artifacts (step 3i, authorized October 8)
-
-The user authorized analysis after confirming completion of `pilot_01`. The prepared [analyze_pilot.py](analyze_pilot.py) reads all 100 full-resolution images with Blender's image loader and bundled NumPy. PNGs are read as `Non-Color` to measure their stored encoded RGB values normalized by 65535, without sRGB linearization, another AgX transform, alpha, downsampling, or an 8-bit conversion in the statistics. The threshold is strictly greater than 0.98 for each channel value; an image exceeds the saturation criterion only if strictly more than 1% of its RGB values exceed that threshold. The 5th and 95th percentiles use linear interpolation.
-
-The analysis checks image/JSON sets, 512×512 16-bit RGB PNG headers, and consistency with the saved round config and request. It computes per-image means and saturation fractions, numeric exposure targets, a light-count histogram, and maximum camera attempts. Numeric target success alone does not establish final calibration: that requires at least 200 images and visual confirmation of posture, framing, and dragon/floor separation.
-
-Generated analysis artifacts are under the remote `outputs/pilot_01/` directory and have been copied locally to `outputs/smoke_review/pilot_01/`:
-
-| Artifact | Content |
-|---|---|
-| `pilot_stats.json` | Summary, numeric target checks, sample IDs, and pending visual/final gates |
-| `per_image_stats.json` | Per-image mean, saturation fraction, light count, and camera attempts |
-| `contact_sheet.png` | 25 distinct random samples, selected with seed 4281, in a 5×5 grid |
-| `extremes_sheet.png` | Four darkest, four brightest, and four most saturated images, in that row order |
-| `analysis.log` | Analysis output and Blender exit status |
-
-The preview sheets average each 4×4 image block to make 128×128 thumbnails. This affects previews only; statistics use every original pixel. Numeric labels above each thumbnail are sample IDs. Extreme groups may repeat IDs where their selections overlap or saturation fractions tie.
-
-No new downloads or package installation were needed. The analysis uses CPU image processing, with the previously tested typed GPU allocation solely to run Blender on a known working compute-node configuration; it launches no Cycles render. The helper requests two CPUs, 4 GB host memory, and at most ten minutes. The user reported successful real-pilot analysis and normal Blender exit. Generated-result transfer and preview review subsequently completed in step 3j.
-
-Upload from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r analyze_pilot.py README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then run in the cluster Linux terminal:
-
-```bash
-cd /home/h/hongshan/cp4281/as3
-bash -n cluster/analyze_pilot.sh
 bash cluster/analyze_pilot.sh pilot_01
-head -n 22 outputs/pilot_01/pilot_stats.json
-```
-
-The user reported normal Blender exit and the first 22 lines of the real `pilot_stats.json`. All four numeric target checks passed, while `has_at_least_200_images` is false and visual/final calibration gates are pending. Generated review sheets and small statistics/config files can be transferred for visual review after the next-step instruction; the full pilot images need not be copied locally.
-
-Local verification passed with Blender 5.0.1 using `tests/check_pilot_analysis_blender.py`: known 16-bit values, including non-8-bit-aligned values, were decoded within 1e-7; values on either side of 0.98 were classified correctly; the strict per-image and inclusive population saturation rules passed; preview colors and vertical orientation survived export; and a synthetic 100-image run produced the correct medians, percentiles, light counts, and review artifacts. The synthetic run remained ineligible for final calibration at 100 images. Temporary fixtures were removed automatically. These verification numbers are synthetic and are not the real pilot's results.
-
-## Calibration results log
-
-### Round pilot_01 (100 images, October 8)
-
-These are actual cluster results reported by the user from `outputs/pilot_01/pilot_stats.json`:
-
-| Statistic | Measured | Target | Result |
-|---|---|---|---|
-| Median of per-image RGB means | 0.5892269121408352 | 0.40–0.60 | Pass |
-| 5th percentile of per-image RGB means | 0.47694563745721724 | >=0.20 | Pass |
-| 95th percentile of per-image RGB means | 0.6653677450111899 | <=0.80 | Pass |
-| Images with >1% of channel values above 0.98 | 0/100 (0%) | <=1% | Pass |
-
-Minimum and maximum image means are 0.3761508905330307 and 0.680495481311084. The median is near the target's upper bound. Both random and extreme-sample preview sheets subsequently passed visual review, so the existing lighting, ambient, and floor-albedo ranges are retained for the 200-image validation. No settings were changed at this checkpoint.
-
-This round passes the initial numeric and preview checks. The user agreed to retain these 100 samples and render another 100 distinct sample IDs (100–199) with the identical config. The combined 200-image analysis subsequently completed in step 3k and its updated previews passed review in step 3l. The existing round runner freezes its request count; step 3k uses a separate extension runner and final-artifact directory while preserving that original request. The copied first-round stats/config artifacts agree with the user's pasted summary.
-
-### Final combined pilot (200 images, results reported October 15)
-
-The user reported `Pilot analysis completed: pilot_final; 200 images`, normal Blender 5.0.1 exit, and the first 22 lines of `outputs/pilot_final/pilot_stats.json`. These are the actual combined results for IDs 0–199:
-
-| Statistic | Measured | Target | Result |
-|---|---|---|---|
-| Number of images | 200 | >=200 | Pass |
-| Median of per-image RGB means | 0.5888521535867237 | 0.40–0.60 | Pass |
-| 5th percentile of per-image RGB means | 0.4441870627947047 | >=0.20 | Pass |
-| 95th percentile of per-image RGB means | 0.6560167769673899 | <=0.80 | Pass |
-| Images with >1% of channel values above 0.98 | 0/200 (0%) | <=1% | Pass |
-
-Minimum and maximum image means are 0.3761508905330307 and 0.6839767258397842. Both `numeric_targets_pass` and `has_at_least_200_images` are true. The final preview sheets, full statistics, config, and extension manifest were copied locally and verified in step 3l; independent calculations from the 200 per-image records reproduce the table above. Visual checks also passed, completing calibration. No config change was needed. Actual rendering time was not reported.
-
-## First pilot visual review (step 3j, authorized October 8)
-
-The user authorized transfer of the generated random and extreme-sample contact sheets, statistics, round config/request, and logs for visual review, then confirmed the copy. The remote `outputs/pilot_01/` artifact directory was copied; the 100 source images in `data/pilot_01/` were not. The local destination is `outputs/smoke_review/pilot_01/`, within the existing approved review directory. The artifacts were used to inspect upright posture, floor contact, framing, and dragon/floor separation across random and extreme cases. No new external resources or packages were needed.
-
-Run from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r soc-cluster:/home/h/hongshan/cp4281/as3/outputs/pilot_01 outputs/smoke_review/
-```
-
-Transfer and review are complete. Artifacts are [the random contact sheet](outputs/smoke_review/pilot_01/contact_sheet.png), [the extreme-sample sheet](outputs/smoke_review/pilot_01/extremes_sheet.png), and [the local visual-review record](outputs/smoke_review/pilot_01/visual_review.json). The random sheet contains 25 samples; the extreme sheet's three rows contain the darkest, brightest, and most saturated samples respectively. Together these sheets cover 31 distinct sample IDs; this was a preview review, not individual inspection of every full-resolution PNG.
-
-Observed results in the reviewed views:
-
-- Dragons stand upright and meet the floor; no return of the original sideways or floor-intersection defects is visible.
-- Meshes remain within frame with no obvious cutoff. Front/rear views naturally show a narrower silhouette than side views.
-- Dragon and floor are distinguishable across the reviewed camera directions and illumination levels. Dark examples retain visible silhouette and shape; bright examples preserve a visible boundary against the gray floor.
-- The copied config exactly matches the current working config. An independent calculation from all 100 per-image records reproduces the summary median, 5th/95th percentiles, saturation count, light-count histogram, and maximum camera attempts.
-
-Light counts are 24 images with one light, 20 with two, 24 with three, and 32 with four. Camera rejection sampling needed one attempt for 86 images, two for 13, and three for one. All recorded saturated-value fractions are zero. Both sheet dimensions and image decoding passed local checks.
-
-The initial 100-image pilot passes numeric and preview checks, so retain the current config for the planned 100-image extension. The source `pilot_stats.json` still records visual review as pending because it was produced before human/assistant inspection; the separate `visual_review.json` records this completed review without changing the source analysis output. Final calibration remains pending until 200 distinct images have been measured and reviewed. No new rendering began during this substep.
-
-## Extension and combined final-pilot analysis (step 3k, authorized October 8)
-
-The user authorized extending the pilot with 100 additional samples and recomputing statistics over the complete 200-image set. [cluster/extend_pilot.sh](cluster/extend_pilot.sh) renders only IDs 100–199 using the unchanged first-round scene config, CUDA, 512×512 resolution, 128 samples, adaptive threshold 0.01, denoising, and 16-bit RGB PNG. The original IDs 0–99 are retained. No new resource downloads or package installs are required.
-
-[prepare_pilot_extension.py](prepare_pilot_extension.py) verifies that the working config equals the original round snapshot, the original request is still for 100 images, the mesh hash matches every existing record, and all existing image/JSON pairs have consistent settings and seeds. It saves SHA-256 hashes for all original image/JSON files before rendering and checks them again afterward. It accepts completed additional pairs for a compatible retry, but rejects partial pairs and changes to the original files. First-round config, request, statistics, and preview artifacts under `outputs/pilot_01/` remain available for the report.
-
-The combined data stays under `data/pilot_01/pilot/`, now extending from IDs 0–99 to IDs 0–199. A separate final-round request (`run_name: pilot_final`, `start: 0`, `count: 200`) and config snapshot are saved in `outputs/pilot_final/`. Its `extension_manifest.json` links the first round and its protected file hashes to the added IDs. The analyzer receives `--data-root data/pilot_01 --output-root outputs/pilot_final`, so it measures all 200 images together without altering the first-round analysis.
-
-Final artifacts, all on the cluster:
-
-| Artifact | Destination |
-|---|---|
-| Original and added image/JSON pairs | `data/pilot_01/pilot/images/` and `metadata/`, IDs 0–199 |
-| Final config and 200-image request | `outputs/pilot_final/scene_config.json` and `render_request.json` |
-| Preservation/extension manifest | `outputs/pilot_final/extension_manifest.json` |
-| Added-image render log | `outputs/pilot_final/render.log` |
-| Combined statistics and previews | `outputs/pilot_final/pilot_stats.json`, `per_image_stats.json`, `contact_sheet.png`, and `extremes_sheet.png` |
-| Combined-analysis log | `outputs/pilot_final/analysis.log` |
-
-The runner makes a typed A100 allocation with four CPUs, 16 GB host memory, and a one-hour limit for rendering, followed by a separate allocation with two CPUs, 4 GB host memory, and a ten-minute limit for analysis. Slurm may queue each request. Keep the invoking terminal connected. Final calibration still requires the combined numeric targets to pass and the expanded preview sheets to be reviewed.
-
-Local verification passed with `python -m unittest discover -s tests -p test_pilot_extension.py -v`: preparation can resume; changed settings are rejected; an incomplete 100-image set cannot pass the 200-image completion gate; a synthetic extension completes with the original files and request unchanged; and even a whitespace-only change to an original JSON is detected by the preservation hash. The test used synthetic PNGs and metadata, rendered no images, and automatically removed its temporary fixtures. The user subsequently reported successful real 200-image analysis on October 15.
-
-Upload from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r prepare_pilot_extension.py analyze_pilot.py README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then run in the cluster Linux terminal:
-
-```bash
-cd /home/h/hongshan/cp4281/as3
-bash -n cluster/extend_pilot.sh
 bash cluster/extend_pilot.sh
-head -n 22 outputs/pilot_final/pilot_stats.json
 ```
 
-The user reported `Pilot analysis completed: pilot_final; 200 images`, normal Blender exit, and passing combined numeric statistics. The copied render log subsequently confirmed `Pilot extension completed: 200 image/JSON pairs; original 100 pairs unchanged`. The complete manifest and final artifacts were verified locally during step 3l.
+Review the results before formal rendering. The existing [calibration/result.json](calibration/result.json) records the completed calibration; [final pilot artifacts](outputs/smoke_review/pilot_final/) preserve statistics and visual-review evidence.
 
-## Final pilot transfer and visual review (step 3l, authorized October 15)
+### 1.5 Final dataset and results
 
-The user authorized copying and reviewing the generated final-pilot artifacts and confirmed completion. The remote `outputs/pilot_final/` directory was copied, containing the two preview sheets, statistics, config/request, extension manifest, and logs. The 200 full-resolution source images remain in remote `data/pilot_01/`. The local destination is `outputs/smoke_review/pilot_final/`, within the existing approved review directory. These files were used to verify the reported summary, unchanged calibration settings, extension record, and final visual quality. No new external resource downloads or package installs were needed.
+All **12,500 original PNG/JSON pairs** were decoded and checked, with **12,500 distinct deterministic seeds**.
 
-Run from local Windows PowerShell:
+| Split | Images | Median image mean | P05 | P95 | Saturated images* | Camera elevation |
+|---|---:|---:|---:|---:|---:|---|
+| Train | 10,000 | 0.577713 | 0.461244 | 0.660475 | 0 | 12.000-49.990 deg |
+| Validation | 1,000 | 0.581430 | 0.462010 | 0.660198 | 0 | 12.053-49.991 deg |
+| Test | 1,000 | 0.576712 | 0.459363 | 0.664153 | 0 | 12.003-49.994 deg |
+| OOD | 500 | 0.648433 | 0.528157 | 0.720434 | 0 | 60.058-69.974 deg |
+
+*Images with more than 1% of RGB values above 0.98. OOD statistics describe the shifted distribution; they are not used to retune calibration.
+
+Five random training samples were re-rendered from JSON; all exceed the approximately 40 dB requirement, with originals unchanged:
+
+| Train ID | PSNR (dB) |
+|---|---:|
+| 979 | 115.148439 |
+| 547 | 115.431364 |
+| 6492 | 115.624191 |
+| 1917 | 115.123268 |
+| 9940 | 115.347749 |
+
+Maximum channel difference was exactly one 16-bit quantization step (`1/65535`). PSNR uses full-resolution native uint16 RGB normalized to `[0, 1]` in float64, with no linearization. These are the standalone reanalysis values used for the report; earlier Blender float32-loader values remain in the original logs. All eight random/extreme preview sheets passed visual review, covering **146 unique samples**; this is a sampled visual check, alongside full numerical checks.
+
+Run verification and analysis in order, waiting for each submitted job to finish:
+
+```bash
+bash cluster/submit_repro.sh
+# After reproduction completes:
+cat outputs/repro_check/result.json
+bash cluster/submit_dataset_stats.sh gpu:h100-47:1
+# After statistics completes:
+cat outputs/dataset_stats/dataset_report.md
+# Recheck all pixel statistics, distributions and five PSNRs outside Blender:
+bash cluster/submit_part1_audit.sh
+# After the audit completes (authoritative native-integer pixel measurements):
+cat outputs/part1_external_audit/result.json
+```
+
+### 1.6 Deliverables and saved artifacts
+
+| Artifact | Location |
+|---|---|
+| Formal images and JSON (cluster only) | `data/final/{train,validation,test,ood}/{images,metadata}/` |
+| Frozen rendering provenance and logs (cluster) | `outputs/final_render/` |
+| Re-render results and logs (cluster) | `outputs/repro_check/` |
+| Full statistics and preview sheets (cluster) | `outputs/dataset_stats/` |
+| Local copied report | [dataset_report.md](outputs/smoke_review/dataset_stats/dataset_report.md) |
+| Local parameter distributions and per-image statistics | `outputs/smoke_review/dataset_stats/{split}/` |
+| Local final review and artifact hashes | [review_result.json](outputs/smoke_review/dataset_stats/review_result.json) |
+| Standalone analysis result (cluster) | `outputs/part1_external_audit/result.json` |
+| Local transcription of the user-reported standalone result | [part1_external_result.reported.json](report/part1_external_result.reported.json) |
+
+The [Part 1 evidence audit](report/part1_readiness.md) maps every report requirement to saved results and records sampling rationales and calibration history. Standalone analysis passed with Python 3.11.13, NumPy 1.26.4 and OpenImageIO 3.0.9.1, with no Blender process: all 12,500 pairs, 124 parameter distributions, both pilots and five re-renders passed. Maximum per-image mean difference from the earlier loader was only `6.17e-9`. No new installation or rendering was needed. The local transcription preserves the user's pasted result; the original result, request and job log remain on the cluster.
+
+Final report formatting and distribution figures remain to be assembled from saved evidence. Raw dataset images must not be submitted.
+
+## Part 2: Train the neural renderer
+
+**Encoding, preprocessing, full-cache and both model synthetic checks passed.** Jobs 960678/962224 verified encoding and native preprocessing; job 962507 reports all 40 tests passing and all 12,500 cached pairs verified. Final Slurm accounting for 962507 is pending. Model 1 passed 16 tests (job 963294), Model 2 passed 15 tests (job 963589); both full models passed float32/bfloat16 CUDA forward/backward checks. Training requires the next authorization. Reuse `vipe` for training and standalone Blender Python/OpenImageIO for preprocessing. The login-node torch import failure remains undiagnosed; use Slurm for torch runtime checks. No trained-model results are available yet.
+
+| Assignment section | Planned implementation / required result |
+|---|---|
+| 2.1 Input encoding | Complete: `encoding.py`, 15/15 cluster tests passed without skips and all 12,500 formal JSON records verified (job 960678) |
+| 2.2 Data pipeline | Four full caches built and verified: 12,500 pairs, 40/40 tests (job 962507); Slurm final accounting pending; no augmentation |
+| 2.3 Models | Both passed synthetic checks: Model 1 24,693,040 parameters (job 963294); Model 2 FiLM convolutional decoder 17,466,499 parameters (job 963589), below 50M |
+| 2.4 Training | Start from the specified L1 + 0.15 LPIPS-VGG, AdamW, warmup/cosine and EMA recipe; select checkpoints using validation only |
+| 2.5 Evaluation | E1 metrics + mean/nearest baselines; E2 light-count groups; E3 random/worst comparisons; E4 orbit/temporal error; E5 OOD; E6 light permutation; E7 speed, for both models |
+| 2.6 Deliverables | Document architectures, training settings/process and all E1-E7 results |
+
+Proceed one authorized step at a time: environment inspection; environment setup if needed (separate installation approval); encoding; caches; models and training/resume smoke checks; training with validation selection; E1-E7 evaluation; final report/video assembly. Wait for the user's explicit authorization before advancing.
+
+Encoding constants are fixed across splits: **D=4.8**, focal length 36-54 mm, ambient 0.10-0.35, roughness 0.20-0.85, actual light energy **22.5-180 W**, size 0.40-1.20; canonical quaternion w >= 0 and all-zero inactive slots. OOD changes only camera elevation (12-50 to 60-70 deg); do not refit constants.
+
+### 62-dimensional input encoding (verified)
+
+[Encoder](encoding.py): `encode_values(record)` computes the fixed mapping with the standard library; `encode_record(record)` returns a fresh NumPy **float32 `(62,)`** vector. Neither uses the split, embedded config or observed extrema to change scaling. Scalar mappings are linear, quaternion handling only changes sign when w < 0, and no clipping or augmentation is applied. Malformed/nonfinite inputs and non-unit quaternions are rejected.
+
+| Indices | Contents |
+|---|---|
+| 0-2 / 3-6 | Camera xyz / 4.8; canonical quaternion xyzw |
+| 7 / 8 / 9 | Focal length, ambient, roughness mapped to [0,1] using the fixed ranges above |
+| 10 + 13*i, i=0..3 | Light flag, xyz / 4.8, canonical xyzw, actual power mapped from 22.5-180 W, unchanged linear RGB, size mapped from 0.4-1.2 |
+
+Preserve JSON light order for later E6; unused 13-value slots remain exactly zero. OOD elevation itself is not an encoded scalar: higher views can still produce all 62 values within [-1,1], without clipping. This does not undo the geometric distribution shift.
+
+[Unit tests](tests/test_encoding.py) cover hand-calculated indices, all light counts/padding, global power bounds, quaternion signs, permutation order, fixed OOD mapping/no clipping, invalid inputs and NumPy shape/dtype/finiteness. Local result on 2026-10-17: **13 passed, 2 skipped because NumPy is absent**; no package was installed. Existing sampler tests: 3 passed. Five saved local smoke JSON files also passed arithmetic/schema checks; these are not formal-dataset verification. The 512 sampled metadata proposals used by unit tests are synthetic checks, not new renders or experimental results.
+
+Cluster verification subsequently **passed**, job **960678**, CPU node **`xcnc17`**, Slurm **`COMPLETED`, exit `0:0`, elapsed 29 s**. Python 3.10.20 / NumPy 2.1.2 in existing `vipe`: **15 tests, zero skips/failures/errors**, then all **12,500 formal JSON records** passed shape `(62,)`, float32, finite-value, active-slot, exact zero-padding, canonical quaternion and applicable range checks.
+
+| Split | Metadata records | Light-count groups (1 / 2 / 3 / 4) | Records outside [-1,1] |
+|---|---:|---|---:|
+| Train | 10,000 | 2474 / 2490 / 2521 / 2515 | 0 |
+| Validation | 1,000 | 241 / 241 / 246 / 272 | 0 |
+| Test | 1,000 | 254 / 253 / 264 / 229 | 0 |
+| OOD | 500 | 105 / 128 / 134 / 133 | 0 |
+
+Evidence: user-pasted `outputs/encoding_check/result_960678.json` and accounting output; remote artifacts were not independently retrieved. All five reported source/config SHA-256 values match the corresponding local files (`encoding.py`, encoder tests, `sampler.py`, checker and frozen config). No PNGs were read, cached images/input matrices written or training started. These are metadata checks, not model test-set evaluations. OOD's encoded bounds are expected under coordinate/quaternion encoding and fixed training constants.
+
+Local Windows reproduction (with an already available Python):
 
 ```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r soc-cluster:/home/h/hongshan/cp4281/as3/outputs/pilot_final outputs/smoke_review/
+python -B -m unittest discover -s tests -p test_encoding.py -v
 ```
 
-Transfer and review are complete. Artifacts are [the final random sheet](outputs/smoke_review/pilot_final/contact_sheet.png), [the final extreme-sample sheet](outputs/smoke_review/pilot_final/extremes_sheet.png), and [the completed visual-review record](outputs/smoke_review/pilot_final/visual_review.json). Together the sheets cover 34 distinct sample IDs, including new IDs above 99. This is a preview review of the selected random and extreme cases, not individual inspection of every full-resolution image.
+Reproduction only; no rerun is needed. Upload the encoding/check files from **local Windows PowerShell**. The SSH command is run by the user to create destination directories:
 
-Final checks passed:
+```powershell
+ssh soc-cluster "mkdir -p /home/h/hongshan/cp4281/as3/tests /home/h/hongshan/cp4281/as3/outputs/encoding_check"
+scp .\encoding.py soc-cluster:/home/h/hongshan/cp4281/as3/
+scp .\tests\test_encoding.py soc-cluster:/home/h/hongshan/cp4281/as3/tests/
+scp .\cluster\check_encoding.py soc-cluster:/home/h/hongshan/cp4281/as3/cluster/
+```
 
-- Reviewed dragons stand upright, touch the floor, remain within frame without obvious cutoff, and are distinguishable from the floor across the displayed lighting conditions.
-- The final config matches the first-round config and current working config. The final request covers 200 distinct IDs, 0–199.
-- All 200 per-image statistics were checked. Their median, 5th/95th percentiles, saturation count, light histogram, and camera-attempt maximum reproduce the summary. The first 100 per-image statistics exactly match their preserved first-round records.
-- The extension manifest has hashes for all 200 original files (100 PNGs and 100 JSONs). Its original config/request file hashes match the copied first-round files. The cluster render log confirms the original pairs remained unchanged; source images/metadata stay remote, so that byte-preservation check was performed by the cluster script rather than repeated locally.
-- Final light counts are 54 images with one light, 32 with two, 51 with three, and 63 with four. Camera attempts are one for 174 images, two for 23, and three for three. Every recorded saturated-value fraction is zero.
+[Read-only metadata checker](cluster/check_encoding.py) runs all 15 unit tests with **no skips**, then encodes all 12,500 formal JSON files and checks shape/dtype, finite values, active flags, zero padding, quaternion signs and in-distribution bounds. It verifies expected filenames/split counts and records source/config hashes and light-count summaries. OOD uses the same constants; any encoded range excursions are counted without clipping. It never reads PNGs, writes cached images/input matrices or evaluates trained models.
 
-The numeric, count, consistency, and visual calibration gates all pass. The raw analyzer's `pilot_stats.json` retains its pre-review pending strings; the separate `visual_review.json` and `calibration/result.json` record the completed review without altering the source analysis output.
-
-The selected config is frozen in [calibration/scene_config.json](calibration/scene_config.json). Its file SHA-256 is `d04aa0ba86b18dd93a4248131f249d930eac2be37e4569917e4d9d445780f9f6`, and its contents equal the current working config. [calibration/result.json](calibration/result.json) records the actual statistics, provenance, and final pass. No sampling, lighting, or material settings were changed after the passing pilot. These pilot samples remain separate from formal train/validation/test/OOD samples.
-
-Formal dataset generation is the next step and has not begun. Confirm its remote storage destination and allowance, then prepare Slurm generation jobs using the frozen calibrated config, only after the user's next-step instruction.
-
-## Formal dataset storage preparation (step 4a, authorized October 15)
-
-The user authorized the next step after calibration completion and provided current project-filesystem, quota, and pilot-size output from login node `xlogin2`. The existing remote project is `/home/h/hongshan/cp4281/as3`. The selected working destination for the formal dataset is its `data/final/` subdirectory, separate from smoke and pilot samples. No directory creation or rendering has been performed in this substep.
-
-Run these read-only commands in the cluster Linux terminal:
+Submit in the **cluster Linux terminal** using the existing NumPy in `vipe`; no torch import or GPU is needed:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-df -h .
-quota -s
-du -sh data/pilot_01
-du -sb data/pilot_01/pilot
+sbatch --job-name=as3_encode --partition=normal --cpus-per-task=2 \
+  --mem=2G --time=00:15:00 --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/encoding_check/check_%j.log \
+  --wrap="/home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/check_encoding.py"
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/encoding_check/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/encoding_check/check_JOBID.log.
 ```
 
-Reported results on October 15:
+The supplied result meets all success criteria: `PASS`, all 15 tests without skips/failures/errors, 12,500 records and Slurm exit `0:0`. This step is complete. Do not proceed to image-cache creation or model work without the user's next authorization.
+
+### Image preprocessing (small verification passed; full cache not built)
+
+[Preprocessing](preprocessing.py) reuses the verified native OpenImageIO reader from [verify_part1_external.py](verify_part1_external.py). Read 512x512 uint16 RGB, without color/gamma transforms, flipping, rotation, cropping or channel permutation. For training, average each non-overlapping **4x4** area, then quantize once to **128x128 uint8 HWC RGB**. Debug 64x64 uses 8x8 areas directly from the native source. Future caches and E4 must call the same `preprocess_png` function.
+
+For each channel, S is the sum of n native uint16 values. Since 65535 = 255*257, final round-half-up quantization is exactly `(2*S + 257*n) // (2*257*n)`. Use uint64 sums/arithmetic so no intermediate uint8 image or floating-point tie ambiguity is introduced. Filtering acts on stored AgX RGB numbers; no additional linearization is applied.
+
+[Tests](tests/test_preprocessing.py) cover exact rational quantization/ties, a premature-8-bit counterexample, checkerboard low-pass behavior, asymmetric colors/directions, explicit block references, shape/dtype, unchanged sources and known 16-bit PNG scanlines with gamma metadata. Local result: **5 passed, 9 skipped** because NumPy/OpenImageIO are absent; no packages installed. Subsequent cluster result: **14 passed, zero skips/failures/errors** using existing standalone Blender Python (outside Blender).
+
+[Small checker](cluster/check_preprocessing.py) then examines **8 fixed random training PNG/JSON pairs**, seed 4281. It checks native dtype, an independent float64 area reference, <=0.5/255 quantization error, channel means, selected exact blocks, prior Part 1 image means (tolerance 1e-7), and original PNG/JSON hashes before/after. It saves only a JSON report; fixtures are temporary, and no sample images, full cache or input matrix are saved. It does not inspect test/OOD images, evaluate models, render or train.
+
+User-reported result **PASS**, job **962224**, CPU node **`xcnc18`**; Slurm **`COMPLETED`, exit `0:0`, elapsed 6 s**. Python 3.11.13, NumPy 1.26.4 and OpenImageIO 3.0.9.1. Training IDs: **979, 547, 6492, 1917, 9940, 5878, 7627, 6328**. All eight passed native `(512,512,3)` uint16 -> `(128,128,3)` uint8 checks and original-file hash preservation.
+
+| Numerical check | Observed result |
+|---|---|
+| Max per-channel/pixel quantization error in [0,1] | 0.0019607843137255387; within the predeclared `0.5/255 + 1e-12` tolerance (only 4.86e-17 above the ideal half-step due to float64 reference arithmetic) |
+| Max native image-mean difference from saved Part 1 analysis | 3.91659304987968e-9, below 1e-7 |
+| Max whole-image mean change after filtering/uint8 quantization | 0.00015895386859787752 |
+| Original PNG/JSON preservation | All eight before/after hash pairs unchanged; the first five also match prior reproduction-selection hashes |
+
+Evidence: user-pasted `outputs/preprocessing_check/result_962224.json` and accounting output; remote artifacts were not independently retrieved. The four reported source hashes and Part 1 baseline hash match local files. This is a small preprocessing verification, not a full-cache check or a model experiment. No sample output images, full cache, input matrix or training were produced.
+
+Reproduction only; no rerun needed. Upload from **local Windows PowerShell**:
+
+```powershell
+ssh soc-cluster "mkdir -p /home/h/hongshan/cp4281/as3/tests /home/h/hongshan/cp4281/as3/outputs/preprocessing_check"
+scp .\preprocessing.py soc-cluster:/home/h/hongshan/cp4281/as3/
+scp .\tests\test_preprocessing.py soc-cluster:/home/h/hongshan/cp4281/as3/tests/
+scp .\cluster\check_preprocessing.py soc-cluster:/home/h/hongshan/cp4281/as3/cluster/
+```
+
+Run in the **cluster Linux terminal** using existing NumPy 1.26.4 / OpenImageIO 3.0.9.1 in Blender's standalone Python, not the Blender application; no GPU needed:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+sbatch --job-name=as3_pixels --partition=normal --cpus-per-task=2 \
+  --mem=2G --time=00:15:00 --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/preprocessing_check/check_%j.log \
+  --wrap="tools/blender-5.0.1-linux-x64/5.0/python/bin/python3.11 -B -u cluster/check_preprocessing.py"
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/preprocessing_check/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/preprocessing_check/check_JOBID.log.
+```
+
+The supplied result meets all success criteria: `PASS`, 14 tests without skips/failures/errors, 8 training images passing, originals unchanged and Slurm exit `0:0`. This small-verification step is complete.
+
+### Full data cache (verification passed; Slurm accounting pending)
+
+[Builder](cluster/build_cache.py) and [cache I/O](cache_data.py) use existing standalone Blender Python, NumPy and OpenImageIO in a CPU Slurm job. For each split, write `data/cache128/SPLIT/images.npy` (uint8, `N x 128 x 128 x 3`) and `inputs.npy` (float32, `N x 62`); **row i = sample_id i**. Total array payload: **617,500,000 bytes (588.89 MiB)**, plus small headers/provenance files. Arrays are memory-mapped during construction; images are filtered once for production, with 14 image re-decodes for verification only. Raw sources remain read-only.
+
+The contract pins the completed Part 1 manifest, frozen config, processing code, dependency versions and encoding/preprocessing specifications. Each split records all PNG/JSON SHA-256 values and cache-file hashes. Verification checks all 12,500 source pairs and input rows, plus 8 fixed training-image and 2 image checks per other split. A split is published only after verification; a kernel lock prevents concurrent builders. Rerun the same command after interruption: completed splits are verified/reused, and the interrupted split is rebuilt. Incompatible contracts or corrupt completed caches fail without overwriting them. Filesystem free-space checks do not measure personal quota.
+
+[Cache tests](tests/test_cache_data.py) cover row alignment, source preservation, interruption/resume, reuse, changed sources/contracts and corruption. Local validation: syntax checks passed; 20 tests passed, 20 skipped because local NumPy/OpenImageIO are absent. Subsequent cluster job **962507**, CPU node **xcnc0**, reports **PASS: 40 tests, zero skips/failures/errors**, using Python 3.11.13, NumPy 1.26.4 and OpenImageIO 3.0.9.1. All four splits were created with counts **10000/1000/1000/500**, totaling **617,500,000 array bytes**; all 12,500 source hashes/input rows and 14 image spot checks passed, with originals unchanged and no augmentation or training.
+
+Evidence: [user-reported result transcription](report/cache_build_result.reported.json), from pasted `outputs/cache_build/result_962507.json`; remote arrays were not independently retrieved. All eight reported processing/test-code hashes, the frozen config, formal manifest reference and specifications match local files. Light-count groups and input extrema agree with the earlier encoding check. The pasted result contains no final Slurm state, exit code or elapsed time; those remain unconfirmed. SSH disconnected during this job, but the supplied PASS result confirms the cache pipeline subsequently reached its successful result-writing stage.
+
+Reproduction only; no resubmission is needed. Upload from **local Windows PowerShell** with one SCP authentication:
+
+```powershell
+scp -r .\cache_data.py .\encoding.py .\preprocessing.py .\verify_part1_external.py .\README.md .\tests .\cluster soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Submit in the **cluster Linux terminal**, from the project root:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/cache_build
+sbatch --job-name=as3_cache --partition=normal --cpus-per-task=2 \
+  --mem=4G --time=01:00:00 --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/cache_build/build_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 tools/blender-5.0.1-linux-x64/5.0/python/bin/python3.11 -B -u cluster/build_cache.py"
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/cache_build/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/cache_build/build_JOBID.log.
+```
+
+All cache-result criteria are met. A successful run also writes `data/cache128/manifest.json`. The only outstanding cache check is `sacct -j 962507 --format=JobID,JobName,State,ExitCode,Elapsed,NodeList` in the cluster Linux terminal; expect `COMPLETED` and `0:0`. No rebuild is needed. The user subsequently authorized the Model 1 implementation below.
+
+### Model 1 (synthetic verification passed)
+
+[Query-token renderer](models/query_token.py): seven condition tokens from camera **8** / ambient **1** / roughness **1** / four light slots **13** each. Lights share one MLP, with learned slot embeddings and unchanged ordering. The 32x32 learned query grid adds fixed 2-D sine-cosine positions; **10 blocks, width 384, 6 heads**, cross-attention -> self-attention -> MLP, pre-LayerNorm and learned per-head Q/K RMSNorm. A linear head emits 4x4 RGB patches assembled into BCHW **128x128** images. Explicit choices for unspecified details: GELU, MLP expansion 4, separate cross-context LayerNorm, final LayerNorm and sigmoid output. **Measured parameter count: 24,693,040 (24.7M), matching the analytical count.** `image_size=64` and smaller width/depth are separate debug configurations; production defaults remain prescribed.
+
+Attention uses [PyTorch 2.7 SDPA](https://docs.pytorch.org/docs/2.7/generated/torch.nn.functional.scaled_dot_product_attention.html) with explicit zero dropout. [Sixteen tests](tests/test_query_token.py) cover input slicing/shared lights, positional and patch orientation, attention numerics, RMSNorm precision, block order, deterministic forwards, finite gradients, sample independence and in-memory state-dict round trips. Python 3.10 syntax checks passed locally; all 16 runtime tests skipped because local torch is absent. No package was installed.
+
+[Synthetic checker](cluster/check_query_token.py) requires all 16 tests without skips, then measures the full default model on CUDA with four encoded synthetic scenes (1-4 lights), checking `(4,3,128,128)` output, exact repeat/train-eval agreement, float32 and bfloat16 forward/backward, finite gradients and unchanged parameters. It uses deterministic math attention for correctness; its memory observation is not a batch-size recommendation or E7 benchmark. No dataset/cache reading, optimizer, parameter updates, pretrained weights, training or model-quality evaluation.
+
+User-reported **PASS**, job **963294**, node **xgpg0**, A100-PCIE-40GB, torch **2.7.0+cu128** / Python **3.10.20**; Slurm **COMPLETED**, exit **0:0**, elapsed **16 s**. All **16 tests passed without skips/failures/errors**. Full-model output `(4,3,128,128)` was finite in [0,1], exact on repeated and train/eval forwards; float32 and bfloat16 backward checks passed with finite nonzero input/component gradients. Parameters remained unchanged. Peak allocated CUDA memory was **1,005,916,672 bytes (0.937 GiB)** for this synthetic check only. Evidence: user-pasted `outputs/model1_check/result_963294.json` and Slurm accounting; all seven reported source/config hashes match local files. Remote artifacts were not independently retrieved. Synthetic probe losses are not image-quality results.
+
+Reproduction only; no rerun needed. Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\models .\tests .\cluster .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Run in the **cluster Linux terminal** with the existing `vipe` interpreter:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+sacct -j 962507 --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+mkdir -p outputs/model1_check
+sbatch --job-name=as3_model1 --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=8G --time=00:15:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/model1_check/check_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/check_query_token.py"
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/model1_check/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/model1_check/check_JOBID.log.
+```
+
+All Model 1 synthetic-check success criteria are met; this step is complete.
+
+### Model 2 (synthetic verification passed)
+
+[FiLM convolutional renderer](models/film_conv.py) accepts the same frozen 62-dimensional encoding. A global MLP consumes the first 10 values; a shared MLP consumes each 13-value light slot. Sum the light features after active-flag masking, append light count / 4, and fuse with the global features into a **256-dimensional** condition. This is mathematically permutation invariant; floating-point reduction order may introduce small differences. Empty light features are masked, including MLP biases. Input encoding and stored JSON order remain unchanged.
+
+A dense projection creates **512 x 8 x 8** features. Five FiLM residual blocks use channels **512/256/128/64/32**, with four spatial 2x replications followed by 3x3 convolutions, ending at **128x128**. GroupNorm (8 groups), conditional channel scale/offset, SiLU, projected residual shortcuts, and a final 3x3 RGB convolution plus sigmoid replace Model 1's attention/query/independent patch decoder. **Measured parameter count: 17,466,499**, matching the analytical count and below 50M. Debug 64x64 starts from 4x4 features. Feature replication is internal to the model; native image-cache preprocessing remains the same area filter.
+
+Design rationale: shared spatial convolutions let neighboring output pixels interact across former patch boundaries, while set pooling addresses light-order sensitivity. These are hypotheses for later comparison, not measured improvements. [GroupNorm](https://docs.pytorch.org/docs/2.7/generated/torch.nn.GroupNorm.html) uses sample statistics in both train/eval modes; there is no BatchNorm or dropout. No claim is made that Model 2 beats Model 1.
+
+[Fifteen tests](tests/test_film_conv.py) cover parameter count/limit, condition slices, masked sums/counts, inactive lights, reversal invariance, feature directions/gradients, FiLM, stage shapes, deterministic outputs, sample independence, finite gradients and in-memory state round trips. Local Python 3.10 syntax checks passed; all 15 runtime tests skipped because local torch is absent. [Synthetic GPU checker](cluster/check_film_conv.py) requires all tests without skips, then checks the full default model on four synthetic scenes (1-4 lights), float32/bfloat16 forward/backward, repeated/train-eval outputs, light reversal within `rtol=1e-5, atol=1e-6`, and unchanged parameters. This is not formal E6 or a quality/speed experiment. No dataset/cache reads, optimizer, parameter updates, pretrained weights or training.
+
+User-reported **PASS**, job **963589**, node **xgpg5**, A100-PCIE-40GB, Python **3.10.20** / torch **2.7.0+cu128**; Slurm **COMPLETED**, exit **0:0**, elapsed **5 s**. All **15 tests passed with zero skips/failures/errors**. Full-model output `(4,3,128,128)` was finite in [0,1], exact on repeated and train/eval forwards. Float32/bfloat16 backward checks passed with finite nonzero input/component gradients; parameters remained unchanged. Synthetic light reversal passed (`rtol=1e-5, atol=1e-6`), maximum absolute output difference **9.834766387939453e-7**. Peak allocated CUDA memory was **1,327,309,824 bytes (1.236 GiB)** for this check only. Evidence: user-pasted `outputs/model2_check/result_963589.json` and accounting; all seven source/config hashes match local files. Remote artifacts were not independently retrieved. These synthetic probes are not training, formal E6, image-quality results or a speed benchmark. The earlier missing-file launch failure (963503) required source upload, with no model-code change.
+
+Reproduction only; no rerun needed. Upload from **local Windows PowerShell**, one SCP authentication:
+
+```powershell
+scp -r .\models .\tests .\cluster .\README.md soc-cluster:/home/h/hongshan/cp4281/as3/
+```
+
+Run in the **cluster Linux terminal** with existing `vipe`:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/model2_check
+if [ -f cluster/check_film_conv.py ] && [ -f models/film_conv.py ] && [ -f tests/test_film_conv.py ]; then
+sbatch --job-name=as3_model2 --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=8G --time=00:15:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/model2_check/check_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/check_film_conv.py"
+else
+  echo "Upload incomplete; job not submitted."
+fi
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/model2_check/result_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/model2_check/check_JOBID.log.
+```
+
+All Model 2 synthetic-check success criteria are met; this step is complete. Training infrastructure requires the user's next authorization.
+
+### Training environment inspection
+
+User-reported login inventory (2026-10-16), `/usr/bin/python3` on `xlogin2`:
 
 | Check | Result |
 |---|---|
-| Project filesystem | `cfs.comp.nus.edu.sg:/mnt/storpool/home`, mounted at `/home` |
-| Filesystem size / used / available | 156 TB / 147 TB / 8.9 TB, 95% used |
-| Quota output | `no limited resources used`; no numeric personal allowance supplied |
-| Human-readable pilot directory size | 179 MB as printed by `du -sh` (`179M`) |
-| Apparent byte size of 200 pilot image/JSON pairs | 181,977,826 bytes |
+| Python / pip | 3.12.3 / 24.0; no active venv or conda environment reported |
+| Environment tools | `venv` and `ensurepip` modules discoverable; conda, mamba, micromamba and uv absent from PATH; environment creation not tested |
+| Detected distributions | NumPy 1.26.4, Pillow 10.2.0, SciPy 1.11.4, Matplotlib 3.6.3 |
+| Distributions not detected | torch, torchvision, lpips, OpenImageIO, OpenCV, imageio, scikit-image, tqdm |
+| CUDA / video tools | `/usr/bin/nvcc` and `/usr/bin/ffmpeg` found; nvidia-smi absent from login PATH; login nvcc version not measured |
+| Existing VGG cache | No `vgg*.pth` files in the checked default `~/.cache/torch/hub/checkpoints` directory |
+| Storage | Initial inventory: shared `/home` filesystem 8.9 TB available, 95% used; later `quota -s` returned `no limited resources used` before the approved VGG download |
 
-Scaling by 12,500 / 200 = 62.5 gives an estimated 11,373,614,125 bytes: about 11.4 GB or 10.6 GiB for the formal image/JSON dataset. This estimate includes pilot directory overhead and varies with PNG compression and JSON size. Retained pilots, caches, checkpoints, and evaluation artifacts require additional space. The shared filesystem has sufficient free capacity for this estimate at the time of the check; that figure is not a personal allocation or a future availability guarantee. No numeric personal quota or additional storage policy was established by the output.
+User-reported compute probe and Slurm accounting, job **957262** (2026-10-16):
 
-No downloads, installations, deletions, or render jobs were part of this substep. Next, prepare resumable Slurm rendering jobs with the frozen calibrated config, split counts train 10,000 / validation 1,000 / test 1,000 / ood 500, and later five training-sample JSON re-render checks. Formal samples will use their own split seeds and remain separate from calibration samples. Advance only after the user's next-step instruction.
-
-## Formal dataset rendering jobs (step 4b, authorized October 15)
-
-The user authorized preparation of the resumable formal-render jobs, uploaded them, and successfully submitted array job `950178` on October 15 from `xlogin2`. The preparation message confirmed 12,500 images, 25 tasks of 500, and destination `data/final`. No downloads or package installation were needed. The job uses the unchanged calibrated config, full-quality Cycles/CUDA settings, and the existing approved dragon mesh. The mesh SHA-256 from the verified pilot extension manifest is recorded in `calibration/result.json` so preparation can reject a different PLY without requiring local mesh downloads.
-
-The formal plan contains 25 disjoint 500-image chunks:
-
-| Slurm array task IDs | Split | Sample IDs | Images |
-|---|---|---|---|
-| 0–19 | `train` | 0–9,999 | 10,000 |
-| 20–21 | `validation` | 0–999 | 1,000 |
-| 22–23 | `test` | 0–999 | 1,000 |
-| 24 | `ood` | 0–499 | 500 |
-
-Each task requests partition `gpu`, one `gpu:a100-40` allocation, four CPUs, 16 GB host memory, and a one-hour limit. The array runs at most two tasks simultaneously. This respects the normal partition's three-hour maximum by using shorter chunks. Job execution and queue time remain dependent on cluster availability. `sbatch` runs jobs in the background; the SSH session can be closed after successful submission.
-
-`dataset_jobs.py prepare` verifies the completed calibration, config checksum, and mesh hash. It snapshots the calibrated config and `generate.py`, `sampler.py`, and `dataset_jobs.py` into `outputs/final_render/`, with hashes and an exact task plan in `manifest.json`. Workers use these code/config snapshots rather than mutable root files. Every worker checks their integrity, the mesh, and Blender 5.0.1 before generating its samples. The scene and sampling distributions are unchanged from calibration. Train/validation/test/OOD have distinct split-derived seeds; OOD changes only the camera elevation range from 12°–50° to 60°–70°.
-
-Resume and integrity behavior:
-
-- Valid existing image/JSON pairs are checked and skipped. Checks cover PNG dimensions/depth/color/end marker, finite JSON, split/ID/seed, config and render settings, mesh hash/geometry, floor contact, Blender version, CUDA, and camera elevation.
-- An interrupted lone image or JSON is moved into `outputs/final_render/partial/` before deterministic regeneration. Files are archived, not deleted. Invalid complete pairs stop with an error instead of being silently replaced.
-- Task file locks prevent simultaneous workers from rendering the same chunk. Submission is locked, refuses a second array while `as3_final` jobs are queued/running, and submits only incomplete chunks after a previous array finishes.
-- Config/code/mesh changes cannot silently reuse the run. A compatible retry uses the same submission command. Status and verification inspect the actual image/JSON pairs, rather than trusting task completion markers alone.
-
-Locations, relative to the remote project root:
-
-| Artifact | Destination |
+| Check | Result |
 |---|---|
-| Formal images and JSON | `data/final/{train,validation,test,ood}/{images,metadata}/` |
-| Immutable manifest/config/calibration snapshot | `outputs/final_render/` |
-| Frozen generator, sampler, and worker code | `outputs/final_render/source/` |
-| Slurm logs | `outputs/final_render/logs/<array-job-id>_<task-id>.log` |
-| Submission IDs | `outputs/final_render/job_ids.txt` |
-| Validated task completion records | `outputs/final_render/completed/` |
-| Preserved incomplete files | `outputs/final_render/partial/` |
+| Allocation | `gpu`, `gpu:a100-40:1`; node `xgph13`; `CUDA_VISIBLE_DEVICES=0` |
+| GPU / driver | NVIDIA A100 80GB PCIe parent GPU; allocated MIG profile `3g.40gb`; driver 580.178.04. The reported 81920 MiB is parent memory, not the allocation's usable memory |
+| Python / dependencies | `/usr/bin/python3` 3.12.3, pip 24.0; detected/missing distribution versions match the login inventory; no active venv/conda reported |
+| Tools | nvidia-smi and ffmpeg found; nvcc absent from compute PATH; conda/mamba/micromamba/uv absent from PATH |
+| Probe outcome | `ModuleNotFoundError: No module named 'torch'`; Slurm `FAILED`, exit `1:0`, elapsed 1 s; CUDA arithmetic was not reached |
+| Evidence | `outputs/training_env/gpu_957262.log` and user-pasted `sacct -j 957262` output; not independently retrieved |
 
-Local verification passed with `python -m unittest discover -s tests -p test_dataset_jobs.py -v`: exact coverage of 12,500 distinct split/ID pairs; compatible preparation and pending-task planning; rejection of incomplete final verification; root-code edits cannot change frozen workers; changed mesh or source plans are rejected; interrupted files are archived; valid completed pairs remain untouched; and mismatched metadata is rejected. Tests used synthetic fixtures and executed no Blender renders or Slurm commands. Linux task/submission locks and real scheduling remain to be verified on the cluster. Shell files use LF newlines; the supplied commands check syntax on the cluster before submission.
+This initial default-Python inspection established a missing dependency, not a failed CUDA computation. Later checks below identified an existing working `vipe` runtime, so installing PyTorch into the default Python is unnecessary. Later quota output is recorded with the approved download below; any further downloads/installations require separate consent.
 
-Upload from local Windows PowerShell:
+[Probe](cluster/check_training_env.py): standard-library inventory on the login node, then existing PyTorch/CUDA and dependency import checks in a short typed GPU allocation. No model/weight loading, rendering, data modification or installation. Missing packages are diagnostic findings, not permission to install.
+
+Upload only the new probe from **local Windows PowerShell**:
 
 ```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r generate.py sampler.py dataset_jobs.py README.md calibration cluster soc-cluster:/home/h/hongshan/cp4281/as3/
+scp .\cluster\check_training_env.py soc-cluster:/home/h/hongshan/cp4281/as3/cluster/
 ```
 
-Then submit from the cluster Linux terminal:
+Run in the **cluster Linux terminal** (current/default Python; other discovered environments can be inspected after reviewing results):
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-bash -n cluster/submit_dataset.sh
-bash cluster/submit_dataset.sh
-squeue -u "$USER" -n as3_final
+mkdir -p outputs/training_env
+command -v python3
+# If python3 is absent, stop and report the output.
+CP4281_PYTHON="$(command -v python3)"
+"$CP4281_PYTHON" -B cluster/check_training_env.py 2>&1 | tee "outputs/training_env/login_$(date +%Y%m%d_%H%M%S).log"
+sbatch --job-name=as3_env --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=8G --time=00:05:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/training_env/gpu_%j.log \
+  --wrap="\"$CP4281_PYTHON\" -B -u cluster/check_training_env.py --gpu"
+squeue -u "$USER" -n as3_env
+# After the job finishes, replace JOBID with the submitted numeric job ID:
+cat outputs/training_env/gpu_JOBID.log
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 ```
 
-The user reported `Submitted formal rendering: 950178`. The initial queue row was `950178_[0-24%2]`, partition `gpu`, state `PD`, runtime `0:00`, and node/reason `(None)`. This indicates successful submission awaiting scheduling; it is not a failure report. No specific waiting reason or execution node was shown in that snapshot. The array covers tasks 0–24 with at most two running simultaneously. Check the existing job rather than resubmitting it while it is pending/running. A compatible retry after an unsuccessful array finishes uses `bash cluster/submit_dataset.sh`; no complete valid samples are rerendered.
+These commands reproduce the inspection; no rerun is currently needed. Python >=3.10, PyTorch 2.x with working CUDA, and compatible dependencies are training readiness checks, not assumed results. A missing local CUDA toolkit alone does not determine whether PyTorch CUDA works. A CUDA pass would not establish full training readiness or the safety of 16-bit image decoding.
 
-On October 16, the user ran `python3 outputs/final_render/source/dataset_jobs.py status` from the cluster and reported:
+### Existing-environment reuse inspection (complete)
 
-| Split | Verified pairs | Required |
-|---|---|---|
-| train | 10,000 | 10,000 |
-| validation | 1,000 | 1,000 |
-| test | 1,000 | 1,000 |
-| ood | 500 | 500 |
-| Total | 12,500 | 12,500 |
+The initial probe inspected PATH and `/usr/bin/python3`, not every existing environment. User-reported home scan, conda registry and candidate package metadata (2026-10-16) establish the following inventory; Miniconda exists but is not on the current PATH. Metadata was read from the user's pasted attachment, not independently retrieved from the cluster. Listed training distributions resolve inside their corresponding environment prefixes.
 
-`pending_task_ids` was empty and `all_pairs_complete` was true. Formal dataset rendering is complete and no render retry is needed based on this output. Status checks inspect the actual files and metadata against the frozen manifest, including the expected split/ID/seed, config, mesh, PNG header/end marker, and camera elevation. This is not a full decode/CRC inspection of every PNG. The status command does not save `verification_summary.json`; the `verify` command will do that in the next substep. Five training-sample JSON re-render checks are explicitly still pending. Actual render duration and final Slurm accounting were not provided.
-
-Progress can later be inspected with:
-
-```bash
-squeue -u "$USER" -n as3_final
-python3 outputs/final_render/source/dataset_jobs.py status
-```
-
-After all render tasks finish, formal verification is `python3 outputs/final_render/source/dataset_jobs.py verify`, which saves `outputs/final_render/verification_summary.json` only when all 12,500 pairs pass. This does not complete the assignment's separate requirement to re-render five random training samples and report their PSNR. Those checks and formal dataset statistics will be handled after render completion, following the user's step-by-step instructions. No training or evaluation work begins in this substep.
-
-## Five training-sample reproduction checks (step 4c, authorized October 16)
-
-The user authorized the reproducibility check required by assignment section 1.5. The prepared submission helper first runs the frozen formal worker's `verify` command, saving `outputs/final_render/verification_summary.json`. It then selects five distinct IDs uniformly from the entire 10,000-image training split using `random.Random(4281).sample(range(10000), 5)`: **979, 547, 6492, 1917, 9940**. Selection is fixed before any re-render and is not filtered by light count, appearance, or expected PSNR.
-
-The job launches the frozen `outputs/final_render/source/generate.py` in a fresh Blender 5.0.1 process for each selected sample, with `--rerender-json`, a separate output file, the original verified mesh, and CUDA. Scene configuration, camera, world, roughness, lights, and full-quality render settings are restored from each original JSON; no new scene parameters are sampled. The original 512×512 PNGs and JSON files remain in `data/final/train/`. SHA-256 checks before and after the job ensure those selected originals have not changed.
-
-Metrics use full 512×512 RGB arrays read from the 16-bit PNGs as encoded channel values normalized to [0,1], without sRGB linearization, another AgX transform, downsampling, or alpha. PSNR is `-10 log10(MSE)` with data range 1. Every selected image must exceed 40 dB. Identical pixels give infinite PSNR, represented in JSON as `psnr_db: null`, `psnr_display: "inf"`, and `identical_pixels: true`, so result files remain valid JSON. Failed thresholds preserve the measured results and make the job exit with an error for diagnosis.
-
-The checker and metric/helper sources are snapshotted into `outputs/repro_check/source/`, with hashes in `selection.json`. The formal code/config/mesh manifest is verified again before execution. This job requests one `gpu:a100-40` allocation on partition `gpu`, four CPUs, 16 GB host memory, and a 20-minute limit. It runs through `sbatch` in the background and continues after SSH disconnects. No downloads or new Python packages are needed; metric processing uses Blender's bundled NumPy.
-
-Remote output locations:
-
-| Artifact | Destination |
+| Candidate | Cluster prefix |
 |---|---|
-| Saved formal-dataset verification | `outputs/final_render/verification_summary.json` |
-| Fixed selection and original/code hashes | `outputs/repro_check/selection.json` |
-| Five new re-rendered PNGs | `outputs/repro_check/images/<training-id>.png` |
-| Per-sample render logs | `outputs/repro_check/logs/<training-id>.log` |
-| Slurm job output | `outputs/repro_check/logs/job_<job-id>.log` |
-| Raw metric results | `outputs/repro_check/metrics.json` |
-| Results plus original-file preservation confirmation | `outputs/repro_check/result.json` |
+| Miniconda base | `/home/h/hongshan/miniconda3` |
+| lingbot-env | `/home/h/hongshan/miniconda3/envs/lingbot-env` |
+| vipe | `/home/h/hongshan/miniconda3/envs/vipe` |
+| trellis2 | `/home/h/hongshan/cp4281-as2/envs/trellis2` |
+| hf-download-env | `/home/h/hongshan/cp4281-as2/tools/hf-download-env` |
 
-Local verification passed with Blender 5.0.1 using `tests/check_repro_metrics_blender.py`: 16-bit one-step differences match the analytic PSNR; differences on opposite sides of 40 dB are correctly classified; identical images serialize safely; mismatched shapes, original-image overwrite paths, and modified original JSON are rejected; and selection is deterministic with five distinct training IDs. Synthetic test files were removed automatically. No real dragon was rendered locally. The subsequent real cluster reproduction job passed, as recorded below.
+| Candidate | Python | torch / torchvision | LPIPS | Other findings |
+|---|---|---|---|---|
+| vipe (preferred) | 3.10.20 | 2.7.0+cu128 / 0.22.0+cu128 | 0.1.4 | NumPy 2.1.2, SciPy 1.15.1, Pillow 11.0.0, Matplotlib 3.9.0, tqdm 4.66.5; CUDA arithmetic and core imports passed |
+| trellis2 (backup) | 3.10.21 | 2.6.0+cu124 / 0.21.0+cu124 | 0.1.4 | NumPy 2.2.6, SciPy 1.15.3, Pillow 12.3.0, tqdm 4.70.1; Matplotlib absent |
+| lingbot-env | 3.10.20 | 2.9.0+cu128 / 0.24.0+cu128 | Absent | NumPy 1.26.4, SciPy 1.15.3, Pillow 12.2.0, tqdm 4.68.3; Matplotlib absent |
+| base / hf-download-env | 3.13.13 | Absent / absent | Absent | No NumPy/SciPy/Pillow/Matplotlib detected; poor candidates for direct training reuse |
 
-Upload from local Windows PowerShell:
+OpenImageIO is absent from all five candidates; the already verified standalone Blender Python remains the proposed preprocessing interpreter. NumPy 2.1.2 interoperability passed in `vipe`, so no downgrade is needed. User-site imports were enabled in the conda candidates; use `-s` to exclude user-site additions, as in the passing probes.
 
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r repro_check.py repro_metrics.py analyze_pilot.py README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then submit from the cluster Linux terminal:
+Read package metadata using each exact interpreter in the **cluster Linux terminal**; no activation, package imports, weights or environment changes:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-bash -n cluster/submit_repro.sh
-bash cluster/submit_repro.sh
-squeue -u "$USER" -n as3_repro
+for prefix in "$HOME/miniconda3" \
+  "$HOME/miniconda3/envs/lingbot-env" "$HOME/miniconda3/envs/vipe" \
+  "$HOME/cp4281-as2/envs/trellis2" "$HOME/cp4281-as2/tools/hf-download-env"; do
+  printf '\nCANDIDATE: %s\n' "$prefix"
+  if [ ! -x "$prefix/bin/python" ]; then
+    printf 'Interpreter missing or not executable\n'
+    continue
+  fi
+  "$prefix/bin/python" -B - <<'PY'
+import importlib.metadata as md
+import json, site, sys
+result = dict(executable=sys.executable, python=sys.version, prefix=sys.prefix,
+              user_site_enabled=site.ENABLE_USER_SITE, packages={})
+for name in ("pip", "torch", "torchvision", "lpips", "numpy", "scipy", "Pillow",
+             "matplotlib", "tqdm", "OpenImageIO"):
+    try:
+        dist = md.distribution(name)
+        result["packages"][name] = dict(version=dist.version, location=str(dist.locate_file("")))
+    except md.PackageNotFoundError:
+        result["packages"][name] = None
+print(json.dumps(result, indent=2))
+PY
+done 2>&1 | tee "outputs/training_env/existing_$(date +%Y%m%d_%H%M%S).log"
 ```
 
-Report `Submitted reproducibility check: <job-id>` and the queue output or any error. A queued job is not a failure. Once the job finishes, its expected success marker is `Reproducibility checks passed: 5/5 training samples above 40 dB; originals unchanged`, and the individual PSNR values are in `outputs/repro_check/result.json`. The frozen formal worker's generic status field still says reproduction checks are pending; the separate reproduction result is the authoritative record for this check. Part 1 also needs formal dataset statistics, to be prepared after this substep according to the user's instructions.
+User-reported `vipe` GPU probe **957726** on `xgph13`: Slurm `COMPLETED`, exit `0:0`, elapsed 18 s; CUDA 12.8, cuDNN 90701, one A100 MIG `3g.40gb`, **42,144,366,592 bytes (39.25 GiB)** visible to PyTorch, compute capability 8.0, BF16 supported. Float32 matrix multiply/backward and NumPy/torchvision/LPIPS imports passed, using packages inside `vipe`. OpenImageIO import failed as expected; use the standalone preprocessing interpreter. No weights loaded or training started. Default `~/.cache/torch/hub/checkpoints` contained no `vgg*.pth`; other weight locations remain unchecked. Evidence: `outputs/training_env/vipe_gpu_957726.log` and user-pasted accounting output, not independently retrieved.
 
-### Reproduction job pending: scheduler diagnosis (October 16)
-
-The user reported reproduction job `956031` in state `PD` with reason `Resources`. Its request is `gpu:a100-40:1`, four CPUs, 16 GB host memory, and 20 minutes. `squeue --start` listed the scheduler's estimated start `2026-10-16T12:15:38` and planned node `xgpg0`; this is an estimate in the cluster's displayed time, not evidence of execution or a guaranteed start. The node snapshot showed the typed A100 nodes mostly in mixed states, while `xgpi17` was `idle` with `gpu:h100-47:4`. This provides a reasonable candidate for an alternative typed allocation, though availability may change before submission. See the official [Slurm job reason codes](https://slurm.schedmd.com/job_reason_codes.html).
-
-Run these read-only commands in the cluster terminal:
-
-```bash
-squeue -u "$USER" -n as3_repro -o "%.18i %.2t %.60R"
-squeue --start -u "$USER" -n as3_repro
-sinfo -p gpu -N -o "%N %t %G"
-```
-
-The user provided all output. No remote cancellation or replacement has been performed by the assistant. Node state and configured GRES do not alone prove available GPUs on mixed-use nodes, so those nodes are not assumed to be free. The idle typed H100 node supports trying `gpu:h100-47:1` rather than an untyped request. The earlier generic `gpu:1` probe found no visible NVIDIA device, while the typed A100 allocation worked.
-
-### Prepared GPU-request switch for pending job 956031
-
-The submission helper now accepts a typed GPU request and an optional existing pending-job ID. The default remains `gpu:a100-40:1`. Calling `bash cluster/submit_repro.sh gpu:h100-47:1 956031` performs formal verification and reproduction preparation before cancelling anything, checks that the only active reproduction job belongs to the current user and is the specified pending job, and uses `scancel --ctld --state=PENDING --user=... --name=as3_repro 956031`. These [Slurm cancellation filters](https://slurm.schedmd.com/scancel.html) restrict cancellation to the selected job while it is pending. A job that has started is kept, and an additional queue check prevents duplicate submission. If the job is no longer pending/queued when the helper runs, it stops and reports the changed state rather than submitting blindly.
-
-The replacement requests `gpu:h100-47:1` through the `sbatch --gres` override, without pinning to a particular node. CPU, memory, time limit, selected sample IDs, original JSON, frozen generator, and 40 dB threshold are unchanged. The reproduction therefore uses different GPU hardware from the original A100 run; actual PSNR must be measured and reported, rather than assumed identical. Submission GPU requests are recorded in `outputs/repro_check/submissions.tsv`, and batch logs include an NVIDIA hardware/driver query. Per-image Cycles logs identify the CUDA device actually used.
-
-Local Git Bash syntax checks passed after locating Bash under `D:/Git/Git/`. Mock scheduler checks passed for a pending-job replacement, an already running job, and a pending-to-running race during preparation. Only the pending scenario cancelled and resubmitted; the running/race scenarios kept the existing job and submitted no duplicate. These were local mock commands; no real scheduler mutation occurred. Temporary fixtures were removed.
-
-Upload the revised helpers from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
-```
-
-Then run in the cluster terminal:
+Reproduce the `vipe` inspection without activation or modification in the **cluster Linux terminal** (GPU probe already passed; no rerun needed):
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-bash -n cluster/submit_repro.sh
-bash cluster/submit_repro.sh gpu:h100-47:1 956031
-squeue -u "$USER" -n as3_repro
+/home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -m pip check 2>&1 \
+  | tee outputs/training_env/vipe_pip_check.log
+sbatch --job-name=as3_vipe_env --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=8G --time=00:05:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/training_env/vipe_gpu_%j.log \
+  --wrap="/home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/check_training_env.py --gpu"
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/training_env/vipe_gpu_JOBID.log
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 ```
 
-Report the new submission ID and queue output or the guard/error message. Actual replacement and H100 execution are pending; immediate scheduling is not guaranteed.
+User-reported pip check: **`No broken requirements found.`** A supplemental NumPy/tensor test on login **`xlogin1`** failed at `import torch` with **`ImportError: libtorch_cuda.so: failed to map segment from shared object`**. No tensor conversion ran there. The cause remains undiagnosed; no packages, library paths or process limits were changed.
 
-### Job 956031 no longer appears in squeue (October 16)
+The compute-node retry **959584** on **`xgph11`** passed both the NumPy/Torch CPU bridge and NumPy/Torch CUDA round trip. Slurm: **`COMPLETED`, exit `0:0`, elapsed 9 s**; compute virtual-memory limit reported `unlimited`. The login limit was not supplied, so no causal comparison is claimed. Evidence: user-pasted `outputs/training_env/vipe_bridge_959584.log` and Slurm accounting output, not independently retrieved. This completes basic reuse checks; no further rerun is needed.
 
-Before proceeding with the GPU switch, the user reported a header-only result from `squeue -j 956031`. This shows the job is no longer in the active queue, but does not distinguish successful completion, failure, or cancellation. No replacement job or H100 execution has been reported. Hold the switching procedure and inspect the original job's accounting state and reproduction log:
+Reproduce the interoperability check in the **cluster Linux terminal**:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-sacct -j 956031 --format=JobID,State%20,ExitCode,Elapsed
-tail -n 30 outputs/repro_check/logs/job_956031.log
+# Read the current login-shell limit; no argument means no limit change.
+ulimit -v
+sbatch --job-name=as3_vipe_bridge --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=8G --time=00:05:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/training_env/vipe_bridge_%j.log <<'SBATCH'
+#!/usr/bin/env bash
+set -euo pipefail
+hostname
+ulimit -v
+/home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u - <<'PY'
+import numpy as np
+import torch
+values = np.arange(12, dtype=np.float32).reshape(3, 4)
+tensor = torch.from_numpy(values)
+assert np.array_equal(tensor.numpy(), values)
+print("NumPy/Torch CPU bridge: PASS")
+assert torch.cuda.is_available()
+assert np.array_equal(tensor.to("cuda").cpu().numpy(), values)
+print("NumPy/Torch CUDA round trip: PASS")
+PY
+SBATCH
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/training_env/vipe_bridge_JOBID.log
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 ```
 
-Successful completion should report `COMPLETED` with exit code `0:0`, plus the log marker `Reproducibility checks passed: 5/5 training samples above 40 dB; originals unchanged`. The numerical results are in `outputs/repro_check/result.json`. Inspect the actual output before declaring the reproduction check complete or submitting another job. These diagnostic commands do not cancel or submit anything.
+These initial reuse probes did not instantiate LPIPS/VGG; the later offline loss check below passed. Reuse `vipe` without installing, upgrading or removing its packages. The separately approved backbone download is recorded below; no additional downloads are authorized. No training has run. The environment discovery scan was bounded to home depth 7 with common large data/cache directories pruned; it does not rule out other user-specified locations.
 
-### Reproduction results: passed (October 16)
+### Existing VGG-weight discovery (complete within search bounds)
 
-The user reported `sacct` output showing job `956031`, its batch step, and its external step all `COMPLETED` with exit code `0:0`. Elapsed execution time was `00:00:56`, excluding the preceding queue wait. The job log identifies node `xgpg0`, Blender 5.0.1 build `a3db93c5b259`, the selected five IDs, and the final original-preservation success marker. This was the original A100-requested job; no H100 replacement or duplicate job is needed.
+The [torchvision 0.22 source](https://github.com/pytorch/vision/blob/v0.22.0/torchvision/models/vgg.py) identifies `vgg16-397923af.pth` as VGG16 ImageNet V1 (about 553 MB). Its expected SHA-256 prefix is `397923af`. The [LPIPS implementation](https://github.com/richzhang/PerceptualSimilarity/blob/master/lpips/lpips.py) additionally loads a separate small calibration file, `lpips/weights/v0.1/vgg.pth`; that file alone is not the pretrained VGG backbone.
 
-| Training sample ID | PSNR (dB, as printed) | Maximum absolute RGB channel difference | Above 40 dB |
-|---|---|---|---|
-| 979 | 115.148427 | 0.000015318394 | Pass |
-| 547 | 115.431352 | 0.000015318394 | Pass |
-| 6492 | 115.624219 | 0.000015318394 | Pass |
-| 1917 | 115.123250 | 0.000015318394 | Pass |
-| 9940 | 115.347783 | 0.000015318394 | Pass |
+User-reported search result (2026-10-16): the calibration file at `/home/h/hongshan/miniconda3/envs/vipe/lib/python3.10/site-packages/lpips/weights/v0.1/vgg.pth` is **7,289 bytes**, SHA-256 **`a78928a0af1e5f0fcb1f3b9e8f8c3a2a5a3de244d830ad5c1feddc79b8432868`**. No additional VGG checkpoint candidates were printed by the bounded home scan below. Evidence: user-pasted output; remote log `outputs/training_env/vgg_weight_inventory.log`, not independently retrieved. No checkpoints were loaded, copied or downloaded.
 
-The minimum reported PSNR is 115.123250 dB and the mean of the printed values is 115.3350062 dB. The images are near-identical, with a maximum difference of approximately one 16-bit quantization step; they are not claimed to be pixel-identical. All five exceed the assignment's approximate 40 dB reproducibility target by a large margin. The job's checker confirmed the original training PNGs and JSON records were unchanged.
+Run in the **cluster Linux terminal**. This only lists/reads/hashes files; it does not import torch, load checkpoints, copy files or download anything:
 
-These entries are based on the user's pasted accounting and job log. The complete JSON results, fixed selection/hashes, and detailed per-image logs remain remotely under `outputs/repro_check/` and have not been copied locally. Formal verification is saved by the submission helper before scheduling. The static pending label in the frozen dataset worker does not override the separate passing reproduction result. Formal dataset statistics remain the last Part 1 preparation item; advance to that substep only after the user's next-step instruction.
+```bash
+cd /home/h/hongshan/cp4281/as3
+{
+  stat -Lc 'bytes=%s path=%n' \
+    /home/h/hongshan/miniconda3/envs/vipe/lib/python3.10/site-packages/lpips/weights/v0.1/vgg.pth
+  sha256sum \
+    /home/h/hongshan/miniconda3/envs/vipe/lib/python3.10/site-packages/lpips/weights/v0.1/vgg.pth
+  find "$HOME" -maxdepth 10 \
+    -type d \( -name .git -o -name node_modules -o -name pkgs -o -name site-packages \
+      -o -path "$HOME/cp4281/as3/data/final" \) -prune -o \
+    \( -type f -o -type l \) \
+    \( -iname '*vgg*.pth' -o -iname '*vgg*.pt' -o -iname '*vgg*.ckpt' \
+      -o -iname '*vgg*.safetensors' \) \
+    -print -exec stat -Lc 'bytes=%s' {} \; -exec sha256sum -- {} \;
+} 2>&1 | tee outputs/training_env/vgg_weight_inventory.log
+```
 
-## Formal dataset statistics (step 4d, authorized October 16)
+The search does not descend into directory symlinks and cannot rule out deeper, renamed, site-package-embedded or external-storage weights. No matches means only that this bounded search found none. The user subsequently approved the official-backbone download below; the later offline LPIPS-VGG check passed.
 
-The user authorized formal dataset statistics after all five reproduction checks passed. [analyze_dataset.py](analyze_dataset.py) reads and decodes every original 512×512 16-bit PNG and its JSON, with Blender's image loader and bundled NumPy. This analyzes existing files; it does not render scenes, modify source images/metadata, build training caches, or download the 12,500 originals to the local machine. The stored RGB measurement and saturation thresholds are the same as the verified pilot analyzer, with no linearization, alpha, or downsampling in the statistics.
+### Official VGG16 download (complete)
 
-For each split, the script checks the frozen manifest and exact sample IDs, validates each image/JSON pair, checks camera/light parameter bounds and canonical unit quaternions, and verifies camera/lights stay above the floor. Seeds must be unique across all four splits. The completed summary confirms how many full PNGs were decoded, beyond the prior header/end-marker checks.
+The user explicitly approved downloading only this additional weight file for standard pretrained LPIPS-VGG on 2026-10-16:
 
-Outputs per split include image-mean median/percentiles/min/max, saturation counts, statistics grouped by light count, light-count and camera-attempt histograms, file byte sizes, and scalar parameter distributions (count, min/max, mean, standard deviation, median, 5th/95th percentiles, and histogram counts/edges). Scalar parameters cover camera position/quaternion/azimuth/elevation/radius/focal length, ambient strength, roughness, light count, and each active light's position/quaternion/azimuth/elevation/radius/energy/color/size, plus total light power. Light statistics pool active lights rather than treating absent slots as zero-valued lights.
-
-The report verifies OOD camera elevation against 60°–70° and other splits against 12°–50°, with all other bounds unchanged. Camera-elevation histogram edges span both ranges so their shift can be compared. Energy validation reverses the generator's division by `sqrt(light_count)`: the raw uniform draw is 45–180 W, while individual active-light energy can lie within 22.5–180 W across all counts. This conditional scaling must also be accounted for when choosing input-encoding constants in Part 2. No sampling ranges are changed based on formal test/OOD statistics. Numeric pilot-target checks are descriptive references here, not instructions to recalibrate or regenerate data.
-
-Only 25 random thumbnails per split are retained during streaming analysis, then extreme cases are loaded for review. Each split gets a random 5×5 sheet and a three-row extreme sheet (four darkest, four brightest, four most saturated). Preview values average 4×4 blocks to 128×128; the full source pixels are used for all measurements. Numeric labels are sample IDs, and selections are saved in the summaries.
-
-All derived files remain remotely under `outputs/dataset_stats/`:
-
-| Artifact | Destination |
+| Item | Verified user-reported result |
 |---|---|
-| Combined machine-readable summary | `dataset_summary.json` |
-| Concise report table and five reproduction PSNRs | `dataset_report.md` |
-| Per-split summaries | `{train,validation,test,ood}/summary.json` |
-| Per-image mean/saturation/camera parameters | `{train,validation,test,ood}/per_image_stats.json` |
-| Parameter distribution statistics and histogram data | `{train,validation,test,ood}/parameter_distributions.json` |
-| Random and extreme preview sheets | `{train,validation,test,ood}/contact_sheet.png` and `extremes_sheet.png` |
-| Supporting formal/reproduction/config records | `formal_verification.json`, `reproduction_result.json`, `reproduction_selection.json`, `scene_config.json` |
-| Frozen analysis request/sources | `request.json` and `source/` |
-| Job log and submission requests | `logs/job_<id>.log` and `submissions.tsv` |
+| Official source | `https://download.pytorch.org/models/vgg16-397923af.pth`, as specified in torchvision 0.22 |
+| Size | **553,433,881 bytes**, about 553 MB / 528 MiB |
+| Cluster destination | `/home/h/hongshan/cp4281/as3/.cache-training/torch/hub/checkpoints/vgg16-397923af.pth` |
+| Cache setting for later compute jobs | `TORCH_HOME=/home/h/hongshan/cp4281/as3/.cache-training/torch` |
+| SHA-256 | `397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0`; expected official prefix `397923af` passed |
+| Verification record | `outputs/training_env/vgg16_download.json`; status `download_verified`; UTC `2026-10-16T14:12:37.584375+00:00` |
+| Storage / execution | `/usr/bin/python3` on login `xlogin1`; preceding `quota -s` returned `no limited resources used` (not a numeric free-space measurement) |
+| Scope | Official source and response URL match; `checkpoint_loaded=false`, `training_started=false`; no package changes |
 
-The submission helper checks passing formal verification and five passing reproduction results, then snapshots `analyze_dataset.py` and `analyze_pilot.py`. The job uses CPU image processing in Blender on a known compatible GPU compute-node environment; no CUDA render is launched. It requests four CPUs, 8 GB host memory, and a one-hour limit. The supplied command requests one `gpu:h100-47` resource, using the typed alternative observed in the user's node inventory. Availability may change, so immediate scheduling is not guaranteed. The helper also accepts the tested `gpu:a100-40:1` request and refuses duplicate active `as3_stats` jobs. No package installation or new resource download is needed; SSH can disconnect after successful `sbatch` submission.
+[Download helper](cluster/fetch_vgg16.py) makes no network request or file write without `--download-approved`. It streams to a separate `.part` file and publishes the final filename only after response-size/prefix checks; existing mismatching files are preserved. It neither installs packages nor loads checkpoints. The official filename supplies only a hash prefix, not an independently verified full SHA-256. Syntax and the no-approval guard passed locally. The user executed the approved download and supplied its final JSON; the remote file/record were not independently retrieved by the agent. The later offline check rehashed both files and successfully loaded LPIPS-VGG.
 
-Local verification passed with Blender 5.0.1 using `tests/check_dataset_stats_blender.py`: four synthetic splits produced the expected 16-bit means, categorical/scalar histogram counts, per-light distributions, preview files, and distinct seeds; ordinary camera elevations were rejected as OOD; and energy values outside the underlying uniform bounds after count scaling were rejected. Group statistics contain no irrelevant pending calibration gate. Git Bash syntax checks passed for both new shell files, and the embedded preparation Python parsed. Temporary fixtures were removed. No real formal-data statistics have been computed locally or by the assistant.
-
-Upload from local Windows PowerShell:
+Reproduction only; the download is already complete and no rerun is needed. Upload the helper from **local Windows PowerShell** if recreating the environment:
 
 ```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r analyze_dataset.py analyze_pilot.py README.md cluster soc-cluster:/home/h/hongshan/cp4281/as3/
+scp .\cluster\fetch_vgg16.py soc-cluster:/home/h/hongshan/cp4281/as3/cluster/
 ```
 
-Then submit from the cluster Linux terminal:
+Then use the **cluster Linux login terminal**; no GPU allocation or environment activation is required:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-bash -n cluster/submit_dataset_stats.sh
-bash cluster/submit_dataset_stats.sh gpu:h100-47:1
-squeue -u "$USER" -n as3_stats
+if command -v quota >/dev/null 2>&1; then
+  quota -s
+fi
+# Ensure at least 1 GiB personal storage headroom before downloading.
+# The helper checks filesystem free space; that does not measure personal quota.
+/usr/bin/python3 -B -u cluster/fetch_vgg16.py --download-approved
 ```
 
-Report `Submitted dataset statistics: <job-id>` and the queue output or any error. After completion, the log marker is `Dataset statistics completed: 12500 image/JSON pairs decoded and summarized`, and the concise results are in `outputs/dataset_stats/dataset_report.md`. Transfer and review of these derived report artifacts will be a subsequent authorized substep. Part 1 is not marked complete until actual summary results are reviewed; training and model setup have not begun.
+The supplied result met the download success criteria: `download_verified`, the approved project-local path and expected hash prefix, with no checkpoint loading or training. An already valid target instead returns `existing_file_prefix_verified` without a new network request. Interrupted downloads retain their partial file for review.
 
-The user subsequently reported that the statistics job had finished, without providing its job ID, exit state, or summary yet. To view the report directly in the cluster terminal:
+### Offline LPIPS-VGG verification (passed)
+
+[Probe](cluster/check_lpips_offline.py): recheck both full recorded weight hashes, set project-local `TORCH_HOME`, block Python URL/DNS/connect/sendto and download entry points, then load standard pretrained LPIPS-VGG v0.1. Freeze all loss parameters in eval mode. Use one pair of synthetic 128x128 float32 RGB images: check identity distance <=1e-6, finite positive different-image distance, repeated-forward consistency, finite nonzero LPIPS input gradient, and backward through `L1 + 0.15*LPIPS` with correct [0,1]/[-1,1] scaling. No dataset access, optimizer or parameter update; this is not a training or model-memory benchmark.
+
+User-reported result: **PASS**, job **960313**, node **`xgpg3`**, Slurm **`COMPLETED`, exit `0:0`, elapsed 22 s**, UTC `2026-10-16T15:53:52.416077+00:00`. The device reported **NVIDIA A100-PCIE-40GB**, 42,404,806,656 bytes visible; do not label this job as the earlier MIG allocation. Both full weight hashes matched their recorded values. Evidence: `outputs/training_env/lpips_offline_960313.json`, job log and user-pasted accounting output; not independently retrieved.
+
+| Synthetic check | Observed result |
+|---|---|
+| Shape / dtype | 1x3x128x128 / float32 |
+| Identical / different-image LPIPS | 0.0 / 0.3640559911727905 |
+| L1 / combined loss | 0.33356422185897827 / 0.38817262649536133 |
+| Max absolute LPIPS / combined input gradient | 0.005452032200992107 / 0.0008381919469684362; finite and nonzero |
+| Repeat consistency / frozen loss parameters | Passed / passed |
+| Blocked network attempts / parameter updates | 0 / 0; no optimizer or training |
+
+These numbers validate the synthetic probe only; they are not dataset evaluation results. Peak allocated CUDA memory was 141,028,864 bytes for this loss-only probe and does not establish neural-renderer batch-size feasibility. No rerun is needed. Reproduce by uploading from **local Windows PowerShell**:
+
+```powershell
+scp .\cluster\check_lpips_offline.py soc-cluster:/home/h/hongshan/cp4281/as3/cluster/
+```
+
+Submit in the **cluster Linux terminal** using existing `vipe` and the verified GPU type:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
-cat outputs/dataset_stats/dataset_report.md
+sbatch --job-name=as3_lpips --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=8G --time=00:05:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/training_env/lpips_offline_%j.log \
+  --wrap="/home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/check_lpips_offline.py"
+# After completion, replace JOBID with the submitted numeric job ID:
+cat outputs/training_env/lpips_offline_JOBID.json
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, also inspect outputs/training_env/lpips_offline_JOBID.log.
 ```
 
-The report contains split sizes, mean-brightness medians/percentiles, saturation counts, camera elevation ranges, and the five reproduction PSNRs. The user subsequently pasted the complete report, recorded below. No new analysis job, data transfer, or training was needed to display this file.
+The supplied result meets all success criteria: `PASS`, no blocked network attempts, frozen loss parameters and Slurm exit `0:0`. Local checks covered syntax and guards; the user-run Slurm job supplied actual loading/CUDA results. Missing/mismatching files fail before model loading; no network retrieval fallback is permitted. No additional download, package installation or neural-renderer training is authorized by this completed probe.
 
-### Actual formal dataset results (reported October 16)
+The unused [new-environment proposal](requirements/train-cu126.txt) remains on hold; it is not a lockfile for the validated `vipe` environment and must not be used to overwrite it. No new Python environment or core-library installation is currently needed.
 
-The report states that all 12,500 original PNG/JSON pairs were decoded and checked. Reported measurements are:
+## Optional tasks
 
-| Split | Images | Median RGB mean | P05 | P95 | Images with >1% saturated values | Camera elevation |
-|---|---|---|---|---|---|---|
-| train | 10,000 | 0.577713 | 0.461244 | 0.660475 | 0 | 12.000–49.990 degrees |
-| validation | 1,000 | 0.581430 | 0.462010 | 0.660198 | 0 | 12.053–49.991 degrees |
-| test | 1,000 | 0.576712 | 0.459363 | 0.664153 | 0 | 12.003–49.994 degrees |
-| ood | 500 | 0.648433 | 0.528157 | 0.720434 | 0 | 60.058–69.974 degrees |
+Not started. No optional improvement is claimed.
 
-The train/validation/test summaries are close and satisfy the reference pilot exposure ranges. The OOD camera elevations are outside and disjoint from the in-distribution elevations. OOD has a higher median image mean (0.648433); the pilot calibration targets apply to the calibrated ordinary distribution, so this OOD shift is not a reason to retune or regenerate the frozen dataset. A causal explanation for the brightness shift has not been separately tested.
+## Submission
 
-The report also reproduces all five training-sample PSNRs (115.148427, 115.431352, 115.624219, 115.123250, and 115.347783 dB) and `Original files unchanged: True`, consistent with the earlier job log. The job ID, accounting duration, complete distribution JSONs, and preview images have not yet been inspected locally. Summary review passes; preserve the derived artifacts and review the formal previews before closing step 4 and proceeding to Part 2. No render, sampler, material, or OOD-range changes are needed based on this report.
+**Deadline:** October 19, 2026, 23:59, according to the assignment.
 
-## Formal statistics artifact transfer and review (step 4e, authorized October 16)
-
-The user authorized copying and reviewing the completed report artifacts. Copy only remote `outputs/dataset_stats/`, including the report/summary, four splits' parameter distributions and per-image statistics, random/extreme preview sheets, frozen analysis provenance, and the copied reproduction result/selection and config. The local destination is `outputs/smoke_review/dataset_stats/`, within the existing approved review directory. Its parent exists. The 12,500 original image/JSON pairs remain on the cluster under `data/final/`.
-
-This transfer is needed to preserve evidence for the final report and inspect formal previews and full distribution summaries before closing Part 1. It requires no external resource downloads, packages, new rendering, or training. Run from local Windows PowerShell:
-
-```powershell
-cd 'D:\NUS CS\Y3 S1\CP4281\assignments\as3'
-scp -r soc-cluster:/home/h/hongshan/cp4281/as3/outputs/dataset_stats outputs/smoke_review/
-```
-
-The user confirmed the copy. Transfer and final local review are complete, as recorded below. Step 4 is closed; begin Part 2 input encoding and cache preparation only after another next-step instruction.
-
-### Final Part 1 review: passed (October 16)
-
-Statistics job `956526` requested `gpu:h100-47:1` and ran on `xgpi16`. Its copied log contains the successful completion marker for all 12,500 decoded image/JSON pairs and normal Blender exit. The original full-resolution dataset remains remotely under `data/final/`; local review used the copied derived artifacts and did not repeat full-image decoding.
-
-Local integrity checks passed for:
-
-- Exact counts and consecutive IDs: 10,000 train, 1,000 validation, 1,000 test, and 500 OOD; all 12,500 seeds are distinct and match the deterministic seed formula.
-- Every per-split summary matches the combined summary. Brightness medians, percentiles, extrema, saturation counts, light-count groups, and camera-attempt counts were recomputed from the copied per-image records and agree.
-- All 124 scalar distributions have consistent histogram totals and bounds. Statistics and histogram bins for parameters present in the per-image records were independently recomputed; pooled light distributions have the expected number of active lights.
-- Camera elevations are within 12°–50° for train/validation/test and 60°–70° for OOD. Available per-image camera quaternion and other scalar bounds checks pass. Complete light pose/color/conditional-energy checks are recorded by the remote analyzer; individual light records were not copied locally.
-- The copied config matches both the frozen calibration config and working config, including SHA-256 `d04aa0ba86b18dd93a4248131f249d930eac2be37e4569917e4d9d445780f9f6`. Analysis-source hashes match the frozen request. The analysis request and reproduction selection reference the same formal-manifest hash.
-- The fixed five reproduction IDs match the seeded random selection; PSNRs agree with their saved MSEs and all exceed 40 dB. Minimum PSNR is 115.12324958744617 dB. The copied reproduction result records original PNG/JSON preservation and job `956031`. This passing result supersedes the frozen formal verifier's generic pending reproduction label.
-
-All eight preview PNGs decode successfully and were visually inspected: a 25-sample random sheet and a 12-cell extreme sheet for each split. Extreme rows contain the four darkest, brightest, and most saturated samples. Duplicate selections yield 37 unique reviewed training samples, 37 validation samples, 37 test samples, and 35 OOD samples (146 total). These thumbnails show an upright dragon, floor contact, complete framing, and visible dragon/floor separation. OOD views have the expected higher viewing angles. Visual review covers these selected samples, not every dataset image.
-
-Actual formal dataset size is 11,338,293,443 image bytes plus 54,999,854 metadata bytes: **11,393,293,297 bytes**, approximately **11.39 GB / 10.61 GiB**, excluding tools, pilot data, previews, future caches, and checkpoints. No image has more than 1% of stored RGB values above 0.98; this does not imply that every image has zero values above 0.98. OOD's higher median brightness remains a descriptive result and does not change the frozen config.
-
-The local [review_result.json](outputs/smoke_review/dataset_stats/review_result.json) records the completion scope, checks, reviewed sample IDs, and copied artifact hashes. Raw cluster-generated records remain unchanged. Part 1 data generation and verification are complete; final report assembly remains step 8. No additional download or installation was performed during this review.
-
-## Downloads and installation policy
-
-Before downloading or installing resources locally or on the cluster, explain whether they are required, their purpose, and their proposed destination, and obtain the user's confirmation.
-
-The assignment requires `dragon_recon/dragon_vrip.ply`. Its official source is the [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). The official `dragon_recon.tar.gz` archive is listed at approximately 11 MB. The proposed local archive and extraction paths were `assets/source/dragon_recon.tar.gz` and `assets/dragon_recon/`, but the user deferred the download. Those locations have not been used.
-
-Approved remote downloads are complete: both archives are extracted, the Blender checksum passed, the dragon PLY is present, and Blender CUDA detection succeeded on compute node `xgph13`. All paths below are relative to `/home/h/hongshan/cp4281/as3`:
-
-| Resource | Purpose and size | Archive destination | Extraction destination |
-|---|---|---|---|
-| Blender 5.0.1 Linux x64 | Required to render on the cluster under the chosen plan; official archive is 374,154,072 bytes (about 374 MB) | `tools/downloads/blender-5.0.1-linux-x64.tar.xz` | `tools/blender-5.0.1-linux-x64/` |
-| Stanford dragon reconstruction | Required scene geometry; about 11 MB compressed and 43 MB extracted | `assets/source/dragon_recon.tar.gz` | `assets/dragon_recon/` |
-
-Blender source: [official Blender 5.0 release directory](https://download.blender.org/release/Blender5.0/). Download the small official SHA-256 manifest alongside the Blender archive to verify it. Dragon source: [official Stanford dragon archive directory](https://graphics.stanford.edu/pub/3Dscanrep/dragon/). No resource will be downloaded to the local laptop under this proposal.
-
-## Outstanding decisions
-
-- After the user's next-step instruction, begin Part 2 encoding and cache preparation by checking the cluster Python/PyTorch environment and the assignment's exact preprocessing requirements. Explain any required installation and its destination before requesting download approval.
-- Preserve detailed remote reproduction logs for the report if needed; job 956031 has passed all five checks.
-- Account for caches, checkpoints, and evaluation artifacts in addition to the measured 10.61 GiB of image/JSON data. The last measured shared free space was 8.9 TB; personal numeric quota and any additional storage policy remain unspecified.
+- Report: Part 1 evidence plus both models' architecture, training and E1-E7 results.
+- E4 orbit video: 96 frames with ground truth, prediction and absolute error x4; include per-frame PSNR and temporal error in the report.
+- Do not submit dataset images. Final packaging and requirement checks remain pending.

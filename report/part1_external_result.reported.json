@@ -1,0 +1,115 @@
+{
+  "status": "passed",
+  "execution": "Standalone Python; bpy absent; no rendering",
+  "python_version": "3.11.13 (main, Apr 25 2025, 12:39:20) [GCC 11.2.1 20220127 (Red Hat 11.2.1-9)]",
+  "numpy_version": "1.26.4",
+  "openimageio_version": "3.0.9.1",
+  "measurement": "Native uint16 PNG RGB /65535 in float64; no color transform or alpha",
+  "formal_pairs_decoded": 12500,
+  "distinct_seed_count": 12500,
+  "splits": {
+    "train": {
+      "image_count": 10000,
+      "median_image_mean": 0.5777129875298165,
+      "p05_image_mean": 0.46124431310818464,
+      "p95_image_mean": 0.660474763579536,
+      "min_image_mean": 0.3356165465586808,
+      "max_image_mean": 0.7450721746543512,
+      "images_with_more_than_1pct_saturated_values": 0
+    },
+    "validation": {
+      "image_count": 1000,
+      "median_image_mean": 0.5814297838658051,
+      "p05_image_mean": 0.46201034823262177,
+      "p95_image_mean": 0.6601983974667598,
+      "min_image_mean": 0.3902574646821879,
+      "max_image_mean": 0.7212509511703787,
+      "images_with_more_than_1pct_saturated_values": 0
+    },
+    "test": {
+      "image_count": 1000,
+      "median_image_mean": 0.5767115185326924,
+      "p05_image_mean": 0.45936250903617876,
+      "p95_image_mean": 0.664153448275458,
+      "min_image_mean": 0.3458395454855138,
+      "max_image_mean": 0.7176364879763862,
+      "images_with_more_than_1pct_saturated_values": 0
+    },
+    "ood": {
+      "image_count": 500,
+      "median_image_mean": 0.6484325061430509,
+      "p05_image_mean": 0.5281566274735157,
+      "p95_image_mean": 0.7204338038436685,
+      "min_image_mean": 0.41926752506984777,
+      "max_image_mean": 0.7574116408893133,
+      "images_with_more_than_1pct_saturated_values": 0
+    }
+  },
+  "pilots": {
+    "pilot_01": {
+      "image_count": 100,
+      "median_image_mean": 0.5892269122879774,
+      "p05_image_mean": 0.4769456375877617,
+      "p95_image_mean": 0.6653677451615719,
+      "min_image_mean": 0.37615089064342183,
+      "max_image_mean": 0.6804954814806599,
+      "images_with_more_than_1pct_saturated_values": 0
+    },
+    "pilot_final": {
+      "image_count": 200,
+      "median_image_mean": 0.5888521537354869,
+      "p05_image_mean": 0.44418706478360365,
+      "p95_image_mean": 0.6560167771809909,
+      "min_image_mean": 0.37615089064342183,
+      "max_image_mean": 0.6839767260279933,
+      "images_with_more_than_1pct_saturated_values": 0
+    }
+  },
+  "all_124_parameter_distributions_recomputed": true,
+  "maximum_per_image_mean_difference_from_prior": 6.17052309248578e-09,
+  "reproduction": [
+    {
+      "sample_id": 979,
+      "mse": 3.056019144306354e-12,
+      "psnr_db": 115.1484392946789,
+      "identical_pixels": false,
+      "max_abs_channel_difference": 1.5259021896696422e-05,
+      "above_40_db": true
+    },
+    {
+      "sample_id": 547,
+      "mse": 2.8632785453000146e-12,
+      "psnr_db": 115.43136400912235,
+      "identical_pixels": false,
+      "max_abs_channel_difference": 1.5259021896696422e-05,
+      "above_40_db": true
+    },
+    {
+      "sample_id": 6492,
+      "mse": 2.7389297717475357e-12,
+      "psnr_db": 115.62419103245686,
+      "identical_pixels": false,
+      "max_abs_channel_difference": 1.5259021896696422e-05,
+      "above_40_db": true
+    },
+    {
+      "sample_id": 1917,
+      "mse": 3.0737832548138504e-12,
+      "psnr_db": 115.12326759658993,
+      "identical_pixels": false,
+      "max_abs_channel_difference": 1.5259021896696422e-05,
+      "above_40_db": true
+    },
+    {
+      "sample_id": 9940,
+      "mse": 2.918939424890171e-12,
+      "psnr_db": 115.34774917587838,
+      "identical_pixels": false,
+      "max_abs_channel_difference": 1.5259021896696422e-05,
+      "above_40_db": true
+    }
+  ],
+  "originals_unchanged": true,
+  "psnr_precision_note": "Native integer PSNR may differ slightly from earlier Blender float32-decoded PSNR; both must exceed 40 dB.",
+  "request_sha256": "84c417306de7a2b4cc275941095ef11984d2a0605306e5df6547d5cb3d1ff542"
+}

@@ -5,3 +5,5 @@ assets/
 data/
 outputs/
 checkpoints/
+.venv-train/
+.cache-training/

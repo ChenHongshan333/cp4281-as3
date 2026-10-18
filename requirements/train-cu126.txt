@@ -1,0 +1,14 @@
+# Fallback proposal on hold: inspect existing environments before any installation.
+# Installation requires explicit user consent.
+# Core pair verified against the official PyTorch version table and cp312 wheels.
+--index-url https://pypi.org/simple
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.9.1+cu126
+torchvision==0.24.1+cu126
+lpips==0.1.4
+numpy==1.26.4
+# Support dependencies are bounded; save the resolved pip freeze after validation.
+scipy>=1.11.4,<2
+Pillow>=10.2,<13
+tqdm>=4.66,<5
+matplotlib>=3.6.3,<4

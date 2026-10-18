@@ -1,0 +1,355 @@
+{
+  "augmentation": false,
+  "cache_root": "/home/h/hongshan/cp4281/as3/data/cache128",
+  "contract": {
+    "config_sha256": "d04aa0ba86b18dd93a4248131f249d930eac2be37e4569917e4d9d445780f9f6",
+    "counts": {
+      "ood": 500,
+      "test": 1000,
+      "train": 10000,
+      "validation": 1000
+    },
+    "encoding": {
+      "actual_energy_watts": [
+        22.5,
+        180.0
+      ],
+      "ambient_strength": [
+        0.1,
+        0.35
+      ],
+      "camera_dim": 10,
+      "clip": false,
+      "color": "unchanged linear RGB",
+      "empty_slots": "all zeros",
+      "focal_length_mm": [
+        36.0,
+        54.0
+      ],
+      "input_dim": 62,
+      "light_dim": 13,
+      "light_order": "preserve JSON order",
+      "max_lights": 4,
+      "output_dtype": "float32",
+      "position_scale": 4.8,
+      "quaternion": "xyzw; negate only if w < 0",
+      "roughness": [
+        0.2,
+        0.85
+      ],
+      "scalar_mapping": "linear; no sampled scalar is log-uniform",
+      "square_size": [
+        0.4,
+        1.2
+      ],
+      "version": "scene62_v1"
+    },
+    "formal_manifest_sha256": "c8aefe94fd02e23f43bfce5ea06c7e6dda2ef7a9a0c8afff609b93b405a23ea7",
+    "numpy_version": "1.26.4",
+    "openimageio_version": "3.0.9.1",
+    "preprocessing": {
+      "augmentation": false,
+      "color_transform": "none; no gamma conversion or linearization",
+      "debug_size": 64,
+      "filter": "non-overlapping area/box average in stored RGB values",
+      "input": "uint16 HWC RGB PNG",
+      "integer_formula": "floor((2*S + 257*n) / (2*257*n)), S=sum of n uint16 values",
+      "normalization": "native uint16 / 65535",
+      "orientation_transform": "none; no flip, rotation, crop or channel permutation",
+      "output": "uint8 HWC RGB",
+      "quantization": "round-half-up to uint8 after averaging; no early 8-bit conversion",
+      "source_size": 512,
+      "training_block": [
+        4,
+        4
+      ],
+      "training_size": 128,
+      "version": "rgb16_area_v1"
+    },
+    "row_order": "row i = sample_id i",
+    "scene_config": {
+      "asset": {
+        "mesh_rotation_degrees_xyz": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "smooth_shading": true
+      },
+      "fixed_scene": {
+        "dragon_base_color_linear_rgb": [
+          0.45,
+          0.6,
+          0.85
+        ],
+        "floor_base_color_linear_rgb": [
+          0.55,
+          0.55,
+          0.55
+        ],
+        "floor_roughness": 0.5,
+        "floor_size": 200.0,
+        "sensor_width_mm": 36.0
+      },
+      "render": {
+        "color_depth": "16",
+        "denoise": true,
+        "exposure": 0.0,
+        "file_format": "PNG",
+        "look": "AgX - Base Contrast",
+        "noise_threshold": 0.01,
+        "resolution": 512,
+        "samples": 128,
+        "view_transform": "AgX"
+      },
+      "sampling": {
+        "ambient_strength": [
+          0.1,
+          0.35
+        ],
+        "camera_azimuth_degrees": [
+          0.0,
+          360.0
+        ],
+        "camera_elevation_degrees": [
+          12.0,
+          50.0
+        ],
+        "camera_frame_margin": 0.03,
+        "camera_min_bbox_fraction": 0.35,
+        "camera_radius": [
+          3.4,
+          4.8
+        ],
+        "focal_length_mm": [
+          36.0,
+          54.0
+        ],
+        "light_azimuth_degrees": [
+          0.0,
+          360.0
+        ],
+        "light_color_min_channel": 0.75,
+        "light_count": [
+          1,
+          4
+        ],
+        "light_elevation_degrees": [
+          20.0,
+          75.0
+        ],
+        "light_energy_watts": [
+          45.0,
+          180.0
+        ],
+        "light_radius": [
+          2.0,
+          4.0
+        ],
+        "light_size": [
+          0.4,
+          1.2
+        ],
+        "max_camera_attempts": 1000,
+        "ood_camera_elevation_degrees": [
+          60.0,
+          70.0
+        ],
+        "roughness": [
+          0.2,
+          0.85
+        ]
+      },
+      "seed": 4281,
+      "version": 1
+    },
+    "source_root": "data/final",
+    "source_sha256": {
+      "cache_data.py": "cbf04de1f360a95c6e36f2a29e2dc5f2516d6888da24803095947f05a42b0012",
+      "cluster/build_cache.py": "074f13dca555fd8a14915bf5408e3e77532b5a27ab49052ae53c1693af348517",
+      "encoding.py": "35070a10b75a806bd258112a94880e308fa3fd78da76a6106002f9e2c3990e92",
+      "preprocessing.py": "9ff345e39f0aeab7230f3915516f37163a442b4e3789dbf44eada8abea7a921e",
+      "tests/test_cache_data.py": "fae3906a06e15e2cb38eea88a84ac49fc5a474467290da965a2ae4b20e442fa5",
+      "tests/test_encoding.py": "8fa658ca09ea7d16e295820e4ca461dcb8f8f93d7333d55d4d55a4a091eb94ec",
+      "tests/test_preprocessing.py": "4855e3efe51f2563882776c2435f24c7a0f5a4848c3a0ddfa8088f064f0149f1",
+      "verify_part1_external.py": "5f29d77defb01c759db43728efbaf70a064e206b845622c4719faab6578c5b19"
+    },
+    "version": "cache128_v1"
+  },
+  "host": "xcnc0",
+  "job_id": "962507",
+  "numpy_version": "1.26.4",
+  "openimageio_version": "3.0.9.1",
+  "originals_unchanged": true,
+  "python": "/home/h/hongshan/cp4281/as3/tools/blender-5.0.1-linux-x64/5.0/python/bin/python3.11",
+  "python_version": "3.11.13 (main, Apr 25 2025, 12:39:20) [GCC 11.2.1 20220127 (Red Hat 11.2.1-9)]",
+  "resume_policy": "verify/reuse completed splits; rebuild interrupted split",
+  "source_pairs_hash_verified": 12500,
+  "splits": {
+    "ood": {
+      "action": "created",
+      "array_bytes": 24700000,
+      "cache_sha256": {
+        "images.npy": "67ba8fa24426cfc9c7dee069e6e68012b7ba7b869f8e3d42dfc473c0f14f8d78",
+        "inputs.npy": "acc51fb7d85a5a677f8e120cfe18a5e379112915c6606a8258a51c774bebddec",
+        "sources.json": "e4a78adcac8476a939c7948cd32a230ab74f12acaa1903a3fb67463a8b54e1bd"
+      },
+      "count": 500,
+      "image_dtype": "uint8",
+      "image_shape": [
+        500,
+        128,
+        128,
+        3
+      ],
+      "image_spot_check_ids": [
+        30,
+        367
+      ],
+      "input_dtype": "float32",
+      "input_max": 1.0,
+      "input_min": -0.9897584915161133,
+      "input_rows_verified": 500,
+      "input_shape": [
+        500,
+        62
+      ],
+      "light_counts": {
+        "1": 105,
+        "2": 128,
+        "3": 134,
+        "4": 133
+      },
+      "source_pairs_hash_verified": 500
+    },
+    "test": {
+      "action": "created",
+      "array_bytes": 49400000,
+      "cache_sha256": {
+        "images.npy": "9906c4d06e766653377b55703a661daf6a0a46a2b889151f808dc6042cece3eb",
+        "inputs.npy": "28492021355737031b732d7c6948ea4211387e87e10ed9338fccdc69f67bf273",
+        "sources.json": "3057be194679e3c7642eb0184e8627847c134817171fbc68b0e8c1c3a34f5541"
+      },
+      "count": 1000,
+      "image_dtype": "uint8",
+      "image_shape": [
+        1000,
+        128,
+        128,
+        3
+      ],
+      "image_spot_check_ids": [
+        61,
+        734
+      ],
+      "input_dtype": "float32",
+      "input_max": 1.0,
+      "input_min": -0.9889346361160278,
+      "input_rows_verified": 1000,
+      "input_shape": [
+        1000,
+        62
+      ],
+      "light_counts": {
+        "1": 254,
+        "2": 253,
+        "3": 264,
+        "4": 229
+      },
+      "source_pairs_hash_verified": 1000
+    },
+    "train": {
+      "action": "created",
+      "array_bytes": 494000000,
+      "cache_sha256": {
+        "images.npy": "0a2f584951f73f260c84ac1dc97b9b151817b8a48b1d473d9beb823611139e2d",
+        "inputs.npy": "251cdf5bc716e7833e23c94bb1ba900ab0c32a6bb810f98e55159d92a2c4264a",
+        "sources.json": "07b33161287761eb5efe2f5e73ad43e4ffda4cccffe419e50024c44a76639a5a"
+      },
+      "count": 10000,
+      "image_dtype": "uint8",
+      "image_shape": [
+        10000,
+        128,
+        128,
+        3
+      ],
+      "image_spot_check_ids": [
+        547,
+        979,
+        1917,
+        5878,
+        6328,
+        6492,
+        7627,
+        9940
+      ],
+      "input_dtype": "float32",
+      "input_max": 1.0,
+      "input_min": -0.9910147190093994,
+      "input_rows_verified": 10000,
+      "input_shape": [
+        10000,
+        62
+      ],
+      "light_counts": {
+        "1": 2474,
+        "2": 2490,
+        "3": 2521,
+        "4": 2515
+      },
+      "source_pairs_hash_verified": 10000
+    },
+    "validation": {
+      "action": "created",
+      "array_bytes": 49400000,
+      "cache_sha256": {
+        "images.npy": "6c80d25b89fbc5980de830b37d1f6d266df6f209dfcdf5621f563ef36e34f2e4",
+        "inputs.npy": "892dfc3256bc81089fcd45fd6193911baf703e7cb00a635c1bf9d5fcc9612a3c",
+        "sources.json": "7b6bad431a9ed559f27c9b3cb64ee864ebaeb7f64b569c0f154aacbc9e447e85"
+      },
+      "count": 1000,
+      "image_dtype": "uint8",
+      "image_shape": [
+        1000,
+        128,
+        128,
+        3
+      ],
+      "image_spot_check_ids": [
+        61,
+        734
+      ],
+      "input_dtype": "float32",
+      "input_max": 1.0,
+      "input_min": -0.9895935654640198,
+      "input_rows_verified": 1000,
+      "input_shape": [
+        1000,
+        62
+      ],
+      "light_counts": {
+        "1": 241,
+        "2": 241,
+        "3": 246,
+        "4": 272
+      },
+      "source_pairs_hash_verified": 1000
+    }
+  },
+  "status": "PASS",
+  "storage_preflight": {
+    "filesystem_free_bytes": 8938951016448,
+    "personal_quota_measured": false,
+    "required_free_bytes": 625888608
+  },
+  "total_array_bytes": 617500000,
+  "total_records": 12500,
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 40,
+    "skipped": 0
+  }
+}
