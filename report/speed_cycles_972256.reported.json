@@ -1,0 +1,341 @@
+{
+  "E4_started": false,
+  "E7_complete": true,
+  "analysis_outside_Blender": true,
+  "analysis_python": "/usr/bin/python3",
+  "analysis_python_version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "artifact_bytes": 150379,
+  "blender_process_seconds_including_startup_warmup_and_IO": 313.0984035739966,
+  "blender_version": "5.0.1",
+  "checkpoint_identities": {
+    "film_conv": {
+      "checkpoint": "checkpoints/film_conv_v1/best_step_00022000.pt",
+      "parameter_count": 17466499,
+      "sha256": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+      "step": 22000,
+      "weights": "EMA"
+    },
+    "query_token": {
+      "checkpoint": "checkpoints/query_token_v1/best_step_00040000.pt",
+      "parameter_count": 24693040,
+      "sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+      "step": 40000,
+      "weights": "EMA"
+    }
+  },
+  "comparison": {
+    "128": {
+      "comparison_kind": "matched_output_dimensions",
+      "cycles_mean_seconds_per_image": 1.3015367141039558,
+      "network_wall_ms_per_image": {
+        "film_conv/batch_1": 3.2599190098699182,
+        "film_conv/batch_64": 1.0382609303314894,
+        "query_token/batch_1": 14.650070281059016,
+        "query_token/batch_64": 9.504706095431175
+      },
+      "speedup_vs_network_wall": {
+        "film_conv/batch_1": 399.25430974307903,
+        "film_conv/batch_64": 1253.5738137506623,
+        "query_token/batch_1": 88.84167032199869,
+        "query_token/batch_64": 136.93602948223645
+      }
+    },
+    "512": {
+      "comparison_kind": "different_resolution_dataset_reference",
+      "cycles_mean_seconds_per_image": 4.550374798334208,
+      "network_wall_ms_per_image": {
+        "film_conv/batch_1": 3.2599190098699182,
+        "film_conv/batch_64": 1.0382609303314894,
+        "query_token/batch_1": 14.650070281059016,
+        "query_token/batch_64": 9.504706095431175
+      },
+      "speedup_vs_network_wall": {
+        "film_conv/batch_1": 1395.8551683514934,
+        "film_conv/batch_64": 4382.689038372458,
+        "query_token/batch_1": 310.6042982071806,
+        "query_token/batch_64": 478.7496586055966
+      }
+    }
+  },
+  "completed_at_utc": "2026-10-18T15:08:39.651342+00:00",
+  "cycles_measured": true,
+  "cycles_spec": {
+    "analysis": "standard Python outside Blender; all samples retained; equal-call means and separate light-count groups",
+    "comparison": "speedup = mean Cycles render seconds * 1000 / mean synchronized network wall milliseconds per image",
+    "excluded": "Blender launch, mesh/scene setup, JSON application/depsgraph update, warmup, PNG encoding/writing and downsampling",
+    "hardware": "same host, exact nvidia-smi device/MIG inventory and driver as network job; native CUDA UUID/memory/count checked before rendering",
+    "network_job_id": "971879",
+    "order": "shuffle the 16 fixed IDs using Random(4281+repeat_index); same order at both resolutions",
+    "output": "JSON/CSV/logs only; no images, video, new network forwards, training or downloads",
+    "preparation": "per-frame JSON application and explicit depsgraph update timed separately, outside primary render time",
+    "primary_comparison": "direct Cycles 128x128 versus network 128x128; equal output dimensions, not identical images to 512-to-128 cached targets",
+    "renderer": "frozen Blender 5.0.1 generator helpers; explicit CUDA GPU only; 128 samples; noise threshold 0.01; denoising on",
+    "repeats": 3,
+    "resolutions": [
+      128,
+      512
+    ],
+    "scope": "E7.2 Cycles timing and comparison; no E4",
+    "secondary_reference": "Cycles 512x512 at frozen dataset settings; different-resolution production-cost reference, without PNG/downsampling cost",
+    "selection": "first four validation IDs of each light count within IDs 0..63; 16 fixed scenes, shared with the network input pool",
+    "settings_changes": "only render resolution in a copied settings dict; two fixed CPU threads; persistent data remains disabled",
+    "timed_renders_per_resolution": 48,
+    "timing": "perf_counter around blocking bpy.ops.render.render(EXEC_DEFAULT, write_still=False); includes in-call scene sync/BVH/render/denoise",
+    "total_render_calls_including_warmup": 104,
+    "version": "e7_cycles_v1",
+    "warmup": "one scene of each light count per resolution; four unmeasured renders"
+  },
+  "cycles_summary": {
+    "128": {
+      "by_light_count": {
+        "1": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 1.321664121991489,
+            "mean": 1.291390956498314,
+            "median": 1.2904812604829203,
+            "min": 1.2715345160104334,
+            "p05": 1.271981509248144,
+            "p95": 1.3166182239961928,
+            "std_population": 0.014841884650885996
+          },
+          "unique_scenes": 4
+        },
+        "2": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 1.3176512490026653,
+            "mean": 1.2946510528393749,
+            "median": 1.2958029344881652,
+            "min": 1.2705720030062366,
+            "p05": 1.2728899972571526,
+            "p95": 1.3167353703116533,
+            "std_population": 0.014576984078512031
+          },
+          "unique_scenes": 4
+        },
+        "3": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 1.3222088110051118,
+            "mean": 1.305541816582263,
+            "median": 1.306276892501046,
+            "min": 1.2859950459969696,
+            "p05": 1.2915423465383356,
+            "p95": 1.3199171216008836,
+            "std_population": 0.009572515411146797
+          },
+          "unique_scenes": 4
+        },
+        "4": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 1.336122341977898,
+            "mean": 1.314563030495871,
+            "median": 1.3123253639932955,
+            "min": 1.2965559950098395,
+            "p05": 1.2982746536988998,
+            "p95": 1.333977603240055,
+            "std_population": 0.011768870205503287
+          },
+          "unique_scenes": 4
+        }
+      },
+      "mean_preparation_seconds": 0.000880843935495553,
+      "render_seconds_per_image": {
+        "count": 48,
+        "max": 1.336122341977898,
+        "mean": 1.3015367141039558,
+        "median": 1.3026450784964254,
+        "min": 1.2705720030062366,
+        "p05": 1.2732009884450235,
+        "p95": 1.3253331958869239,
+        "std_population": 0.015803352928042174
+      },
+      "timed_render_calls": 48,
+      "unique_scenes": 16
+    },
+    "512": {
+      "by_light_count": {
+        "1": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 4.474408714013407,
+            "mean": 4.40876829399834,
+            "median": 4.412967534502968,
+            "min": 4.33540153800277,
+            "p05": 4.340622844739118,
+            "p95": 4.470956505351933,
+            "std_population": 0.05008916570296185
+          },
+          "unique_scenes": 4
+        },
+        "2": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 4.616039713000646,
+            "mean": 4.523958844001754,
+            "median": 4.536614782497054,
+            "min": 4.4055129929911345,
+            "p05": 4.4059489043007485,
+            "p95": 4.61418307305139,
+            "std_population": 0.07477322000483119
+          },
+          "unique_scenes": 4
+        },
+        "3": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 4.629794248990947,
+            "mean": 4.584340572837391,
+            "median": 4.604552737509948,
+            "min": 4.475148463010555,
+            "p05": 4.483904609302408,
+            "p95": 4.628378012745816,
+            "std_population": 0.05054959637919783
+          },
+          "unique_scenes": 4
+        },
+        "4": {
+          "render_seconds_per_image": {
+            "count": 12,
+            "max": 4.734365818003425,
+            "mean": 4.684431482499349,
+            "median": 4.697920380494907,
+            "min": 4.596952774998499,
+            "p05": 4.600865362792684,
+            "p95": 4.732267112615228,
+            "std_population": 0.04912584858769569
+          },
+          "unique_scenes": 4
+        }
+      },
+      "mean_preparation_seconds": 0.0009098113750951597,
+      "render_seconds_per_image": {
+        "count": 48,
+        "max": 4.734365818003425,
+        "mean": 4.550374798334208,
+        "median": 4.5737859179935185,
+        "min": 4.33540153800277,
+        "p05": 4.3582472860493,
+        "p95": 4.726700213504955,
+        "std_population": 0.11504742800769448
+      },
+      "timed_render_calls": 48,
+      "unique_scenes": 16
+    }
+  },
+  "hardware_after": {
+    "devices": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "GPU 0: NVIDIA A100 80GB PCIe (UUID: GPU-68c44577-3ce1-ade2-b7fc-4d2ddc48120c)\n  MIG 3g.40gb     Device  0: (UUID: MIG-3af8eeb1-2643-5f66-94ee-a230095dcb8d)"
+    },
+    "parent_gpu_and_driver": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "NVIDIA A100 80GB PCIe, 580.178.04, 81920 MiB"
+    }
+  },
+  "hardware_before": {
+    "devices": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "GPU 0: NVIDIA A100 80GB PCIe (UUID: GPU-68c44577-3ce1-ade2-b7fc-4d2ddc48120c)\n  MIG 3g.40gb     Device  0: (UUID: MIG-3af8eeb1-2643-5f66-94ee-a230095dcb8d)"
+    },
+    "parent_gpu_and_driver": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "NVIDIA A100 80GB PCIe, 580.178.04, 81920 MiB"
+    }
+  },
+  "host": "xgph12",
+  "images_written": false,
+  "job_id": "972256",
+  "manifest_sha256": "84034840ddec297004602e6a70d30673a6065f17cbc2b9945168b78fc73ca689",
+  "measured_render_calls": 96,
+  "model_forward_calls": 0,
+  "native_cuda": {
+    "device_count": 1,
+    "driver_api_version": 13000,
+    "name": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+    "total_memory_bytes": 42144366592,
+    "uuid": "3af8eeb1-2643-5f66-94ee-a230095dcb8d"
+  },
+  "network_result_sha256": "71c129b69014b60ec7c4ca16536490d28990857d755bad85ce354545857148ec",
+  "new_downloads": false,
+  "output_directory": "/home/h/hongshan/cp4281/as3/outputs/speed/cycles_972256",
+  "protected_inputs_unchanged": true,
+  "render_backend": "CUDA",
+  "render_calls": 104,
+  "scene_settings": {
+    "128": {
+      "adaptive": true,
+      "animated_seed": false,
+      "cpu_threads": 2,
+      "cpu_threads_mode": "FIXED",
+      "cycles_seed": 0,
+      "denoise": true,
+      "denoiser": "OPENIMAGEDENOISE",
+      "denoising_use_gpu": false,
+      "noise_threshold": 0.009999999776482582,
+      "percentage": 100,
+      "persistent_data": false,
+      "resolution": 128,
+      "resolution_y": 128,
+      "samples": 128,
+      "view_layer_denoise": true
+    },
+    "512": {
+      "adaptive": true,
+      "animated_seed": false,
+      "cpu_threads": 2,
+      "cpu_threads_mode": "FIXED",
+      "cycles_seed": 0,
+      "denoise": true,
+      "denoiser": "OPENIMAGEDENOISE",
+      "denoising_use_gpu": false,
+      "noise_threshold": 0.009999999776482582,
+      "percentage": 100,
+      "persistent_data": false,
+      "resolution": 512,
+      "resolution_y": 512,
+      "samples": 128,
+      "view_layer_denoise": true
+    }
+  },
+  "scope": "E7.2",
+  "selected_validation_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    13,
+    16,
+    17,
+    19,
+    33,
+    35
+  ],
+  "source_sha256": {
+    "cluster/benchmark_cycles.py": "ca6dda268374e4bc15c35d23ae316433a128b790cb870b0a8262ea6c10f80da0",
+    "cluster/benchmark_cycles_worker.py": "892df4defd1a1608aad44ce7f21520ceec1f6b195ad8a3168b49013a807de296",
+    "evaluation/cycles_speed.py": "f0c5587922d2023832cbfe510b34cf161854cbf3af4e14a76d76bb206dec286c",
+    "tests/test_cycles_speed.py": "0bff0b6f9569665e533affc9ce02a0da249f4ec883633da5a19586e482eb0831"
+  },
+  "status": "PASS",
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 23,
+    "skipped": 0
+  },
+  "warmup_render_calls": 8
+}

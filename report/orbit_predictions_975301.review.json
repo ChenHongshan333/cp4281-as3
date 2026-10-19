@@ -1,0 +1,49 @@
+{
+  "E4_complete": false,
+  "artifact_MiB_reported": 36.09626007080078,
+  "checks": {
+    "E4_1_ground_truth_contract_and_cache_hashes_match": true,
+    "adjacent_pairs_per_model": 95,
+    "closing_pair_included": false,
+    "cluster_unit_tests": {
+      "errors": 0,
+      "failures": 0,
+      "run": 33,
+      "skipped": 0
+    },
+    "first_batch_exact_repeat_reported_for_both_models": true,
+    "forward_calls": 26,
+    "fresh_primary_frames_per_model": 96,
+    "original_E1_EMA_checkpoint_identities_match": true,
+    "prior_source_hashes_unchanged": 28,
+    "protocol_matches_frozen_local_spec": true,
+    "runtime_versions_match_E1": true,
+    "source_sha256_verified": {
+      "cluster/evaluate_orbit.py": "2fd3e70cd9b3b85dd8a6f6d3b6a1ac2269fc0ab5e781d1bf7b995900b2d2a536",
+      "evaluation/orbit_prediction.py": "c4a068ad9630376a5d2ee8d195be101af08c938ae14c6b09285f53d7411c2208",
+      "evaluation/orbit_prediction_runner.py": "6693524f2ea4bc594b233d879348c2452d3ad423d29549223ded3c905764e131",
+      "tests/test_orbit_prediction.py": "5f69cd8b7838402cc62f7a0d2bc304b70bf3f178297ca4a991e6dcbece2609e1"
+    },
+    "summary_ranges_extreme_ids_and_pair_bounds": "PASS"
+  },
+  "comparison": {
+    "query_minus_film_mean_psnr_db": 6.429069285700123,
+    "query_relative_temporal_error_reduction": 0.3287138629742722,
+    "scope": "This one prescribed fixed-light orbit; no general no-flicker claim."
+  },
+  "evidence_limit": "User-pasted --show-result JSON and accounting. Full 96-frame/95-pair score arrays, raw predictions, contract/manifest bytes and protected hash dictionary were not retrieved. Local review matches source/protocol/checkpoint/truth-cache identities and checks summary bounds/counts. Saved-array rescoring, full numerical metrics and unchanged remote inputs are reported by the matching runner; local summary means are not independently recomputed from raw rows.",
+  "new_inference_render_or_training_during_review": false,
+  "next_gate": "Await authorization for plots and three-panel video generation/review using saved predictions; do not rerun inference or render ground truth.",
+  "numerical_evaluation_complete": true,
+  "reported_result": "report/orbit_predictions_975301.reported.json",
+  "reported_slurm_accounting": {
+    "elapsed": "00:00:11",
+    "exit_code": "0:0",
+    "job_id": "975301",
+    "node": "xgph12",
+    "state": "COMPLETED"
+  },
+  "reviewed_at_utc": "2026-10-19T03:17:39.583676+00:00",
+  "source_attachment_sha256": "899108547a02cb2d940be896405ccf6b98ad5c9844c4c13ddb6d2e51581abe09",
+  "status": "PASS"
+}

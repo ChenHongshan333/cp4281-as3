@@ -1,0 +1,166 @@
+{
+  "E4_complete": false,
+  "artifact_bytes": 37849672,
+  "checkpoint_identities": {
+    "film_conv": {
+      "checkpoint": "checkpoints/film_conv_v1/best_step_00022000.pt",
+      "parameter_count": 17466499,
+      "sha256": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+      "step": 22000,
+      "weights": "EMA"
+    },
+    "query_token": {
+      "checkpoint": "checkpoints/query_token_v1/best_step_00040000.pt",
+      "parameter_count": 24693040,
+      "sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+      "step": 40000,
+      "weights": "EMA"
+    }
+  },
+  "checkpoint_selection_changed": false,
+  "completed_at_utc": "2026-10-19T03:12:09.244246+00:00",
+  "contract_sha256": "9a4f858baf29810e91f50efbf3a516bea55017f6703a401eb86b385229d81d65",
+  "cuda": {
+    "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+    "usable_memory_bytes": 42144366592
+  },
+  "cycles_render_started": false,
+  "ground_truth_cache_sha256": {
+    "images.npy": "d9dc0903a83718f9fb916cda9ffbb2b71d5f55488d51fba28152108e12d8ee4f",
+    "inputs.npy": "78986f7870cf9ee0840769f417150f39d03f4ac0efc9998ce20d0aacf17a607f"
+  },
+  "ground_truth_contract_sha256": "b8bb0a1e64091b868a19ef69e99cab23d817899ecd0abb94af5af29ddecf1cff",
+  "host": "xgph12",
+  "job_id": "975301",
+  "lpips_weights_loaded": false,
+  "manifest_sha256": "c72d62e4fe1957b1138d7839aaf8b2af357638e954fed0cb2e652b33fd6955cb",
+  "model_forward_calls": 26,
+  "models": {
+    "film_conv": {
+      "evaluation_job_id": "975301",
+      "first_batch_repeated_exact": true,
+      "manifest_sha256": "3f8a80f8522d57805ffc049c8f4a3d83f5022a696e5cef341fd6f2b949f9ecb9",
+      "new_frames": 96,
+      "predictions_sha256": "d33ce974adee4d8122b42488c16375e62c6c7c379722e2b0337e66d9c86a70ab",
+      "reused_frames": 0,
+      "summary": {
+        "E_temp": 0.005878165494358287,
+        "closing_pair_included": false,
+        "frames": 96,
+        "max_frame_psnr_db": 35.893677928156585,
+        "max_pair_temporal_error": 0.0074149007832602365,
+        "max_psnr_frame": 69,
+        "max_temporal_pair": [
+          24,
+          25
+        ],
+        "mean_image_psnr_db": 32.83098072692694,
+        "min_frame_psnr_db": 30.699862786087387,
+        "min_psnr_frame": 36,
+        "temporal_pairs": 95
+      }
+    },
+    "query_token": {
+      "evaluation_job_id": "975301",
+      "first_batch_repeated_exact": true,
+      "manifest_sha256": "e36fb946b5b26db2b228903b6b1d08cce152bb9cc39cc1ce0687648653983145",
+      "new_frames": 96,
+      "predictions_sha256": "43fc862f1f24078678730d09d7bb5f4f743f7f8e340955f656137ee41b3f9567",
+      "reused_frames": 0,
+      "summary": {
+        "E_temp": 0.003945931007505702,
+        "closing_pair_included": false,
+        "frames": 96,
+        "max_frame_psnr_db": 41.96713431830599,
+        "max_pair_temporal_error": 0.004645428296801886,
+        "max_psnr_frame": 73,
+        "max_temporal_pair": [
+          40,
+          41
+        ],
+        "mean_image_psnr_db": 39.26005001262706,
+        "min_frame_psnr_db": 37.89053686990115,
+        "min_psnr_frame": 50,
+        "temporal_pairs": 95
+      }
+    }
+  },
+  "new_downloads": false,
+  "numerical_evaluation_complete": true,
+  "optimizer_created": false,
+  "output_directory": "/home/h/hongshan/cp4281/as3/outputs/orbit/e4_predictions_v1",
+  "parameter_updates": 0,
+  "peak_cuda_allocated_bytes": 276473344,
+  "plots_created": false,
+  "prediction_spec": {
+    "E4_complete": false,
+    "batch_size": 8,
+    "closing_pair_included": false,
+    "first_pair": [
+      0,
+      1
+    ],
+    "frames": 96,
+    "last_pair": [
+      94,
+      95
+    ],
+    "models": [
+      "query_token",
+      "film_conv"
+    ],
+    "output": "raw float32 BCHW predictions, per-frame PSNR and per-pair temporal JSON/CSV, summaries and hashes",
+    "plots_created": false,
+    "prediction": "float32, eval, inference_mode, no autocast; deterministic, TF32 off, auto SDPA",
+    "psnr": "frozen E1 per_image_psnr; float64 joint RGB MSE, floor 1e-12, cap 120 dB; arithmetic mean per frame",
+    "repeatability": "repeat the first batch once for each newly evaluated model; require bitwise-equal float32 outputs",
+    "resume": "verify/reuse complete model artifacts under identical contract; preserve incomplete model directory before retry",
+    "scope": "E4.2 predictions and numerical metrics only",
+    "target": "same cached uint8 orbit RGB, training.data.prepare_batch on CUDA at 128px; float32 / 255",
+    "temporal": "float64 after reading unquantized float32 predictions and float32 targets; mean abs((p[t+1]-p[t])-(y[t+1]-y[t])) over RGB pixels, then over 95 pairs",
+    "temporal_pairs": 95,
+    "version": "e4_predictions_v1",
+    "video_created": false,
+    "weights": "original validation-selected EMA; query_token step 40000, film_conv step 22000"
+  },
+  "protected_inputs_unchanged": true,
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "python_version": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "runtime": {
+    "capability": [
+      8,
+      0
+    ],
+    "cuda": "12.8",
+    "cudnn": 90701,
+    "lpips": "0.1.4",
+    "numpy": "2.1.2",
+    "torch": "2.7.0+cu128",
+    "torchvision": "0.22.0+cu128"
+  },
+  "scope": "E4.2 numerical orbit evaluation",
+  "source_sha256": {
+    "cluster/evaluate_orbit.py": "2fd3e70cd9b3b85dd8a6f6d3b6a1ac2269fc0ab5e781d1bf7b995900b2d2a536",
+    "evaluation/orbit_prediction.py": "c4a068ad9630376a5d2ee8d195be101af08c938ae14c6b09285f53d7411c2208",
+    "evaluation/orbit_prediction_runner.py": "6693524f2ea4bc594b233d879348c2452d3ad423d29549223ded3c905764e131",
+    "tests/test_orbit_prediction.py": "5f69cd8b7838402cc62f7a0d2bc304b70bf3f178297ca4a991e6dcbece2609e1"
+  },
+  "status": "PASS",
+  "target_float32_bytes_sha256": "5b20ac8ec18766e8f451811a6a98c32bb4ddd321f78a464b5479735095495940",
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 33,
+    "skipped": 0
+  },
+  "versions": {
+    "lpips": "0.1.4",
+    "numpy": "2.1.2",
+    "scikit-image": "0.25.2",
+    "scipy": "1.15.1",
+    "torch": "2.7.0+cu128",
+    "torchvision": "0.22.0+cu128"
+  },
+  "video_created": false
+}

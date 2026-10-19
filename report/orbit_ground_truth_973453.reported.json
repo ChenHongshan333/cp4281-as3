@@ -1,0 +1,179 @@
+{
+  "E4_complete": false,
+  "artifact_bytes": 95654960,
+  "audit": {
+    "E4_complete": false,
+    "analysis_outside_Blender": true,
+    "base_test_sample_id": 1,
+    "cache_sha256": {
+      "images.npy": "d9dc0903a83718f9fb916cda9ffbb2b71d5f55488d51fba28152108e12d8ee4f",
+      "inputs.npy": "78986f7870cf9ee0840769f417150f39d03f4ac0efc9998ce20d0aacf17a607f"
+    },
+    "contract_sha256": "b8bb0a1e64091b868a19ef69e99cab23d817899ecd0abb94af5af29ddecf1cff",
+    "image_dtype": "uint8",
+    "image_shape": [
+      96,
+      128,
+      128,
+      3
+    ],
+    "input_dtype": "float32",
+    "input_max": 1.0,
+    "input_min": -0.9335280656814575,
+    "input_shape": [
+      96,
+      62
+    ],
+    "native_dtype": "uint16",
+    "native_frames_decoded": 96,
+    "native_shape": [
+      512,
+      512,
+      3
+    ],
+    "numpy_version": "1.26.4",
+    "openimageio_version": "3.0.9.1",
+    "predictions_started": false,
+    "preview_frame_indices_row_major": [
+      0,
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80,
+      88
+    ],
+    "preview_sha256": "d215efcb36318e68f5d99043211fda5da585aa5ef227805d5088f5c1cc3b4826",
+    "protected_inputs_unchanged": true,
+    "python": "/home/h/hongshan/cp4281/as3/tools/blender-5.0.1-linux-x64/5.0/python/bin/python3.11",
+    "python_version": "3.11.13 (main, Apr 25 2025, 12:39:20) [GCC 11.2.1 20220127 (Red Hat 11.2.1-9)]",
+    "status": "PASS",
+    "unit_tests": {
+      "errors": 0,
+      "failures": 0,
+      "run": 41,
+      "skipped": 0
+    }
+  },
+  "base_test_sample_id": 1,
+  "completed_at_utc": "2026-10-18T18:18:52.528298+00:00",
+  "contract_sha256": "b8bb0a1e64091b868a19ef69e99cab23d817899ecd0abb94af5af29ddecf1cff",
+  "filesystem_free_bytes": 6862595424256,
+  "ground_truth_complete": true,
+  "host": "xgph14",
+  "job_id": "973453",
+  "manifest_sha256": "4586fe27f494ca0252c621ee0b02c47b0a11f8ce8b72de8a969e7ef2671a035c",
+  "new_downloads": false,
+  "orbit_spec": {
+    "E4_complete": false,
+    "azimuth_degrees": "frame_index * 3.75; 0..356.25; no repeated closing frame",
+    "base_scene": "lowest test sample_id with exactly two lights; preserve JSON light order, ambient and roughness",
+    "cache": "images.npy uint8 NHWC (96,128,128,3); inputs.npy float32 (96,62); row i = frame i",
+    "camera_choice": "midpoints of training radius, elevation and focal ranges; height derived from radius/elevation",
+    "elevation_degrees": 31.0,
+    "focal_length_mm": 45.0,
+    "frames": 96,
+    "framing": "check all 96 bounding boxes before rendering; stop on clipping/behind-camera; record training-margin checks without changing camera",
+    "height": 2.1116561071312216,
+    "horizontal_radius": 3.5143859328786604,
+    "orientation": "local -Z towards origin, local +Y up, zero roll; canonical xyzw quaternion w>=0",
+    "predictions_started": false,
+    "preprocessing": "outside Blender; frozen native uint16 loader and exact 4x4 area average, then one uint8 quantization",
+    "radius": 4.1,
+    "render": "frozen Blender 5.0.1 CUDA, 512x512 RGB16 PNG, 128 samples, adaptive threshold 0.01, denoising",
+    "resume": "reuse only committed hash-verified frames under the identical contract; preserve incomplete images separately",
+    "scope": "E4.1 ground truth only",
+    "version": "e4_orbit_v1",
+    "video_created": false
+  },
+  "output_directory": "/home/h/hongshan/cp4281/as3/outputs/orbit/e4_v1",
+  "predictions_started": false,
+  "protected_inputs_unchanged": true,
+  "python": "/usr/bin/python3",
+  "render": {
+    "all_frames_fully_visible": true,
+    "blender_version": "5.0.1",
+    "completed_at_utc": "2026-10-18T18:18:47.919024+00:00",
+    "completed_frames": 96,
+    "contract_sha256": "b8bb0a1e64091b868a19ef69e99cab23d817899ecd0abb94af5af29ddecf1cff",
+    "cycles_devices": [
+      {
+        "id": "CUDA_NVIDIA A100 80GB PCIe MIG 3g.40gb_0000:98:00",
+        "name": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+        "type": "CUDA",
+        "use": true
+      },
+      {
+        "id": "CPU",
+        "name": "Intel Xeon Gold 6326 CPU @ 2.90GHz",
+        "type": "CPU",
+        "use": false
+      },
+      {
+        "id": "CUDA_NVIDIA A100 80GB PCIe MIG 3g.40gb_0000:98:00_OptiX",
+        "name": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+        "type": "OPTIX",
+        "use": false
+      }
+    ],
+    "frames_fitting_training_margin": 96,
+    "host": "xgph14",
+    "job_id": "973453",
+    "native_cuda": {
+      "device_count": 1,
+      "driver_api_version": 13000,
+      "name": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+      "total_memory_bytes": 42144366592,
+      "uuid": "90791270-4486-566e-8223-6f58592bd028"
+    },
+    "protected_inputs_unchanged": true,
+    "render_backend": "CUDA",
+    "rendered_this_job": 96,
+    "reused_frames": 0,
+    "scene_settings": {
+      "adaptive": true,
+      "animated_seed": false,
+      "color_depth": "16",
+      "color_mode": "RGB",
+      "cpu_threads": 2,
+      "cycles_seed": 0,
+      "denoise": true,
+      "denoiser": "OPENIMAGEDENOISE",
+      "denoising_use_gpu": false,
+      "exposure": 0.0,
+      "file_format": "PNG",
+      "gamma": 1.0,
+      "look": "AgX - Base Contrast",
+      "noise_threshold": 0.009999999776482582,
+      "percentage": 100,
+      "persistent_data": false,
+      "resolution": 512,
+      "resolution_y": 512,
+      "samples": 128,
+      "view_layer_denoise": true,
+      "view_transform": "AgX"
+    },
+    "status": "PASS"
+  },
+  "scope": "E4.1 ground truth",
+  "source_sha256": {
+    "cluster/render_orbit.py": "8140aef235a310a8b8e89fc97a104f6514914c782a51d9734dbb17f4175e8428",
+    "cluster/render_orbit_worker.py": "9f63c10f52dc5cbbedfbc80af03d7c3a1214cf7a7a866e557d999c6bc8bdaaf1",
+    "evaluation/orbit.py": "ee808f5a8d44c8ec46e9404a3413236523dc3d369d80bf315257a6d61811c158",
+    "tests/test_orbit.py": "64b36d962665f173f07b4e258d0e3529989cb59e4b462c093c4c45baa933216b"
+  },
+  "status": "PASS",
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 12,
+    "skipped": 0
+  },
+  "video_created": false
+}

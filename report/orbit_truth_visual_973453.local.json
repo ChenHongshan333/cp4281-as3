@@ -1,0 +1,66 @@
+{
+  "E4_complete": false,
+  "bytes": 159026,
+  "dimensions": [
+    512,
+    384
+  ],
+  "download_authorized_by_user": true,
+  "evidence_limit": "Visual inspection covers the twelve 128x128 thumbnails, not every full-resolution frame. The cluster result reports native decoding and framing checks for all 96 frames. A static contact sheet cannot establish adjacent-frame continuity or absence of flicker; temporal metrics and video review are pending.",
+  "ground_truth_stage_complete": true,
+  "layout": {
+    "azimuth_degrees": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330
+    ],
+    "columns": 4,
+    "frame_indices": [
+      0,
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80,
+      88
+    ],
+    "order": "row-major",
+    "panel_dimensions": [
+      128,
+      128
+    ],
+    "rows": 3
+  },
+  "mode": "RGB",
+  "model_predictions_started": false,
+  "next_step_requires_authorization": "Run both fixed validation-selected EMA models on the same saved 96 inputs, then compute per-frame PSNR and temporal error and create the prescribed video.",
+  "observations": [
+    "All twelve panels show the upright blue-gray dragon with its silhouette inside the image.",
+    "Front, side and rear viewpoints cover the orbit; no blank, black or visibly corrupt panel.",
+    "Floor contact and cast shadows are visible; no apparent ground intersection or gross orientation issue in the sampled views.",
+    "Scene brightness and subject visibility are suitable for continuing to the fixed-model orbit evaluation."
+  ],
+  "original_preview_modified": false,
+  "preview_path": "outputs/orbit_review/truth_preview.png",
+  "reported_preview_hash_matches": true,
+  "reviewed_at_utc": "2026-10-19T02:48:31.205034+00:00",
+  "scope": "E4.1 local ground-truth contact-sheet visual review",
+  "sha256": "d215efcb36318e68f5d99043211fda5da585aa5ef227805d5088f5c1cc3b4826",
+  "source_report": "report/orbit_ground_truth_973453.reported.json",
+  "status": "PASS",
+  "visual_panels_inspected": 12
+}

@@ -1,0 +1,45 @@
+{
+  "E4_started": false,
+  "E7_complete": true,
+  "checks": {
+    "all_eight_ratios_recomputed_from_reviewed_E7_1_wall_means": "PASS",
+    "checkpoint_identities_and_original_network_result_hash_match": true,
+    "counts_ranges_weighted_means_pooled_variances_and_extrema": "PASS",
+    "locally_available_prior_protected_files_verified": 33,
+    "measurement_calls": 96,
+    "reported_cluster_unit_tests": {
+      "errors": 0,
+      "failures": 0,
+      "run": 23,
+      "skipped": 0
+    },
+    "reported_protocol_matches_local": true,
+    "same_host_inventory_driver_native_MIG_and_memory_as_E7_1": true,
+    "source_sha256_verified": {
+      "cluster/benchmark_cycles.py": "ca6dda268374e4bc15c35d23ae316433a128b790cb870b0a8262ea6c10f80da0",
+      "cluster/benchmark_cycles_worker.py": "892df4defd1a1608aad44ce7f21520ceec1f6b195ad8a3168b49013a807de296",
+      "evaluation/cycles_speed.py": "f0c5587922d2023832cbfe510b34cf161854cbf3af4e14a76d76bb206dec286c",
+      "tests/test_cycles_speed.py": "0bff0b6f9569665e533affc9ce02a0da249f4ec883633da5a19586e482eb0831"
+    },
+    "warmup_calls": 8
+  },
+  "evidence_limit": "User-pasted --show-result export and previous accounting. Raw 96 per-render records, manifest bytes and full protected hash dictionary were not retrieved; raw coverage/reanalysis and unchanged remote inputs are reported by the matching supervisor. Local checks recompute summary consistency and speedups, not raw quantiles.",
+  "interpretation": {
+    "batch_64": "Time per image is batch time divided by 64; throughput comparison, not isolated single-image latency.",
+    "denoising": "CUDA rendering with OpenImageDenoise on CPU, two fixed CPU threads; denoising is included in render-call latency.",
+    "primary": "Direct Cycles 128x128 versus network 128x128; direct rendering differs from cached 512-to-128 targets.",
+    "secondary": "512x512 Cycles is a different-resolution dataset-cost reference."
+  },
+  "new_benchmark_started_during_review": false,
+  "reported_slurm_accounting": {
+    "elapsed": "00:05:14",
+    "exit_code": "0:0",
+    "job_id": "972256",
+    "node": "xgph12",
+    "state": "COMPLETED"
+  },
+  "reviewed_at_utc": "2026-10-18T17:47:02.139130+00:00",
+  "source_attachment_sha256": "ba1d7c146ae0d6c8cc01f795e370e2edfd15dbbcfd0ee418124b398fde6a74f7",
+  "source_record": "report/speed_cycles_972256.reported.json",
+  "status": "PASS"
+}

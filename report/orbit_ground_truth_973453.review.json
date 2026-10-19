@@ -1,0 +1,49 @@
+{
+  "E4_complete": false,
+  "checks": {
+    "actual_render_color_settings_and_single_CUDA_device": "PASS",
+    "base_test_sample_id_reported": 1,
+    "cache_shapes_dtypes_ranges_and_frame_order": "PASS",
+    "contract_identity_consistent_across_render_and_audit": true,
+    "prior_evaluation_sources_unchanged": 24,
+    "rendered_native_decoded_framing_and_training_margin_counts": 96,
+    "reported_protocol_matches_fixed_orbit_spec": true,
+    "source_sha256_verified": {
+      "cluster/render_orbit.py": "8140aef235a310a8b8e89fc97a104f6514914c782a51d9734dbb17f4175e8428",
+      "cluster/render_orbit_worker.py": "9f63c10f52dc5cbbedfbc80af03d7c3a1214cf7a7a866e557d999c6bc8bdaaf1",
+      "evaluation/orbit.py": "ee808f5a8d44c8ec46e9404a3413236523dc3d369d80bf315257a6d61811c158",
+      "tests/test_orbit.py": "64b36d962665f173f07b4e258d0e3529989cb59e4b462c093c4c45baa933216b"
+    },
+    "standalone_unit_tests_reported": {
+      "errors": 0,
+      "failures": 0,
+      "run": 41,
+      "skipped": 0
+    },
+    "supervisor_unit_tests_reported": {
+      "errors": 0,
+      "failures": 0,
+      "run": 12,
+      "skipped": 0
+    }
+  },
+  "evidence_limit": "User-pasted --show-result export and Slurm accounting, plus the user-approved local truth preview whose SHA256 matches the audit. Original 96 PNG/JSON files, cache arrays, full framing records and contract/manifest bytes were not retrieved. Local visual review covers twelve thumbnails; raw native decoding/hash checks and unchanged remote inputs are reported by the matching worker/audit. Full adjacent-frame continuity and temporal metrics remain pending.",
+  "ground_truth_render_and_native_audit_complete": true,
+  "ground_truth_stage_complete": true,
+  "new_render_training_download_or_prediction_during_review": false,
+  "next_gate": "Ground truth and sampled visual review passed. Wait for authorization before fixed-EMA orbit predictions, metrics and video.",
+  "numerical_reviewed_at_utc": "2026-10-19T02:39:32.544494+00:00",
+  "reported_result": "report/orbit_ground_truth_973453.reported.json",
+  "reported_slurm_accounting": {
+    "elapsed": "00:07:26",
+    "exit_code": "0:0",
+    "job_id": "973453",
+    "node": "xgph14",
+    "state": "COMPLETED"
+  },
+  "reviewed_at_utc": "2026-10-19T02:48:31.205034+00:00",
+  "source_attachment_sha256": "037756196e37fde9a53c547fa08ffac1f0374c6cab6e7f2741c2ea3b5eddcdd0",
+  "status": "PASS",
+  "visual_review_complete": true,
+  "visual_review_record": "report/orbit_truth_visual_973453.local.json"
+}

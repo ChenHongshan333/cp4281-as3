@@ -1,0 +1,205 @@
+{
+  "E7_1_complete": true,
+  "E7_complete": false,
+  "artifact_bytes_reported": 42851,
+  "cases": {
+    "film_conv/batch_1": {
+      "case_sha256": "7163af1add43dee52e8e469f566d0effeb55b6b980e0f3215632218547603e62",
+      "cuda_ms_per_image": {
+        "count": 100,
+        "max": 3.2880640029907227,
+        "mean": 3.2426188731193544,
+        "median": 3.240959882736206,
+        "min": 3.2092161178588867,
+        "p05": 3.220428764820099,
+        "p95": 3.2737790942192078,
+        "std_population": 0.015229574144224978
+      },
+      "images_per_second": 306.75608718263936,
+      "repeated_output_exact": true,
+      "wall_ms_per_image": {
+        "count": 100,
+        "max": 3.305938997073099,
+        "mean": 3.2599190098699182,
+        "median": 3.258136479416862,
+        "min": 3.2268890063278377,
+        "p05": 3.238272207090631,
+        "p95": 3.2919873017817736,
+        "std_population": 0.015602357911873293
+      }
+    },
+    "film_conv/batch_64": {
+      "case_sha256": "140a02e251295cb8e93ac1a402c6afe1886480472b1fbb8f0b0b9ea818797f48",
+      "cuda_ms_per_image": {
+        "count": 100,
+        "max": 1.044816017150879,
+        "mean": 1.0379100847244263,
+        "median": 1.0382080078125,
+        "min": 1.0311360359191895,
+        "p05": 1.0328535735607147,
+        "p95": 1.0424367547035218,
+        "std_population": 0.002793480159953929
+      },
+      "images_per_second": 963.1490223567657,
+      "repeated_output_exact": true,
+      "wall_ms_per_image": {
+        "count": 100,
+        "max": 1.0451590469529037,
+        "mean": 1.0382609303314894,
+        "median": 1.0385514299287024,
+        "min": 1.0314837500118301,
+        "p05": 1.0332116686413428,
+        "p95": 1.0427925865315046,
+        "std_population": 0.00279307195057304
+      }
+    },
+    "query_token/batch_1": {
+      "case_sha256": "bfa6278933b577f5d6bc0e36db2fce62b6729711327b42b4d8460b0aa87af727",
+      "cuda_ms_per_image": {
+        "count": 100,
+        "max": 18.553855895996094,
+        "mean": 14.619176959991455,
+        "median": 14.591487884521484,
+        "min": 14.441472053527832,
+        "p05": 14.453760147094727,
+        "p95": 14.751846647262573,
+        "std_population": 0.40455177115875246
+      },
+      "images_per_second": 68.2590582034882,
+      "repeated_output_exact": true,
+      "wall_ms_per_image": {
+        "count": 100,
+        "max": 18.581323005491868,
+        "mean": 14.650070281059016,
+        "median": 14.614410494687036,
+        "min": 14.463440980762243,
+        "p05": 14.476263400865719,
+        "p95": 14.775610667129513,
+        "std_population": 0.4111069957768743
+      }
+    },
+    "query_token/batch_64": {
+      "case_sha256": "e08ab9f427422d20f0a885fe5a3c284ec3ad389628576c69a750a8f68bba0f8c",
+      "cuda_ms_per_image": {
+        "count": 100,
+        "max": 9.696656227111816,
+        "mean": 9.504180192947388,
+        "median": 9.49671220779419,
+        "min": 9.367216110229492,
+        "p05": 9.464841175079346,
+        "p95": 9.58917293548584,
+        "std_population": 0.04095677289437282
+      },
+      "images_per_second": 105.21103861177684,
+      "repeated_output_exact": true,
+      "wall_ms_per_image": {
+        "count": 100,
+        "max": 9.69713273434536,
+        "mean": 9.504706095431175,
+        "median": 9.497191351556467,
+        "min": 9.367809390369075,
+        "p05": 9.46535664293151,
+        "p95": 9.589701528580008,
+        "std_population": 0.0409263037948703
+      }
+    }
+  },
+  "checkpoint_identities": {
+    "film_conv": {
+      "checkpoint": "checkpoints/film_conv_v1/best_step_00022000.pt",
+      "parameter_count": 17466499,
+      "sha256": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+      "step": 22000,
+      "weights": "EMA"
+    },
+    "query_token": {
+      "checkpoint": "checkpoints/query_token_v1/best_step_00040000.pt",
+      "parameter_count": 24693040,
+      "sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+      "step": 40000,
+      "weights": "EMA"
+    }
+  },
+  "checks": {
+    "all_raw_samples_rechecked_on_cluster_reported": 800,
+    "cross_python_std_rounding_max_difference": 5.551115123125783e-17,
+    "four_case_summary_statistics_counts_and_units": "PASS",
+    "locally_available_protected_hashes_verified": 33,
+    "query_token_canonical_case_hashes_match_compact_export": {
+      "query_token/batch_1": "bfa6278933b577f5d6bc0e36db2fce62b6729711327b42b4d8460b0aa87af727",
+      "query_token/batch_64": "e08ab9f427422d20f0a885fe5a3c284ec3ad389628576c69a750a8f68bba0f8c"
+    },
+    "query_token_raw_samples_recomputed_locally": 400,
+    "raw_sample_evidence_limit": "Both query-token wall/event arrays are locally preserved and checked. FiLM summaries and hashes come from the compact user export, which validated all four raw cases using frozen evaluation.speed.validate_case in vipe. Full FiLM arrays and original result/manifest bytes were not retrieved.",
+    "source_hashes_verified": 4,
+    "throughput_reciprocals": "PASS"
+  },
+  "cuda": {
+    "capability": [
+      8,
+      0
+    ],
+    "cudnn": 90701,
+    "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+    "runtime": "12.8",
+    "usable_memory_bytes": 42144366592,
+    "uuid": "68c44577-3ce1-ade2-b7fc-4d2ddc48120c"
+  },
+  "cycles_measured": false,
+  "job_id": "971879",
+  "new_benchmark_or_render_started_during_review": false,
+  "new_downloads_or_installations": false,
+  "reported_contract_sha256": "ecd432f0f00494fdd527a426a41ebcb1f4e9f71d689c5cdf1cffeba09c055cab",
+  "reported_manifest_sha256": "b88d0b1b29b40433554dbb7b5848029a758cc9b30936b52492b9b28122cb77e8",
+  "reported_remote_original_result_sha256": "71c129b69014b60ec7c4ca16536490d28990857d755bad85ce354545857148ec",
+  "reported_slurm_accounting": {
+    "elapsed": "00:01:29",
+    "exit_code": "0:0",
+    "job_id": "971879",
+    "node": "xgph12",
+    "state": "COMPLETED"
+  },
+  "reviewed_at_utc": "2026-10-18T14:40:32.562647+00:00",
+  "scope": "E7.1 network timing record review",
+  "source_records": {
+    "compact": "report/speed_network_971879.compact.reported.json",
+    "partial_original": "report/speed_network_971879.partial.reported.json",
+    "partial_paste": "report/speed_network_971879.partial.reported.txt"
+  },
+  "source_sha256": {
+    "cluster/benchmark_network.py": "b8bf68cc8b0931e2e3daf09a17f9751749f49cc965d84ca543a087ceeab0f2d7",
+    "evaluation/speed.py": "3d5929c7318f491cddaf875828077e3064cd30375f9fbdf3287b748b237e24bf",
+    "evaluation/speed_runner.py": "ec9de579f3ad2994c7fc2893155f5f4f6bbb5157a7f4d0c41eab13086f71844e",
+    "tests/test_speed.py": "f8b3c979cbd8fd487609bbd247e3975f55cb3210fa46babf605ee7a9458ea441"
+  },
+  "speed_spec": {
+    "artifact_policy": "one job-specific directory; never combine timing samples from different allocations",
+    "batch_policy": "fixed 1 and 64; OOM fails without automatic smaller-batch substitution",
+    "batch_sizes": [
+      1,
+      64
+    ],
+    "case_order": "query_token:1,64; film_conv:1,64",
+    "cycles": "not measured here; existing dataset chunk wall time is not isolated Cycles latency",
+    "excluded": "model/checkpoint loading, encoding, H2D/D2H transfers, target/image IO, metrics, disk writes, event initialization and warmup",
+    "inputs": "validation encoded rows 0..63; batch 1 uses row 0; resident float32 CUDA tensors",
+    "normalization": "per-batch milliseconds / batch size; throughput = 1000*batch_size / mean wall batch milliseconds",
+    "prediction": "fixed validation-selected EMA; 128x128; eval; inference_mode; float32; no autocast; TF32 off; deterministic; auto SDPA",
+    "primary": "mean synchronized wall milliseconds per image, including Python launch/event/synchronization overhead",
+    "scope": "E7.1 network only; Cycles comparison pending",
+    "secondary": "CUDA-event milliseconds per image; mean/median/p05/p95/min/max/std retained for both timers",
+    "statistics": "all 100 timed samples retained; linear-interpolated quantiles at (n-1)*q; no outlier removal or fastest-run selection",
+    "timed_forwards_per_case": 100,
+    "timer": "each forward separately synchronized before/after; perf_counter wall time and paired CUDA events",
+    "version": "e7_network_v1",
+    "warmup_forwards_per_case": 20
+  },
+  "status": "PASS",
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 11,
+    "skipped": 0
+  }
+}

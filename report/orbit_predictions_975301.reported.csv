@@ -1,0 +1,3 @@
+model,EMA_step,frames,temporal_pairs,mean_image_psnr_db,min_frame_psnr_db,min_psnr_frame,min_psnr_azimuth_degrees,max_frame_psnr_db,max_psnr_frame,E_temp,max_pair_temporal_error,max_temporal_from_frame,max_temporal_to_frame
+query_token,40000,96,95,39.26005001262706,37.89053686990115,50,187.5,41.96713431830599,73,0.003945931007505702,0.004645428296801886,40,41
+film_conv,22000,96,95,32.83098072692694,30.699862786087387,36,135.0,35.893677928156585,69,0.005878165494358287,0.0074149007832602365,24,25

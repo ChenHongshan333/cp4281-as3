@@ -3,7 +3,7 @@
 Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
 See [assignment3.md](assignment3.md) for the full specification.
 
-**Status (2026-10-18):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both formal models completed 40k updates (969358/969359); readiness passed (971044). E1/E2/E5 passed (971300). Test PSNR: query_token 38.442125 dB, film_conv 32.334418 dB; OOD: 33.056930 / 27.966067 dB. E3 generation and local visual review passed (971455). E6 passed (971699). E7.1 network timing prepared; cluster execution pending. E7 Cycles timing, E4 and final report/video pending. No packages installed.
+**Status (2026-10-19):** Part 1 evidence and Part 2 data checks complete; cache job 962507 reports PASS (Slurm final accounting pending). Both formal models completed 40k updates (969358/969359); readiness passed (971044). E1/E2/E5 passed (971300). Test PSNR: query_token 38.442125 dB, film_conv 32.334418 dB; OOD: 33.056930 / 27.966067 dB. E3 generation and local visual review passed (971455). E6 passed (971699). E7.1 network timing and record review passed (971879). E7.2 Cycles timing/comparison passed (972256); E7 is complete. E4.1 ground-truth rendering/native audit and local visual review passed (973453). E4.2 orbit predictions/metrics passed (975301). E4 completed: generation/automated checks (975549), local integrity/static review and user-confirmed playback passed. E1-E7 complete; final report and submission packaging pending. No packages installed.
 
 ## 0. Setup
 
@@ -182,7 +182,7 @@ Final report formatting and distribution figures remain to be assembled from sav
 
 ## Part 2: Train the neural renderer
 
-**Both formal training runs and E1/E2/E5 completed.** Encoding/preprocessing, model, recovery and resource checks passed (960678/962224/963294/963589/969097/969218); cache job 962507 reports PASS, with final Slurm accounting pending. Formal jobs 969358/969359 and readiness 971044 passed. Evaluation 971300 passed on full test/OOD, including baselines and light-count groups. E3 generation and local visual review passed (971455), reusing saved predictions. E6 passed (971699). E7.1 network timing is prepared; cluster execution pending. Cycles timing and E4 remain later steps.
+**Both formal training runs and E1/E2/E5 completed.** Encoding/preprocessing, model, recovery and resource checks passed (960678/962224/963294/963589/969097/969218); cache job 962507 reports PASS, with final Slurm accounting pending. Formal jobs 969358/969359 and readiness 971044 passed. Evaluation 971300 passed on full test/OOD, including baselines and light-count groups. E3 generation and local visual review passed (971455), reusing saved predictions. E6 passed (971699). E7.1 network timing and record review passed (971879). E7.2 Cycles timing/comparison passed (972256); E7 is complete. E4.1 ground-truth rendering/native audit and local visual review passed (973453). E4.2 numerical evaluation passed (975301); E4 completed: generation (975549), local review and user-confirmed playback passed. E1-E7 complete.
 
 | Assignment section | Planned implementation / required result |
 |---|---|
@@ -190,7 +190,7 @@ Final report formatting and distribution figures remain to be assembled from sav
 | 2.2 Data pipeline | Four full caches built and verified: 12,500 pairs, 40/40 tests (job 962507); Slurm final accounting pending; no augmentation |
 | 2.3 Models | Both passed synthetic checks: Model 1 24,693,040 parameters (job 963294); Model 2 FiLM convolutional decoder 17,466,499 parameters (job 963589), below 50M |
 | 2.4 Training | Complete: both 40000 updates, jobs 969358/969359 COMPLETED / 0:0; best validation PSNR 38.393374 / 32.313426 dB |
-| 2.5 Evaluation | E1/E2/E5 passed (971300). E3 generation and visual review passed (971455). E6 passed (971699). E7.1 network timing prepared; execution pending. Cycles timing and E4 not started |
+| 2.5 Evaluation | E1/E2/E5 passed (971300). E3 generation and visual review passed (971455). E6 passed (971699). E7.1 passed (971879). E7.2 passed (972256); E7 complete. E4.1 ground truth and visual review passed (973453); E4.2 numerical evaluation passed (975301); E4.3 generation (975549), local review and user-confirmed playback passed; E4 complete |
 | 2.6 Deliverables | Document architectures, training settings/process and all E1-E7 results |
 
 Proceed one authorized step at a time: environment inspection; environment setup if needed (separate installation approval); encoding; caches; models and training/resume smoke checks; training with validation selection; E1-E7 evaluation; final report/video assembly. Wait for the user's explicit authorization before advancing.
@@ -544,7 +544,7 @@ User-reported **PASS**, job **971300**, **xgpg2 / A100-PCIE-40GB**, Slurm **COMP
 | ood | Query-token EMA 40k | 33.056930 | 0.928643 | 0.090520 |
 | ood | FiLM-conv EMA 22k | 27.966067 | 0.887415 | 0.182889 |
 
-Light-count group sizes (1/2/3/4): **test 254/253/264/229**, **OOD 105/128/134/133**, identical for all predictors. Overall scores match count-weighted group means; models outperform both baselines on all three metrics in each split. Query-token leads FiLM on all three; PSNR drops from test to OOD by **5.385196 / 4.368351 dB**, respectively. E3 qualitative evidence is recorded below; E6 permutation evidence is recorded below; orbit/speed evidence remains pending.
+Light-count group sizes (1/2/3/4): **test 254/253/264/229**, **OOD 105/128/134/133**, identical for all predictors. Overall scores match count-weighted group means; models outperform both baselines on all three metrics in each split. Query-token leads FiLM on all three; PSNR drops from test to OOD by **5.385196 / 4.368351 dB**, respectively. E3 qualitative evidence is recorded below; E6 permutation evidence is recorded below; E7 speed evidence is complete below; E4 numerical prediction evidence is complete below; plots/videos and local review are complete (975549), with playback confirmed by the user.
 
 [Full reported JSON](report/evaluation_metrics_971300.reported.json), [overall CSV](report/evaluation_metrics_971300.reported.csv), [light-count CSV](report/evaluation_light_counts_971300.reported.csv). All **12 source hashes**, **28 locally available protected-file hashes**, selected EMA identities, counts and weighted means verified locally. Remote prediction arrays/manifests were not independently retrieved. Contract SHA256: `a8c47e66ae04a5c9f5caf212b865c914c0577cdf6542bf3204bdb8aeb7422896`; final manifest SHA256: `b8ae04fece5809389b67ebe1440ef6b1093bd4e91488ceea1041a2b25a19604d`.
 
@@ -575,7 +575,7 @@ cat /home/h/hongshan/cp4281/as3/outputs/evaluation/result_JOBID.json
 sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 ```
 
-Success: **PASS**, 29 tests with zero skips/errors/failures, four predictors x two splits with totals 1000/500 and correct group counts, saved prediction/score artifacts, protected inputs unchanged and Slurm **COMPLETED / 0:0**. Job 971300 meets these criteria. This substep is complete; E3 is recorded below. E4/E7 await later authorization.
+Success: **PASS**, 29 tests with zero skips/errors/failures, four predictors x two splits with totals 1000/500 and correct group counts, saved prediction/score artifacts, protected inputs unchanged and Slurm **COMPLETED / 0:0**. Job 971300 meets these criteria. This substep is complete; E3 is recorded below. E7 is complete below; E4.1 ground truth and local visual review passed below.
 
 ### E3 qualitative figures (complete)
 
@@ -585,7 +585,7 @@ Worst test IDs by saved PSNR: **query_token 657/519/526/923**; **film_conv 858/8
 
 **Local review PASS (2026-10-18):** pinned manifest/contract and **34 listed file hashes** match; all 30 PNGs decode as RGB at the prescribed dimensions. All 24 page triptychs match native pixels at exact 3x zoom, and shared random ground-truth panels match across models. All six real comparison pages and four native triptychs were visually inspected: readable captions, correct EMA steps/panel order, consistent orientation and no visible layout clipping. Both three-page PDFs contain the reviewed page pixels in the correct order/placement; checked by lossless stream decoding, not an independent PDF renderer. [Local evidence](report/qualitative_review_971455.local.json).
 
-On these fixed examples, query-token preserves contours/details and shading more closely; FiLM shows more blur and broader shadow/background residuals. Both models' worst examples show silhouette and cast-shadow errors (notably query-token 526 and FiLM 858/514). These are descriptive E3 observations, not causal claims or new metrics. E3 artifacts are ready for final report layout; E6 passed below, while E4/E7 remain pending.
+On these fixed examples, query-token preserves contours/details and shading more closely; FiLM shows more blur and broader shadow/background residuals. Both models' worst examples show silhouette and cast-shadow errors (notably query-token 526 and FiLM 858/514). These are descriptive E3 observations, not causal claims or new metrics. E3 artifacts are ready for final report layout; E6 and E7 passed below; E4.1 ground truth and local visual review passed below.
 
 [CPU generator](cluster/make_qualitative.py) reuses the pinned test predictions and per-image scores from 971300; **no torch/model/checkpoint loading or image-metric recomputation**. Common random IDs (seed 4281): **734, 61, 34, 405, 119, 621, 367, 995**. Each model also gets its four lowest saved test PSNRs, ties by sample ID. Retain any overlap with the random set; no cherry-picking or resampling.
 
@@ -672,17 +672,32 @@ sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 # If failed, also read outputs/permutation/check_JOBID.log.
 ```
 
-Success: **PASS**, all 28 tests without skips, both models scored on the same 746 eligible rows, group counts 253/264/229, 254 unchanged one-light controls per model passing tolerance, saved paired scores/predictions, protected inputs unchanged, Slurm **COMPLETED / 0:0**. Job 971699 meets these criteria. E6 is complete; the authorized E7.1 network timing substep is prepared below. Cycles timing and E4 await later authorization.
+Success: **PASS**, all 28 tests without skips, both models scored on the same 746 eligible rows, group counts 253/264/229, 254 unchanged one-light controls per model passing tolerance, saved paired scores/predictions, protected inputs unchanged, Slurm **COMPLETED / 0:0**. Job 971699 meets these criteria. E6 is complete; E7.1 is complete and documented below. Cycles timing is complete below; E4.1 ground truth and local visual review passed below.
 
-### E7.1 network speed (prepared; cluster execution pending)
+### E7.1 network speed (complete)
 
-[Entry](cluster/benchmark_network.py), [runner](evaluation/speed_runner.py), [timing protocol](evaluation/speed.py). This substep measures the two fixed selected EMA networks at **128x128**, **batch 1 and batch 64**, on the same typed GPU allocation. E7 remains incomplete until a later, separately authorized Cycles measurement. Existing dataset chunk elapsed times include process/setup costs and are not isolated Cycles seconds/image. No Cycles renders or speedup claims in this substep.
+User-reported **PASS**, job **971879**, **xgph12**, Slurm **COMPLETED / 0:0**, elapsed **1m29s**; **11/11 tests** without skips/failures/errors, **488 model calls**, unchanged protected inputs and no Cycles measurement. Actual allocation: **A100 80GB PCIe MIG 3g.40gb**, **42,144,366,592 usable bytes**, driver **580.178.04**. Parent-GPU 81920 MiB is not usable allocation memory. All four cases have 20 warmup and 100 measured forwards, with exact repeated float32 outputs.
+
+| Model | Batch | Mean wall ms/image | Mean CUDA ms/image | Images/s (wall) |
+| --- | ---: | ---: | ---: | ---: |
+| query_token | 1 | 14.650070 | 14.619177 | 68.259058 |
+| query_token | 64 | 9.504706 | 9.504180 | 105.211039 |
+| film_conv | 1 | 3.259919 | 3.242619 | 306.756087 |
+| film_conv | 64 | 1.038261 | 1.037910 | 963.149022 |
+
+Batch-64 values are batch latency divided by 64, not isolated single-image latency. FiLM is faster at both batch sizes on this allocation; E1 records query-token's higher image quality. No network/Cycles speedup is available yet.
+
+[Four-case compact report](report/speed_network_971879.compact.reported.json), [statistics CSV](report/speed_network_971879.reported.csv), [review evidence](report/speed_network_971879.review.json). A read-only cluster export revalidated all **800** raw wall/event samples using the frozen timing checker, resolving the earlier truncated paste without rerunning inference. Locally, both query-token raw records (400 samples) and canonical case hashes match the compact export; all four summaries have consistent counts/units/throughput. All **four source hashes** and **33 locally available protected hashes** match. Full FiLM arrays and the original result/manifest bytes were not retrieved; their validation/hashes are user-reported. Cross-version population-std recomputation differs only by <=5.56e-17; original statistics are preserved in the evidence.
+
+Artifacts: **42,851 bytes**. Reported original result SHA256: `71c129b69014b60ec7c4ca16536490d28990857d755bad85ce354545857148ec`; contract: `ecd432f0f00494fdd527a426a41ebcb1f4e9f71d689c5cdf1cffeba09c055cab`; manifest: `b88d0b1b29b40433554dbb7b5848029a758cc9b30936b52492b9b28122cb77e8`.
+
+[Entry](cluster/benchmark_network.py), [runner](evaluation/speed_runner.py), [timing protocol](evaluation/speed.py). This substep measures the two fixed selected EMA networks at **128x128**, **batch 1 and batch 64**, on the same typed GPU allocation. This network-only job leaves `E7_complete=false`; the separate Cycles job 972256 below completes E7. Existing dataset chunk elapsed times include process/setup costs and are not isolated Cycles seconds/image. No Cycles renders or speedup claims in this substep.
 
 Use **float32 eval/inference_mode, no autocast, TF32 off, deterministic algorithms and auto SDPA**, matching formal image-quality evaluation. Inputs are the frozen validation encodings **0-63** (batch 1 uses row 0), transferred to CUDA before timing; no target images, test/OOD inputs, image metrics or LPIPS weights are read. Each case has two untimed shape/range/repeatability forwards, **20 warmup forwards** and **100 separately synchronized timed forwards**. Fixed batches do not adapt on OOM.
 
 Primary result: mean **synchronized wall ms/image**, including Python dispatch, event recording and synchronization overhead. Also report CUDA-event ms/image, batch ms, throughput, median/P05/P95/min/max/population standard deviation and every raw timing sample. Divide batch time by batch size exactly once. Model/checkpoint loading, encoding, input/output transfers, IO, metric calculations, lazy event initialization and warmup are outside measurement. Events are primed before warmup; each measured forward is synchronized before and after, following [PyTorch 2.7 CUDA timing guidance](https://docs.pytorch.org/docs/2.7/notes/cuda.html#asynchronous-execution). Keep all samples without filtering or selecting the fastest run.
 
-[Tests](tests/test_speed.py): **11/11 local tests passed, zero skips**, covering units/throughput, quantiles, warmup exclusion, event priming, synchronization/clock order and invalid/corrupt timing records. Python 3.10 syntax and the non-Slurm guard passed; GPU timing has not run locally. All 12 frozen E1 and four E6 source hashes are unchanged. No installation/download or training is needed.
+[Tests](tests/test_speed.py): **11/11 local and reported cluster tests passed, zero skips**, covering units/throughput, quantiles, warmup exclusion, event priming, synchronization/clock order and invalid/corrupt timing records. Python 3.10 syntax and the non-Slurm guard passed; no local GPU benchmark is claimed. All 12 frozen E1 and four E6 source hashes are unchanged. No installation/download or training is needed.
 
 Output: `outputs/speed/network_JOBID/` with a contract, four case JSON files (raw samples and summaries), combined summary and checksum manifest. Per-job record: `outputs/speed/network_result_JOBID.json`. Metadata should remain below 1 MiB; no prediction arrays are saved. Record actual usable GPU memory, device/MIG identity, driver inventory, runtime, selected EMA hashes and protected input/source hashes. Each job gets its own directory; partial results are preserved and never combined across allocations.
 
@@ -693,7 +708,7 @@ cd "D:\NUS CS\Y3 S1\CP4281\assignments\as3"
 scp .\.scratch_test\e7_network_upload.zip soc-cluster:/home/h/hongshan/cp4281/as3/
 ```
 
-Extract and submit in the **cluster Linux terminal**:
+Reproduction in the **cluster Linux terminal**; job 971879 passed and record review is complete, no resubmission needed:
 
 ```bash
 cd /home/h/hongshan/cp4281/as3
@@ -710,7 +725,195 @@ sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
 # If failed, also read outputs/speed/network_JOBID.log.
 ```
 
-Success: **PASS**, 11 tests without skips, four fixed model/batch cases with 100 finite positive wall and event samples each, correct timing summaries, repeatable float32 outputs, unchanged protected files and Slurm **COMPLETED / 0:0**. Expect 488 model calls in total (including sanity checks and warmup); `cycles_measured=false` and `E7_complete=false` are intentional. Await the result before starting the Cycles substep or E4.
+Success: **PASS**, 11 tests without skips, four fixed model/batch cases with 100 finite positive wall and event samples each, correct timing summaries, repeatable float32 outputs, unchanged protected files and Slurm **COMPLETED / 0:0**. Job 971879 and its reviewed export meet these criteria. E7.1 is complete; `cycles_measured=false` and `E7_complete=false` are intentional for that record. E7.2 completed below; E4.1 ground truth and local visual review passed below.
+
+### E7.2 Cycles speed (complete)
+
+User-reported **PASS**, job **972256**, **xgph12**, Slurm **COMPLETED / 0:0**, **5 min 14 s**; **23/23 tests without skips**. E7 is complete. Same host, exact A100 MIG UUID, 42,144,366,592 usable bytes and driver as network job 971879. All 96 measurements and eight warmups completed; protected inputs were reported unchanged.
+
+| Predictor (128x128) | Wall ms/image | Speedup vs direct 128px Cycles |
+|---|---:|---:|
+| Cycles | 1301.536714 | 1x |
+| Query-token, batch 1 | 14.650070 | 88.84x |
+| Query-token, batch 64 | 9.504706 | 136.94x |
+| FiLM convolutional, batch 1 | 3.259919 | 399.25x |
+| FiLM convolutional, batch 64 | 1.038261 | 1253.57x |
+
+Cycles means: **1.301536714 s/image at 128px**, **4.550374798 s/image at 512px**, each from 48 calls across 16 scenes. Batch-64 numbers are batch time divided by 64, a throughput comparison. CUDA rendering includes **CPU OpenImageDenoise**, with two fixed CPU threads. Direct 128px renders differ from cached 512-to-128 targets; 512px speedups are a separate different-resolution reference.
+
+Evidence: [reported result](report/speed_cycles_972256.reported.json), [review](report/speed_cycles_972256.review.json), [comparison CSV](report/speed_cycles_972256.reported.csv), [light-count CSV](report/speed_cycles_light_counts_972256.reported.csv). Local review matched all four new source hashes and 33 available prior protected files; verified hardware/checkpoint identities, counts, grouped means/variances/extrema and all eight speedup ratios. Raw per-render records and manifest bytes remain on the cluster; their coverage/reanalysis and unchanged remote inputs are reported by the matching supervisor. No new render, training, download or E4 work ran during review.
+
+[Standard-Python supervisor](cluster/benchmark_cycles.py), [Blender worker](cluster/benchmark_cycles_worker.py), [protocol/analysis](evaluation/cycles_speed.py). Measure **direct 128x128 Cycles** for the primary comparison with E7.1 network outputs. Also measure **512x512** as a separate frozen-dataset production-cost reference. Direct 128px rendering is not identical to the 512-to-128 area-averaged targets; 512px ratios are explicitly labeled as a different-resolution reference. No E4 frames/video or new network forwards in this substep.
+
+Select the **first four validation IDs of each light count within 0-63**: 16 fixed scenes, four each for counts 1/2/3/4. Hash all 64 original JSON records against the cache source index and confirm their packed float32 encodings match E7.1's exact input-pool digest. Reuse the frozen formal generator helpers, mesh and settings: **CUDA, 128 samples, adaptive threshold 0.01, denoising on**, persistent data disabled, two fixed CPU threads. Only resolution changes in a copied settings dictionary. Original PNG/JSON, config and rendering sources remain unchanged and are rehashed.
+
+Per resolution: **four unmeasured warmups** (one per light count), then **three fixed shuffled passes over 16 scenes**, giving **48 measured renders** and 12 timings per light count. Total: **104 renders**, including eight warmups. Time the blocking `bpy.ops.render.render('EXEC_DEFAULT', write_still=False)` call: in-call scene sync/BVH/render/denoising included; process/scene setup, explicit record application/depsgraph update, warmup, PNG IO and downsampling excluded. Preparation is measured separately. No images are saved. See the [Blender render API](https://docs.blender.org/api/main/bpy.ops.render.html).
+
+Use **xgph12**, the E7.1 host. Require exact `nvidia-smi` GPU/MIG inventory and driver agreement plus native CUDA **single-device count, MIG UUID and usable memory** checks before rendering; mismatches stop without CPU fallback. Record actual Blender/CUDA devices and settings. Analyze timings and speedups only **outside Blender**, in ordinary Python after the worker exits: `speedup = Cycles mean seconds/image * 1000 / network mean wall ms/image`. Reuse original E7.1 result SHA256; do not rerun networks or use dataset chunk wall time as rendering latency.
+
+[Tests](tests/test_cycles_speed.py): **12 new + 11 existing timing tests = 23/23 local passes, zero skips**. Python 3.10 syntax and non-Slurm guard passed. No Blender process or render ran locally. Cluster passed all 23 before rendering; native-CUDA and Blender checks also passed. No downloads/installations. Output is JSON/CSV/logs only under `outputs/speed/cycles_JOBID/` (`request.json`, `raw.json`, `per_render.csv`, `summary.json`, `manifest.json`, `blender.log`) and `outputs/speed/cycles_result_JOBID.json`; expect metadata/logs only, not a new dataset. Each job is isolated; interrupted records are preserved without combining allocations or silently retrying renders.
+
+Reproduction only; job 972256 is already complete and needs no rerun. Run in the **cluster Linux terminal**:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/speed
+sbatch --job-name=as3_cycles --partition=gpu --nodelist=xgph12 --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=16G --time=00:30:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/speed/cycles_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -B -s -u cluster/benchmark_cycles.py"
+# After completion, replace JOBID with the submitted numeric ID:
+/usr/bin/python3 -B cluster/benchmark_cycles.py --show-result JOBID
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed: read outputs/speed/cycles_JOBID.log and outputs/speed/cycles_JOBID/blender.log.
+```
+
+Success: **PASS**, 23 tests without skips, matching E7.1 hardware/MIG, 48 valid measured renders per resolution, 16 scenes/four per light group, eight warmups, expected settings, unchanged originals/sources/network outputs, outside-Blender timing summaries and correctly labeled speedups, `E7_complete=true`, Slurm **COMPLETED / 0:0**. Job 972256 and the reviewed export meet these criteria. E7 is complete; no user command is needed to close E7. E4.1 ground truth and local visual review passed below.
+
+### E4.1 orbit ground truth (complete)
+
+User-reported **PASS**, job **973453**, **xgph14 / A100 MIG 3g.40gb**, Slurm **COMPLETED / 0:0**, **7 min 26 s**. Selected base: **test ID 1 (`00000001`)**, the first two-light record under the checked metadata prefix. All **96 frames** were newly rendered, fully visible and within the original training framing margin. All 96 RGB16 PNGs decoded outside Blender; uint8 image cache `(96,128,128,3)` and float32 inputs `(96,62)` passed. Supervisor **12/12** and standalone audit **41/41** tests passed without skips/failures/errors. Outputs total **95,654,960 bytes (91.22 MiB)**, including cache/logs/metadata.
+
+[Reported result](report/orbit_ground_truth_973453.reported.json) and [local record review](report/orbit_ground_truth_973453.review.json). Four reported source hashes match local files; 24 prior E1/E6/E7 source hashes remain unchanged. Protocol, render/color settings, counts, cache shapes/dtypes/ranges and shared contract identity were checked. Raw assets/arrays and manifest bytes were not retrieved; their validation and unchanged remote inputs are reported by the matching worker/audit. This job elapsed time includes setup, PNG writes and cache checks; it does not replace isolated E7 latency measurements.
+
+**Local visual review PASS:** user-approved copy [truth_preview.png](outputs/orbit_review/truth_preview.png), **159,026 bytes**, RGB **512x384**, SHA256 matches the cluster audit. All **12 panels** (frames 0,8,...,88; azimuths 0,30,...,330 degrees) were inspected: upright dragon, complete silhouettes, visible floor contact/shadows, no blank/corrupt panels or obvious framing issue. [Visual-review evidence](report/orbit_truth_visual_973453.local.json). This sampled static review does not establish continuity or absence of flicker across all 96 frames. E4.1 ground truth and E4.2 predictions/metrics are complete; plots/videos and local review are complete (975549), with playback confirmed by the user. Original stage results retain `E4_complete=false`; the final [local review](report/orbit_media_975549.local.json) records E4 completion.
+
+This authorized substep prepares **ground truth only**: [orbit protocol](evaluation/orbit.py), [supervisor](cluster/render_orbit.py), [Blender worker](cluster/render_orbit_worker.py). Its original `E4_complete=false` records the ground-truth-only stage; E4.2/E4.3 completion is documented below.
+
+| Setting | Fixed choice |
+|---|---|
+| Base scene | Lowest test ID with exactly two lights; verify the complete preceding metadata prefix against the original cache source hashes |
+| Fixed illumination | Copy that JSON's two lights in order, ambient strength and roughness; do not resample |
+| Camera | Radius 4.1, elevation 31 degrees, focal length 45 mm (training midpoints); height 2.111656107 and horizontal radius 3.514385933 |
+| Orbit | 96 frames, azimuth `i * 3.75` degrees, i=0..95; no duplicate 360-degree closing frame; look at origin with zero roll |
+| Render | Frozen generator/mesh/config, Blender 5.0.1 CUDA; 512x512 RGB16 PNG, 128 samples, threshold 0.01, denoising; two CPU threads |
+| Ground-truth cache | Existing standalone Blender Python 3.11 / NumPy / OpenImageIO **outside Blender**; unchanged native RGB16 reader, exact area averaging, then one uint8 quantization |
+| Destination | `outputs/orbit/e4_v1/`; original images, JSON, caches, models and frozen sources remain protected |
+
+Check all 96 actual projected bounding boxes before the first render. Stop if any clips the image or lies behind the camera; do not silently adjust camera parameters. Record how many satisfy the stricter original training framing margin, separately from full visibility. Resume only hash-verified committed frames under an identical contract; preserve interrupted images separately. SSH disconnection does not stop the submitted job.
+
+Outputs: per-frame `images/` and `metadata/`, frame commits, contract, job-specific Blender/audit logs, `cache128/images.npy` uint8 `(96,128,128,3)`, `cache128/inputs.npy` float32 `(96,62)`, audit and manifest. `truth_preview.png` is a 4-column x 3-row contact sheet of frames **0,8,...,88**, in row-major order, for the completed sampled visual review. Raw frames are intermediate assets, not submission files. Expect roughly 100-200 MB including metadata/logs/cache; the script requires 256 MiB filesystem headroom, which is not a personal-quota measurement. No package installation or external download.
+
+Local validation: **12/12 orbit tests passed without skips** (selection, camera geometry/orientation, constant illumination, encoding/padding, PNG integrity and resume commits); Python 3.10 syntax and non-Slurm guard passed. Prior rendering, model and E1/E6/E7 sources are unchanged. Actual Blender framing, native decoding and cache checks passed on the cluster. Its standalone audit also passed the existing 15 encoding and 14 preprocessing tests: **41 tests total, zero skips**.
+
+Reproduction only; job 973453 is already complete and needs no rerun. Use the deployed code in the **cluster Linux terminal**:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/orbit
+sbatch --job-name=as3_orbit --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=16G --time=00:30:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/orbit/render_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -B -s -u cluster/render_orbit.py"
+# After completion, replace JOBID with the numeric submitted ID:
+/usr/bin/python3 -B cluster/render_orbit.py --show-result JOBID
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# On failure: inspect outputs/orbit/render_JOBID.log and
+# outputs/orbit/e4_v1/{blender,audit}_JOBID.log.
+```
+
+Success: `PASS`, `ground_truth_complete=true`, all 96 cameras visible, 96 complete native RGB16 frames decoded outside Blender, expected cache shapes/dtypes, 12 supervisor and 41 standalone tests without skips, protected inputs unchanged and Slurm **COMPLETED / 0:0**. Job 973453 meets these rendering/native-audit criteria. The local preview review also passed; subsequent E4.2/E4.3 results and final media review passed below.
+
+### E4.2 orbit predictions and metrics (complete)
+
+User-reported **PASS**, job **975301**, **xgph12 / A100 MIG 3g.40gb**, Slurm **COMPLETED / 0:0**, **11 s**; **33/33 tests, zero skips/failures/errors**. Both models evaluated all **96 frames / 95 adjacent pairs**, with **26 fresh forward calls** including two exact-repeat batch controls. Checkpoint identities and ground-truth cache/contract hashes match E1/E4.1; protected inputs were reported unchanged. Prediction artifacts total **36.10 MiB**. This job elapsed time includes checks/loading/scoring and is not an E7 inference-latency measurement.
+
+| Model | Mean frame PSNR (dB) | Frame PSNR range (dB) | Temporal error E_temp |
+|---|---:|---:|---:|
+| Query-token EMA 40000 | 39.260050 | 37.890537-41.967134 | 0.0039459310 |
+| FiLM Conv EMA 22000 | 32.830981 | 30.699863-35.893678 | 0.0058781655 |
+
+On this prescribed orbit, query-token has **6.429069 dB** higher mean PSNR and **32.87%** lower mean temporal error. These describe this fixed-light trajectory; video inspection remains necessary for visual continuity/flicker assessment. Per-frame/pair values and raw float32 predictions remain saved on the cluster.
+
+Evidence: [reported result](report/orbit_predictions_975301.reported.json), [summary CSV](report/orbit_predictions_975301.reported.csv), [record review](report/orbit_predictions_975301.review.json). Four reported new source hashes and 28 prior source hashes match local files. Counts, protocol, runtime versions, identities and summary bounds/indices passed local review. Full arrays/manifest bytes were not retrieved; their rescoring and unchanged remote inputs are reported by the matching runner. No inference or rendering was repeated during review.
+
+This authorized substep runs the **two existing validation-selected EMA models** on the shared 96-frame ground-truth cache. [Metric protocol](evaluation/orbit_prediction.py), [runner](evaluation/orbit_prediction_runner.py), [Slurm entry](cluster/evaluate_orbit.py). Query-token: **step 40000**; FiLM Conv: **step 22000**. Checkpoint hashes, training provenance, prior sources and the reviewed ground-truth contract/manifest/cache hashes must match before inference. Both models run sequentially in one GPU job; no training or checkpoint selection.
+
+Use E1's **float32, batch 8, eval/inference_mode, no autocast, deterministic algorithms, TF32 off and auto SDPA**. Map cached uint8 truth to float32 using the existing `training.data.prepare_batch` on CUDA, preserving E1 normalization. Save predictions as float32 `(96,3,128,128)` without clipping/quantization; do not rerender, augment or reapply downsampling. Repeat the first batch once per fresh model and require exact outputs: **12 primary + 1 control forward per model**, **26 calls** for a fresh two-model run.
+
+- Per-frame PSNR: unchanged E1 implementation; joint RGB float64 MSE, floor `1e-12`, cap 120 dB. Report the arithmetic mean of 96 frame PSNRs.
+- Temporal error: cast the unquantized float32 prediction and target values to float64 **before** signed differencing; average `abs((p[t+1]-p[t])-(y[t+1]-y[t]))` over RGB pixels and **95 adjacent pairs**, from 0->1 to 94->95. No 95->0 closing pair.
+- Save all 96 PSNRs and 95 pair errors as JSON/CSV per model, then re-score the saved prediction arrays and require matching results (1e-12 floating-point comparison tolerance; preserve original stored scores). Verify/reuse committed models on resubmission; preserve incomplete model outputs separately. Original orbit assets and E1/E6/E7 results remain unchanged.
+
+Output: `outputs/orbit/e4_predictions_v1/{query_token,film_conv}/` contains `predictions.npy`, per-frame/per-pair JSON/CSV, summary and manifest; root contract/summary/manifest and per-job `outputs/orbit/prediction_result_JOBID.json`. Predictions total about **36 MiB** before small metadata; require **256 MiB** filesystem headroom for partial-result preservation (not a personal-quota check). This numerical-stage record retains `E4_complete=false`; subsequent media completion is recorded below.
+
+Local checks: **12 passed, 6 skipped** because local NumPy/scikit-image are absent; no installation. Scalar tests cover identity, constant bias, signed changes, pixel means, the 95-pair denominator/no closing pair, row order and artifact integrity. Python 3.10 syntax and the non-Slurm guard passed; all **28 E1/E6/E7/E4.1 source hashes** remain unchanged. Cluster subsequently passed **33/33** tests without skips (15 existing metric/selection + 18 new orbit tests), including vectorized/reference agreement and float64-before-difference precision, before inference. Actual prediction/metric results are recorded above.
+
+Reproduction only; job 975301 already passed and needs no rerun. Use the deployed code in the **cluster Linux terminal**:
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/orbit
+sbatch --job-name=as3_orbit_eval --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=16G --time=00:15:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/orbit/prediction_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/evaluate_orbit.py"
+# After completion, replace JOBID with the submitted numeric ID:
+/usr/bin/python3 -B cluster/evaluate_orbit.py --show-result JOBID
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, read outputs/orbit/prediction_JOBID.log.
+```
+
+Success: **PASS**, `numerical_evaluation_complete=true`, **33 tests without skips**, both fixed EMA models each scoring the same 96 frames/95 pairs, first-batch exact repeats, saved predictions reproducing metrics, protected inputs unchanged, Slurm **COMPLETED / 0:0**. Job 975301 and its reviewed export meet these criteria. E4.2 is complete; the subsequent E4.3 export/review passed below. No numerical evaluation rerun is needed.
+
+### E4.3 orbit plot and videos (complete)
+
+**Generation and automated checks PASS (975549):** Slurm **COMPLETED / 0:0**, CPU node `xcnf8`, **40 seconds**, **22 tests without skips**. Both MP4s fully decoded as **96 frames / 12 fps / 8 s / 1152x512**; all timestamps passed. Both lossless masters matched all 96 source RGB frames exactly. Original E4.2 scores/checkpoints and protected inputs were preserved; no model forwards or rendering. [Reported result](report/orbit_media_975549.reported.json), [automated result review](report/orbit_media_975549.review.json). **E4 complete:** local integrity, full decode and static visual review passed, and the user confirmed both 8-second clips play completely without obvious abnormalities. [Final local review](report/orbit_media_975549.local.json).
+
+Exports use saved E4.2 predictions/scores through [media helpers](evaluation/orbit_media.py) and the [CPU Slurm entry](cluster/make_orbit_media.py). The exporter verifies job 975301, original model manifests, ground-truth hashes and every saved frame/pair score, including agreement between existing CSVs and JSON. It does not import torch/Blender, load models, infer predictions or recompute image metrics.
+
+| Artifact | Specification |
+|---|---|
+| Submission videos | `query_token_orbit.mp4`, `film_conv_orbit.mp4`; 96 frames, **12 fps / 8 s** each; H.264 High, CRF 16, YUV420p, faststart |
+| Video panels | Truth / prediction / absolute error x4 clipped to [0,1]; native 128x128 panels at **3x nearest display zoom**; labeled 1152x512 canvas |
+| Frame labels | Model/EMA, mean PSNR, E_temp; frame index, azimuth and original per-frame PSNR |
+| Lossless verification masters | FFV1 RGB/BGR0 MKV retained on cluster; all **96 decoded frames must exactly match source RGB bytes** |
+| Timing/codec checks | Check all 96 PTS values, frame count, dimensions, 12 fps, 8 s and full decode for both formats; no interpolation or repeated closing frame |
+| PSNR plot | `orbit_psnr.png` (1800x1000) and vector SVG; both original 96-point curves, common axes, azimuth labels and E_temp annotation; no smoothing |
+| Review artifacts | Per-model 12-view triptych contact sheet, decoded MP4 frames 0/48/95, all 192 PSNR / 190 pair-error rows, codec checks and manifests |
+
+Reuse frozen E3 `native_triptych` for display quantization/error gain. RGB composition has no new color transform. MP4 delivery uses an explicit full-RGB -> limited-range BT.709 matrix conversion and BT.709 primaries / sRGB transfer tags; lossless masters preserve the source RGB exactly. MP4 RGB-difference statistics measure **video compression**, not model accuracy. See [FFmpeg timestamp modes](https://ffmpeg.org/ffmpeg.html#Advanced-options), [scale/setparams](https://ffmpeg.org/ffmpeg-filters.html#setparams-1) and the [FFV1 specification](https://github.com/FFmpeg/FFV1/blob/master/ffv1.md).
+
+Used existing `vipe` NumPy 2.1.2 / Pillow 11.0.0 / matplotlib 3.9.0 and system FFmpeg/ffprobe 6.1.1. **CPU only**, Slurm `normal`, two cores / 8 GiB. Outputs: `outputs/orbit/e4_media_975549/`, **31,544,515 bytes**. The exporter requires **512 MiB filesystem headroom** (not a personal-quota measurement). No new external download or installation.
+
+Local preparation: **18 passes / 4 dependency skips**, Python 3.10 syntax/Slurm guard and 35 prior source hashes checked. The existing local FFmpeg/ffprobe also passed a synthetic-only 96-frame codec fixture. Actual cluster export passed **22/22 tests without skips**. Result review matched all three exporter source hashes and 31 prior experiment source hashes present in the selected reported records. Remote pixel/timestamp checks are exporter-reported until review files are copied locally.
+
+Reproduction in the **cluster Linux terminal** (already completed; no resubmission needed):
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+mkdir -p outputs/orbit
+sbatch --job-name=as3_orbit_media --partition=normal --cpus-per-task=2 \
+  --mem=8G --time=00:15:00 --chdir=/home/h/hongshan/cp4281/as3 \
+  --output=outputs/orbit/media_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/make_orbit_media.py"
+# After completion, replace JOBID with the numeric submitted ID:
+/usr/bin/python3 -B cluster/make_orbit_media.py --show-result JOBID
+sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed,NodeList
+# If failed, read outputs/orbit/media_JOBID.log and job-directory encoder logs.
+```
+
+Job 975549 meets the automated success criteria above. The **19-member review bundle** contains both MP4s, PSNR PNG/SVG, contact sheets, decoded frames and score/codec records; lossless masters remain remote. Remote path: `/home/h/hongshan/cp4281/as3/outputs/orbit/e4_media_975549/review_bundle.zip`. Size **6,698,762 bytes (6.39 MiB)**; SHA256 `98d38f18978d0af1c4aff9f57cca5d91b5eb60f386b13a6ec1d0f08fc071ad89`. **User-approved local transfer completed; bundle and all payload hashes verified.** Local destination: `outputs/orbit_review/e4_media_975549/review_bundle.zip`. Original exporter records retain `E4_complete=false` / `visual_review_complete=false` as generation-time state; the separate final local review records both as true. Final report assembly is a later step.
+
+Completed transfer, for reproduction in **local Windows PowerShell** (one SCP authentication; no repeat needed):
+
+```powershell
+cd "D:\NUS CS\Y3 S1\CP4281\assignments\as3"
+New-Item -ItemType Directory -Force -Path .\outputs\orbit_review\e4_media_975549 | Out-Null
+scp soc-cluster:/home/h/hongshan/cp4281/as3/outputs/orbit/e4_media_975549/review_bundle.zip .\outputs\orbit_review\e4_media_975549\review_bundle.zip
+```
+
+**Local review PASS:** [evidence](report/orbit_media_975549.local.json). ZIP size/SHA256/CRC, 19 safe members, pinned review manifest and all 18 payload hashes match. Existing local FFmpeg 9.0.1 fully decoded both MP4s: 96 frames each, matching all **192 cluster RGB frame hashes**, including six supplied PNG keyframes. Frame counts, rates, duration, PTS and color tags passed. Recomputed **192 PSNR / 190 adjacent-pair CSV rows** reproduce both original model summaries. Inspected the PSNR plot, both 12-view contact sheets and decoded frames 0/48/95: legible labels, upright/framed content, no blank/corrupt sampled panels. Query-token has smaller visible detail/silhouette and floor/shadow errors than FiLM at the fixed error gain. These are sampled still observations; they do not establish absence of perceptible flicker. The user confirmed both clips played completely without obvious abnormalities. Playback evidence is user-reported; the agent performed static inspection and full decoding. No inference/export rerun or installation.
+
+To reopen the reviewed videos in **local Windows PowerShell** (playback already confirmed):
+
+```powershell
+Invoke-Item .\outputs\orbit_review\e4_media_975549\query_token_orbit.mp4
+Invoke-Item .\outputs\orbit_review\e4_media_975549\film_conv_orbit.mp4
+```
 
 ### Training environment inspection
 
@@ -986,6 +1189,16 @@ Not started. No optional improvement is claimed.
 
 **Deadline:** October 19, 2026, 23:59, according to the assignment.
 
-- Report: Part 1 evidence plus both models' architecture, training and E1-E7 results.
-- E4 orbit video: 96 frames with ground truth, prediction and absolute error x4; include per-frame PSNR and temporal error in the report.
-- Do not submit dataset images. Final packaging and requirement checks remain pending.
+**Requirement audit (2026-10-19): experiments/media complete; final submission not ready.** [Full checklist and evidence](report/submission_readiness.md). All mandatory Part 1 experiments, both training runs and E1-E7 are covered; no additional mandatory training/rendering was identified. The complete report has not been written/assembled; the existing E3 comparison PDFs are supporting figures.
+
+| Deliverable | Current readiness |
+|---|---|
+| Part 1 report: sampler/range rationale, dataset statistics/distributions, calibration history, five re-render PSNRs | Evidence ready; final report text/tables/figures pending |
+| Part 2 report: model 2 architecture/rationale, both training settings/processes, E1-E7 comparison | Evidence ready; final report text/tables/figures pending |
+| E4 videos for both models | Complete; local hash/decode/static review and user-confirmed playback passed |
+| Orbit per-frame PSNR plot and E_temp in report | Plot and values ready; report insertion pending |
+| Final files / actual submission | Not assembled or confirmed uploaded |
+
+Ready videos: [query-token](outputs/orbit_review/e4_media_975549/query_token_orbit.mp4), [FiLM](outputs/orbit_review/e4_media_975549/film_conv_orbit.mp4); [orbit plot](outputs/orbit_review/e4_media_975549/orbit_psnr.png). Each video has 96 frames with ground truth, prediction and absolute error x4.
+
+Submit the complete report and both videos; do not submit dataset images. The handout does not request code/checkpoint uploads or specify report format, page limit or ZIP layout. Optional tasks remain unclaimed and are not a mandatory gap. Final report assembly and delivery organization await the next authorized step.

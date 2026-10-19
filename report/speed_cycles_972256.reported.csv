@@ -1,0 +1,9 @@
+cycles_resolution,comparison_kind,cycles_count,cycles_mean_seconds_per_image,network_case,network_wall_ms_per_image,speedup
+128,matched_output_dimensions,48,1.3015367141039558,film_conv/batch_1,3.2599190098699182,399.25430974307903
+128,matched_output_dimensions,48,1.3015367141039558,film_conv/batch_64,1.0382609303314894,1253.5738137506623
+128,matched_output_dimensions,48,1.3015367141039558,query_token/batch_1,14.650070281059016,88.84167032199869
+128,matched_output_dimensions,48,1.3015367141039558,query_token/batch_64,9.504706095431175,136.93602948223645
+512,different_resolution_dataset_reference,48,4.550374798334208,film_conv/batch_1,3.2599190098699182,1395.8551683514934
+512,different_resolution_dataset_reference,48,4.550374798334208,film_conv/batch_64,1.0382609303314894,4382.689038372458
+512,different_resolution_dataset_reference,48,4.550374798334208,query_token/batch_1,14.650070281059016,310.6042982071806
+512,different_resolution_dataset_reference,48,4.550374798334208,query_token/batch_64,9.504706095431175,478.7496586055966

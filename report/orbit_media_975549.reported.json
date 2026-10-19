@@ -1,0 +1,257 @@
+{
+  "E4_complete": false,
+  "artifact_bytes": 31544515,
+  "automated_media_checks_passed": true,
+  "checkpoint_identities": {
+    "film_conv": {
+      "checkpoint": "checkpoints/film_conv_v1/best_step_00022000.pt",
+      "parameter_count": 17466499,
+      "sha256": "dd21576cc4e8c7c817bd25d9fe26ae5e4e76dd2e12cb635f4fa5e78b8401f819",
+      "step": 22000,
+      "weights": "EMA"
+    },
+    "query_token": {
+      "checkpoint": "checkpoints/query_token_v1/best_step_00040000.pt",
+      "parameter_count": 24693040,
+      "sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+      "step": 40000,
+      "weights": "EMA"
+    }
+  },
+  "completed_at_utc": "2026-10-19T03:57:14.627942+00:00",
+  "contract_sha256": "0ca3bc6ee759d9c3bb309c88fce926ac7cb7f1268ffe8c4494f5eeffb2c5cf7b",
+  "cycles_render_started": false,
+  "host": "xcnf8",
+  "job_id": "975549",
+  "manifest_sha256": "ced9ac0f5434069145632846660fcaac9480504f2a658eb916fa6df19a5afac4",
+  "media_generation_complete": true,
+  "media_spec": {
+    "E4_complete": false,
+    "cycles_render_started": false,
+    "decoded_delivery_keyframes": [
+      0,
+      48,
+      95
+    ],
+    "delivery": "H.264 High / libx264, CRF 16, medium, yuv420p MP4 faststart; full-RGB to limited-range BT.709 matrix, sRGB transfer tag",
+    "display": "frozen E3 native_triptych; uint8 round-half-up; 3x nearest display only; no frame interpolation/closing duplicate",
+    "duration_seconds": 8,
+    "error": "clip(4*abs(float32_prediction - float32_cached_uint8/255),0,1); fixed scale, no per-frame normalization",
+    "fps": 12,
+    "frames": 96,
+    "master": "FFV1 level 3, bgr0 Matroska; decode all 96 RGB frames and require exact source bytes",
+    "model_forward_calls": 0,
+    "model_weights_loaded": false,
+    "native_panel_dimensions": [
+      128,
+      128
+    ],
+    "panels": [
+      "ground truth",
+      "prediction",
+      "absolute error x4 (clipped)"
+    ],
+    "plot": "both models' 96 saved frame PSNRs; PNG and SVG, shared axes; no smoothing/re-evaluation",
+    "review_frames": [
+      0,
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80,
+      88
+    ],
+    "scope": "E4.3 saved-prediction plot/video generation only",
+    "source_prediction_job": "975301",
+    "timing": "12 fps; passthrough timestamps; verify every PTS, frame count and full decode; no audio",
+    "version": "e4_media_v1",
+    "video_dimensions": [
+      1152,
+      512
+    ],
+    "visual_review_complete": false
+  },
+  "model_forward_calls": 0,
+  "model_weights_loaded": false,
+  "models": {
+    "film_conv": {
+      "EMA_step": 22000,
+      "delivery_bytes": 2047985,
+      "delivery_video": "film_conv_orbit.mp4",
+      "master_bytes": 8949670,
+      "master_video": "film_conv_master.mkv",
+      "scores": {
+        "E_temp": 0.005878165494358287,
+        "closing_pair_included": false,
+        "frames": 96,
+        "max_frame_psnr_db": 35.893677928156585,
+        "max_pair_temporal_error": 0.0074149007832602365,
+        "max_psnr_frame": 69,
+        "max_temporal_pair": [
+          24,
+          25
+        ],
+        "mean_image_psnr_db": 32.83098072692694,
+        "min_frame_psnr_db": 30.699862786087387,
+        "min_psnr_frame": 36,
+        "temporal_pairs": 95
+      },
+      "videos": {
+        "delivery": {
+          "all_timestamps_checked": true,
+          "codec": "h264",
+          "codec_rgb_max_abs_code_difference": 98,
+          "codec_rgb_mean_abs_code_difference": 1.1173684037761924,
+          "decoded_frames": 96,
+          "dimensions": [
+            1152,
+            512
+          ],
+          "duration_seconds": 8.0,
+          "exact_rgb_matches": 0,
+          "fps": 12,
+          "frames": 96,
+          "pixel_format": "yuv420p"
+        },
+        "master": {
+          "all_timestamps_checked": true,
+          "codec": "ffv1",
+          "codec_rgb_max_abs_code_difference": 0,
+          "codec_rgb_mean_abs_code_difference": 0.0,
+          "decoded_frames": 96,
+          "dimensions": [
+            1152,
+            512
+          ],
+          "duration_seconds": 8.0,
+          "exact_rgb_matches": 96,
+          "fps": 12,
+          "frames": 96,
+          "pixel_format": "bgr0"
+        }
+      }
+    },
+    "query_token": {
+      "EMA_step": 40000,
+      "delivery_bytes": 1893158,
+      "delivery_video": "query_token_orbit.mp4",
+      "master_bytes": 8876849,
+      "master_video": "query_token_master.mkv",
+      "scores": {
+        "E_temp": 0.003945931007505702,
+        "closing_pair_included": false,
+        "frames": 96,
+        "max_frame_psnr_db": 41.96713431830599,
+        "max_pair_temporal_error": 0.004645428296801886,
+        "max_psnr_frame": 73,
+        "max_temporal_pair": [
+          40,
+          41
+        ],
+        "mean_image_psnr_db": 39.26005001262706,
+        "min_frame_psnr_db": 37.89053686990115,
+        "min_psnr_frame": 50,
+        "temporal_pairs": 95
+      },
+      "videos": {
+        "delivery": {
+          "all_timestamps_checked": true,
+          "codec": "h264",
+          "codec_rgb_max_abs_code_difference": 86,
+          "codec_rgb_mean_abs_code_difference": 0.9745402100645465,
+          "decoded_frames": 96,
+          "dimensions": [
+            1152,
+            512
+          ],
+          "duration_seconds": 8.0,
+          "exact_rgb_matches": 0,
+          "fps": 12,
+          "frames": 96,
+          "pixel_format": "yuv420p"
+        },
+        "master": {
+          "all_timestamps_checked": true,
+          "codec": "ffv1",
+          "codec_rgb_max_abs_code_difference": 0,
+          "codec_rgb_mean_abs_code_difference": 0.0,
+          "decoded_frames": 96,
+          "dimensions": [
+            1152,
+            512
+          ],
+          "duration_seconds": 8.0,
+          "exact_rgb_matches": 96,
+          "fps": 12,
+          "frames": 96,
+          "pixel_format": "bgr0"
+        }
+      }
+    }
+  },
+  "new_downloads": false,
+  "output_directory": "/home/h/hongshan/cp4281/as3/outputs/orbit/e4_media_975549",
+  "plots": {
+    "PNG_dimensions": [
+      1800,
+      1000
+    ],
+    "png": "orbit_psnr.png",
+    "svg": "orbit_psnr.svg"
+  },
+  "protected_inputs_unchanged": true,
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "python_version": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:31:56) [GCC 14.3.0]",
+  "review_bundle": {
+    "bytes": 6698762,
+    "filename": "review_bundle.zip",
+    "manifest_sha256": "25b11f8708c534f3749cace882de6be7d4eecce1b765949c2f0a7dbcda01e018",
+    "members": 19,
+    "sha256": "98d38f18978d0af1c4aff9f57cca5d91b5eb60f386b13a6ec1d0f08fc071ad89"
+  },
+  "scope": "E4.3 plot/video generation",
+  "source_prediction_contract_sha256": "9a4f858baf29810e91f50efbf3a516bea55017f6703a401eb86b385229d81d65",
+  "source_sha256": {
+    "cluster/make_orbit_media.py": "1021f1249150d19d7f2e9ba15b1b2c61e69bdeb093b5b76f0d9db074be8daf2b",
+    "evaluation/orbit_media.py": "a0a3838184139faf57f31058a965117d5c11edfe18381ae4d5d559b76a30cbe0",
+    "tests/test_orbit_media.py": "8dec04e17c632191fcc64a781c10a320e745a6f525eaf0f9d0bcd7d0d62c1c76"
+  },
+  "source_summaries_revalidated": true,
+  "status": "PASS",
+  "tools": {
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers"
+    },
+    "ffprobe": {
+      "path": "/usr/bin/ffprobe",
+      "version": "ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers"
+    },
+    "ffv1": {
+      "available": true,
+      "pixel_format_required": "bgr0"
+    },
+    "libx264": {
+      "available": true,
+      "pixel_format_required": "yuv420p"
+    }
+  },
+  "training_started": false,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 22,
+    "skipped": 0
+  },
+  "versions": {
+    "Pillow": "11.0.0",
+    "matplotlib": "3.9.0",
+    "numpy": "2.1.2"
+  },
+  "visual_review_complete": false
+}
