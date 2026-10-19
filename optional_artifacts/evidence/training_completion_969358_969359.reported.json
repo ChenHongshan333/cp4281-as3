@@ -1,0 +1,36 @@
+{
+  "recorded_at_local": "2026-10-18T17:55:33.027298+08:00",
+  "evidence": "User-pasted Slurm accounting and summaries read from last_invocation.json; checkpoint existence reported by the user command. Remote JSON/checkpoints were not independently retrieved or rehashed.",
+  "status": "COMPLETION_REPORTED",
+  "models": {
+    "query_token": {
+      "job_id": "969358",
+      "node": "xgpg7",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "05:15:59",
+      "completed_steps": 40000,
+      "formal_training_complete": true,
+      "stop_reason": "requested_step",
+      "best_validation_psnr_db": 38.39337414226308,
+      "best_step": 40000,
+      "best_ema_checkpoint": "checkpoints/query_token_v1/best_step_00040000.pt",
+      "checkpoint_exists_reported": true
+    },
+    "film_conv": {
+      "job_id": "969359",
+      "node": "xgph12",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "04:30:57",
+      "completed_steps": 40000,
+      "formal_training_complete": true,
+      "stop_reason": "requested_step",
+      "best_validation_psnr_db": 32.313425632126105,
+      "best_step": 22000,
+      "best_ema_checkpoint": "checkpoints/film_conv_v1/best_step_00022000.pt",
+      "checkpoint_exists_reported": true
+    }
+  },
+  "evaluation_scope": "Reported PSNR is validation only. Test/OOD and E1-E7 evaluation have not been performed in this step."
+}

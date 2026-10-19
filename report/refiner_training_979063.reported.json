@@ -1,0 +1,144 @@
+{
+  "base_parameter_updates": 0,
+  "best": {
+    "filename": "best_step_00005000.pt",
+    "score": 38.41378635168294,
+    "sha256": "1e2063cb4f3c6dd5c7898ffe066bb14fb326184a73131fe5634143e4f731f49d",
+    "step": 5000
+  },
+  "completed_at_utc": "2026-10-19T13:43:03.646460+00:00",
+  "completed_steps": 5000,
+  "cuda": {
+    "device": "NVIDIA A100-PCIE-40GB",
+    "runtime": "12.8",
+    "total_memory_bytes": 42404806656
+  },
+  "dataset_read": true,
+  "deterministic_algorithms": true,
+  "host": "xgpg7",
+  "improvement_demonstrated": false,
+  "job_id": "979063",
+  "mandatory_renderer_loaded": false,
+  "mode": "train",
+  "new_downloads": false,
+  "optimizer_created": true,
+  "optional_complete": false,
+  "optional_training_complete": true,
+  "optional_training_started": true,
+  "peak_cuda_allocated_bytes": 5677473280,
+  "protected_inputs_unchanged": true,
+  "protected_mandatory_source_count": 38,
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "recovery_check_job": "979041",
+  "recovery_check_sha256": "262b66a60f9dfa9f4e54d64208d9de4389be68ee10c79611123d503d1a5c0e7d",
+  "run_directory": "/home/h/hongshan/cp4281/as3/outputs/optional_artifacts/refiner_v1",
+  "seed": 428104,
+  "selected_identity_baseline": false,
+  "source_sha256": {
+    "cluster/train_refiner.py": "6fd31bee3b7238d201d841a80789fdc8ba9c8eea894865c910f2812305177e2c",
+    "cluster/train_refiner.sbatch": "c3ead0fd90df27d08f17d329145a272eac9b3845bd44999e5f9019294b4be29b",
+    "optional_artifacts/refiner.py": "c1c552c9e477f7dd3b20c76d87748e0bd2e32a73547b3a1261d9f7d986381d74",
+    "optional_artifacts/refiner_inputs.json": "62543cd380fc7f0625eb4e0b4e9fb6166a54722cf35fd78c59503ba6cd3cb25a",
+    "optional_artifacts/refiner_pipeline.py": "7b674cce0cb53e2f37ebe99adc77d1494fd17b75284fc49d0f4cc0661e62ac1d",
+    "optional_artifacts/refiner_training.py": "582a4a9bdd3e62343dcccfd115366824f029c097af974c96fd17a58638b42a27",
+    "tests/test_refiner_training.py": "9b77e772aca05bb9eef828a5c750c691894e640c87453a8783102f7a35a0ef08"
+  },
+  "splits_read": [
+    "train",
+    "validation"
+  ],
+  "status": "PASS",
+  "stop_reason": "requested_step",
+  "synthetic_only": false,
+  "test_ood_read": false,
+  "tf32": false,
+  "training_loop_seconds": 834.9594111610204,
+  "updates_this_invocation": 5000,
+  "validation_history": [
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.39337414226308,
+      "purpose": "optional_refiner",
+      "step": 0,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.39889011999712,
+      "purpose": "optional_refiner",
+      "step": 500,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.402532387333544,
+      "purpose": "optional_refiner",
+      "step": 1000,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.40483310630469,
+      "purpose": "optional_refiner",
+      "step": 1500,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.405880143595,
+      "purpose": "optional_refiner",
+      "step": 2000,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.40681760768785,
+      "purpose": "optional_refiner",
+      "step": 2500,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.40798489869964,
+      "purpose": "optional_refiner",
+      "step": 3000,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.4093621682115,
+      "purpose": "optional_refiner",
+      "step": 3500,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.410908089859525,
+      "purpose": "optional_refiner",
+      "step": 4000,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.41243262709655,
+      "purpose": "optional_refiner",
+      "step": 4500,
+      "weights": "EMA"
+    },
+    {
+      "images": 1000,
+      "mean_image_psnr": 38.41378635168294,
+      "purpose": "optional_refiner",
+      "step": 5000,
+      "weights": "EMA"
+    }
+  ],
+  "versions": {
+    "lpips": "0.1.4",
+    "numpy": "2.1.2",
+    "scikit-image": "0.25.2",
+    "scipy": "1.15.1",
+    "torch": "2.7.0+cu128",
+    "torchvision": "0.22.0+cu128"
+  }
+}

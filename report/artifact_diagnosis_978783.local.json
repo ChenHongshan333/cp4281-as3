@@ -1,0 +1,144 @@
+{
+  "aggregate_residual_grid_profile": {
+    "combined": {
+      "boundary_excess": 0.0008901852696374807,
+      "boundary_mean": 0.005337025179006804,
+      "boundary_to_interior_ratio": 1.200183790687381,
+      "interior_mean": 0.004446839909369323,
+      "phase_counts": [
+        23808000,
+        24576000,
+        24576000,
+        24576000
+      ],
+      "phase_means": [
+        0.005337025179006804,
+        0.004498550056588707,
+        0.004347899687601815,
+        0.0044940699839174465
+      ],
+      "phase_sums": [
+        127063.89546179399,
+        110556.36619072407,
+        106853.9827225022,
+        110446.26392475516
+      ]
+    },
+    "x": {
+      "boundary_excess": 0.0009066665472497876,
+      "boundary_mean": 0.005200235520379358,
+      "boundary_to_interior_ratio": 1.2111685064159854,
+      "interior_mean": 0.00429356897312957,
+      "phase_counts": [
+        11904000,
+        12288000,
+        12288000,
+        12288000
+      ],
+      "phase_means": [
+        0.005200235520379358,
+        0.004350056453503991,
+        0.004188333209430918,
+        0.004342317256453801
+      ],
+      "phase_sums": [
+        61903.60363459587,
+        53453.49370065704,
+        51466.23847748712,
+        53358.39444730431
+      ]
+    },
+    "y": {
+      "boundary_excess": 0.0008737039920251747,
+      "boundary_mean": 0.005473814837634251,
+      "boundary_to_interior_ratio": 1.1899310736955715,
+      "interior_mean": 0.004600110845609076,
+      "phase_counts": [
+        11904000,
+        12288000,
+        12288000,
+        12288000
+      ],
+      "phase_means": [
+        0.005473814837634251,
+        0.004647043659673424,
+        0.004507466165772712,
+        0.004645822711381091
+      ],
+      "phase_sums": [
+        65160.29182719812,
+        57102.872490067035,
+        55387.744245015085,
+        57087.86947745085
+      ]
+    }
+  },
+  "artifact_confirmed": true,
+  "bundle_bytes": 1943606,
+  "bundle_sha256": "57e9f35e90c2e62de6b208956041f04770e621bad73202647c8808f265972d52",
+  "candidate_next_step": "Design/test a small residual convolutional refiner around the frozen query-token output, after explicit next-step authorization. Select using train/validation only; retain original mandatory results.",
+  "cause_proven_by_ablation": false,
+  "confirmed_artifact_scope": "Grid-like aggregate residual structure and sampled contour/detail/shadow discrepancies on validation",
+  "contract_sha256": "7f287c80d01d9f70220ea8167bb56e1f05ff2962f28cfbb51ba8556c8a0ce660",
+  "correction_target": "Reduce grid-boundary residual-gradient error and local contour/detail/shadow discrepancies at 128px, while preserving sharpness and validation image quality.",
+  "diagnosis_complete": true,
+  "evaluation_guidance": "Compare absolute boundary/interior errors as well as their ratio and the same fixed review IDs; uniform blur is not acceptable evidence of success. Use validation PSNR/SSIM/LPIPS/L1 alongside visual evidence.",
+  "evidence_limit": "Local verification recomputes saved-row arithmetic/rankings and validates copied pixels/hashes. Raw 197MB predictions and target arrays remain remote; per-image metrics/gradient calculations and the aggregate-map construction are matching-runner reports, not locally re-evaluated from raw arrays.",
+  "improvement_demonstrated": false,
+  "integrity": {
+    "CSV_JSON_match": true,
+    "all_10_payload_hashes_match_pinned_manifest": true,
+    "all_11_safe_ZIP_members_and_CRC_pass": true,
+    "all_aggregate_metrics_and_grid_profiles_recomputed_from_rows": true,
+    "all_phase_counts_arithmetic_and_x_y_combination_pass": true,
+    "fixed_random_and_worst_and_boundary_excess_selections_reproduced": true,
+    "original_query_EMA_identity_matches": true,
+    "repeated_triptychs_pixel_identical": true,
+    "reported_summary_equals_downloaded_summary": true,
+    "unique_reviewed_sample_ids": [
+      8,
+      72,
+      230,
+      306,
+      434,
+      629,
+      702,
+      789,
+      807,
+      855,
+      985
+    ],
+    "validation_rows_verified": 1000
+  },
+  "obvious_quilting_in_every_prediction_confirmed": false,
+  "optional_complete": false,
+  "review_manifest_sha256": "0f2aecac74882669b71619ab2ed2d6fe65e825a12ec66f918559ce6c31683d50",
+  "reviewed_at_utc": "2026-10-19T12:48:23.555024+00:00",
+  "scope": "Completed validation artifact diagnosis; correction target identified, no improvement experiment yet",
+  "status": "PASS",
+  "training_started": false,
+  "validation_baseline": {
+    "l1": 0.0049641179992829625,
+    "lpips": 0.025266358552500607,
+    "psnr": 38.39337414226309,
+    "ssim": 0.9752325135126125
+  },
+  "visual_review": {
+    "files": [
+      "largest_grid_excess.png",
+      "random_01.png",
+      "random_02.png",
+      "worst_psnr.png",
+      "mean_abs_error_x20.png"
+    ],
+    "limits": "Eleven unique sampled images plus an aggregate map, not visual inspection of all 1000 predictions. Grid-aligned residual structure does not establish patch projection as its sole cause or obvious quilting in every prediction.",
+    "observations": [
+      "The mean absolute-error map shows a regular grid-like modulation in the central object region, consistent with the measured 4px phase-dependent residual-gradient excess.",
+      "The selected rows show contour and fine-detail mismatches around horns, head, back ridges and silhouette; shadow-boundary residuals are also visible.",
+      "Validation IDs 72, 702, 985 and 8 show substantial object-detail/contour residuals in the largest-excess page; fixed random views include milder errors as well.",
+      "Panels and validation captions are readable, correctly ordered and fully framed; no blank/corrupt page observed."
+    ],
+    "status": "PASS"
+  },
+  "visual_review_complete": true
+}

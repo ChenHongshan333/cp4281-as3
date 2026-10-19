@@ -1,0 +1,145 @@
+{
+  "artifact_confirmed": true,
+  "boundary_relative_excess": 0.2001837906873809,
+  "checks": {
+    "all_1000_csv_json_rows_checked": true,
+    "all_phase_profiles_aggregated": true,
+    "checkpoint_matches_original_selected_EMA": true,
+    "cluster_tests": {
+      "errors": 0,
+      "failures": 0,
+      "run": 9,
+      "skipped": 0
+    },
+    "five_pngs_visually_reviewed": true,
+    "fixed_random_ids_reproduced": true,
+    "local_transfer_complete": true,
+    "new_source_hashes_match": {
+      "cluster/diagnose_artifacts.py": "a7795a9e66fe89f0df6479cfb74ee5f8d8a810814a04fed890c0dbb1f60f2281",
+      "optional_artifacts/__init__.py": "86601fda3fb18c5722280a137a45a71416b6c4700d52734db6e86bfbcc1eb59f",
+      "optional_artifacts/diagnostics.py": "561aba178ab3e1b6e97f5f871ae6c16b77f411d3dda9f8155469b4a3e4bb5b61",
+      "optional_artifacts/frozen_inputs.json": "1a7de9d72f5220546f71243f5740b571611d0e2a8be9ad197b4b68aae6d52ef9",
+      "tests/test_artifact_diagnostics.py": "e7ae2453e2200bae7a495b0923f5bad2879dfd7f97cebd2e45f8cb9f575495b9"
+    },
+    "original_source_hashes_unchanged": 38,
+    "parameter_updates": 0,
+    "random_and_ranked_selections_reproduced": true,
+    "reported_protected_inputs_unchanged": true,
+    "ten_payload_hashes_verified": true,
+    "train_test_ood_images_read": false,
+    "unique_reviewed_sample_count": 11,
+    "validation_psnr_reproduced": true,
+    "weighted_phase_counts_means_and_x_y_combination_consistent": true,
+    "zip_crc_and_11_safe_members_verified": true
+  },
+  "diagnosis_complete": true,
+  "evidence_limit": "ZIP, manifest and ten payload hashes checked; all 1,000 JSON/CSV rows and phase aggregation independently checked, selections reproduced, and all five PNGs visually reviewed. The full remote prediction array and target images were not copied, so raw-array image metrics and mean-map construction were not independently recomputed locally.",
+  "improvement_demonstrated": false,
+  "interpretation": "The aggregate mean absolute-error map shows grid-like modulation, consistent with 20.018% higher residual-gradient error at 4px patch boundaries. Sampled residuals also involve contours, fine geometry and shadow boundaries. This identifies a correction target; it does not establish a sole cause, obvious quilting in every prediction, or an improvement.",
+  "local_review": "report/artifact_diagnosis_978783.local.json",
+  "local_review_sha256": "aa66c2d9a2e9b8bcdac21ed8a1eaac637c4be4640509ee63f4f4952e39be6289",
+  "next_gate": {
+    "action": "Wait for explicit next-step authorization before designing or implementing a correction experiment. No optional training has been authorized or started."
+  },
+  "optional_complete": false,
+  "reported_result": "report/artifact_diagnosis_978783.reported.json",
+  "reported_slurm_accounting": {
+    "elapsed": "00:00:42",
+    "exit_code": "0:0",
+    "job_id": "978783",
+    "node": "xgph11",
+    "state": "COMPLETED"
+  },
+  "residual_grid_profile": {
+    "combined": {
+      "boundary_excess": 0.0008901852696374807,
+      "boundary_mean": 0.005337025179006804,
+      "boundary_to_interior_ratio": 1.200183790687381,
+      "interior_mean": 0.004446839909369323,
+      "phase_counts": [
+        23808000,
+        24576000,
+        24576000,
+        24576000
+      ],
+      "phase_means": [
+        0.005337025179006804,
+        0.004498550056588707,
+        0.004347899687601815,
+        0.0044940699839174465
+      ],
+      "phase_sums": [
+        127063.89546179399,
+        110556.36619072407,
+        106853.9827225022,
+        110446.26392475516
+      ]
+    },
+    "x": {
+      "boundary_excess": 0.0009066665472497876,
+      "boundary_mean": 0.005200235520379358,
+      "boundary_to_interior_ratio": 1.2111685064159854,
+      "interior_mean": 0.00429356897312957,
+      "phase_counts": [
+        11904000,
+        12288000,
+        12288000,
+        12288000
+      ],
+      "phase_means": [
+        0.005200235520379358,
+        0.004350056453503991,
+        0.004188333209430918,
+        0.004342317256453801
+      ],
+      "phase_sums": [
+        61903.60363459587,
+        53453.49370065704,
+        51466.23847748712,
+        53358.39444730431
+      ]
+    },
+    "y": {
+      "boundary_excess": 0.0008737039920251747,
+      "boundary_mean": 0.005473814837634251,
+      "boundary_to_interior_ratio": 1.1899310736955715,
+      "interior_mean": 0.004600110845609076,
+      "phase_counts": [
+        11904000,
+        12288000,
+        12288000,
+        12288000
+      ],
+      "phase_means": [
+        0.005473814837634251,
+        0.004647043659673424,
+        0.004507466165772712,
+        0.004645822711381091
+      ],
+      "phase_sums": [
+        65160.29182719812,
+        57102.872490067035,
+        55387.744245015085,
+        57087.86947745085
+      ]
+    }
+  },
+  "review_bundle": {
+    "bytes": 1943606,
+    "manifest_sha256": "0f2aecac74882669b71619ab2ed2d6fe65e825a12ec66f918559ce6c31683d50",
+    "members": 11,
+    "sha256": "57e9f35e90c2e62de6b208956041f04770e621bad73202647c8808f265972d52"
+  },
+  "reviewed_at_utc": "2026-10-19T12:48:23.555024+00:00",
+  "scope": "Completed validation artifact diagnosis, including local payload and visual review",
+  "source_attachment_sha256": "e8d2c1c5663f221c716fafa02d56f495e4b78b6ecb22deb6737fa0518709c81a",
+  "status": "PASS",
+  "training_started": false,
+  "validation_metrics": {
+    "l1": 0.0049641179992829625,
+    "lpips": 0.025266358552500607,
+    "psnr": 38.39337414226309,
+    "ssim": 0.9752325135126125
+  },
+  "visual_review_complete": true
+}

@@ -1,0 +1,38 @@
+{
+  "actual_evaluation_run": false,
+  "artifact_reduction_confirmed": false,
+  "bytes": 28250,
+  "expected_review_members": 13,
+  "files": {
+    "README.md": "8db4538ba2018b9c51f8e5c0b2167d5ae75dcb7adfdc36f953c2c799f3b63def",
+    "cluster/evaluate_refiner.py": "1ccd859996fe365a583d0c1b04846aa4e80f53aedaa6524dc3a0b9ca7b20f0a1",
+    "optional_artifacts/evidence/refiner_training_979063.reported.json": "756506c9d21b2eaca3e4294eb603d64a036330838158efb240ad980a21bc351c",
+    "optional_artifacts/refiner_evaluation.py": "a4f665040da4789bf3064a6b8dae5e91bcd75d86697923d4135db6ef8ca15b77",
+    "optional_artifacts/refiner_evaluation_inputs.json": "1aa6167afa5e5368f5264b788a4f18f6579fd0e6fdb7ee4044c8d4b8e8b95e4b",
+    "tests/test_refiner_evaluation.py": "ec86f0b6f2c6b0550c64f3bb6bc92a10e72eec7d3641b429c0f9d7965bfba171"
+  },
+  "local_checks": {
+    "NumPy_test_skipped": 1,
+    "Part_1_and_REPORT_unchanged": true,
+    "mandatory_source_hashes_unchanged": 38,
+    "non_slurm_guard": "PASS",
+    "python_3_10_syntax": "PASS",
+    "stdlib_Pillow_tests_passed": 3,
+    "synthetic_layout_visually_checked": true,
+    "trained_source_hashes_unchanged": 7
+  },
+  "members": 6,
+  "optional_complete": false,
+  "prepared_at_utc": "2026-10-19T14:07:23.338425+00:00",
+  "review_bundle_download_authorized": false,
+  "scope": "Validation only: paired full metrics/residual profiles, same diagnostic selections, fixed-scale figures; no optimizer or test/OOD access",
+  "selected_ema": {
+    "filename": "best_step_00005000.pt",
+    "score": 38.41378635168294,
+    "sha256": "1e2063cb4f3c6dd5c7898ffe066bb14fb326184a73131fe5634143e4f731f49d",
+    "step": 5000
+  },
+  "status": "PREPARED_CLUSTER_EVALUATION_PENDING",
+  "zip": ".scratch_test/optional_refiner_evaluation_upload.zip",
+  "zip_sha256": "3d9b032af046c73d6d0aca522ef40a522d5d39d5434bb722de2be0256e8f72ef"
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PREPARED_CLUSTER_RUNTIME_PENDING",
+  "prepared_at_utc": "2026-10-19T12:58:35.675883+00:00",
+  "files": {
+    "optional_artifacts/refiner.py": "c1c552c9e477f7dd3b20c76d87748e0bd2e32a73547b3a1261d9f7d986381d74",
+    "tests/test_residual_refiner.py": "71cc60abf455f4e350d24e508317c537f7023c6f5a73e34e49e8457d5e5e7205",
+    "cluster/profile_refiner.py": "b7de4fc2538f680ad349104757db5981cd14bc0c260b806a66b43482cec22dcd",
+    "README.md": "a451fbd97524f00021f3220b8d51df3f8fbaca8f69d8bb7639c35233defe4b7b"
+  },
+  "upload_zip": ".scratch_test/optional_refiner_profile_upload.zip",
+  "zip_bytes": 21811,
+  "zip_sha256": "d83730dd0deaf89553eafc78d1359624fec9965cb506acf2b9185dc7afe6667b",
+  "local_python_3_10_syntax": "PASS",
+  "local_runtime_tests": {
+    "run": 9,
+    "skipped": 9,
+    "reason": "torch absent; no installation"
+  },
+  "local_manual_guard": "PASS",
+  "mandatory_sources_verified": 38,
+  "mandatory_report_unchanged": true,
+  "profile_scope": "Synthetic only: two warmup plus ten timed GPU optimizer updates, one separate CPU unit-test update; no dataset/checkpoint reads or model writes",
+  "cluster_runtime_pass": false,
+  "formal_optional_training_started": false,
+  "optional_complete": false
+}

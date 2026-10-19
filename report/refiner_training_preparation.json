@@ -1,0 +1,53 @@
+{
+  "authorized_current_execution": "Synthetic recovery check only; 14 CPU tests and 8 GPU synthetic updates; no dataset or original checkpoint reads",
+  "cache_started": false,
+  "files": {
+    "README.md": "207ec1dc0928f0e219296a42f7c27493ed30ab07620def3ba4f439ec7c6b1671",
+    "cluster/train_refiner.py": "6fd31bee3b7238d201d841a80789fdc8ba9c8eea894865c910f2812305177e2c",
+    "cluster/train_refiner.sbatch": "c3ead0fd90df27d08f17d329145a272eac9b3845bd44999e5f9019294b4be29b",
+    "optional_artifacts/evidence/refiner_profile_978959.reported.json": "4917b9e678fd34d9b01618bfe43f22cbb8cc2428e46f2327ca9c2b6133972692",
+    "optional_artifacts/refiner.py": "c1c552c9e477f7dd3b20c76d87748e0bd2e32a73547b3a1261d9f7d986381d74",
+    "optional_artifacts/refiner_inputs.json": "62543cd380fc7f0625eb4e0b4e9fb6166a54722cf35fd78c59503ba6cd3cb25a",
+    "optional_artifacts/refiner_pipeline.py": "7b674cce0cb53e2f37ebe99adc77d1494fd17b75284fc49d0f4cc0661e62ac1d",
+    "optional_artifacts/refiner_training.py": "582a4a9bdd3e62343dcccfd115366824f029c097af974c96fd17a58638b42a27",
+    "tests/test_refiner_training.py": "9b77e772aca05bb9eef828a5c750c691894e640c87453a8783102f7a35a0ef08",
+    "tests/test_residual_refiner.py": "71cc60abf455f4e350d24e508317c537f7023c6f5a73e34e49e8457d5e5e7205"
+  },
+  "future_pipeline": {
+    "batch": 64,
+    "cache_and_train_require_matching_passed_recovery_job": true,
+    "identity_step_zero_candidate": true,
+    "new_cache_path": "outputs/optional_artifacts/prediction_cache_v1",
+    "new_run_path": "outputs/optional_artifacts/refiner_v1",
+    "save_every": 250,
+    "seed": 428104,
+    "steps": 5000,
+    "test_ood_access": "Blocked",
+    "train_validation_prediction_array_bytes": 2162688256,
+    "validation_every": 500,
+    "warmup": 250
+  },
+  "improvement_demonstrated": false,
+  "local_checks": {
+    "actual_stdlib_config_and_schedule_checks": "PASS",
+    "bash_syntax": "PASS (existing D:/Git/Git/bin/bash.exe -n)",
+    "four_profile_source_hashes_match": true,
+    "mandatory_sources_unchanged": 38,
+    "non_slurm_guard": "PASS",
+    "numerical_tests": {
+      "reason": "No local torch; use existing cluster environment",
+      "run": 14,
+      "skipped": 14
+    },
+    "original_Part_1_and_REPORT_unchanged": true,
+    "python_3_10_syntax": "PASS"
+  },
+  "members": 10,
+  "optional_complete": false,
+  "optional_training_started": false,
+  "prepared_at_utc": "2026-10-19T13:18:46.931442+00:00",
+  "status": "PREPARED_RECOVERY_EXECUTION_PENDING",
+  "upload_zip": ".scratch_test/optional_refiner_training_upload.zip",
+  "zip_bytes": 36098,
+  "zip_sha256": "448c5276e8b34f63a01009ebe06837a1842dc6a4ce1760369e9aeb6c0e98b6d5"
+}

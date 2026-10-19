@@ -1,0 +1,83 @@
+{
+  "artifact_reduction_confirmed": false,
+  "checks": {
+    "all_1000_paired_JSON_CSV_rows_checked": true,
+    "all_12_payload_hashes_verified": true,
+    "all_38_mandatory_source_hashes_unchanged": true,
+    "all_aggregates_and_directions_recomputed": true,
+    "all_four_tests_no_skips_reported": true,
+    "all_per_image_direction_counts_sum_to_1000": true,
+    "all_phase_arithmetic_and_x_y_combination_checked": true,
+    "all_six_PNGs_visually_reviewed": true,
+    "baseline_all_reported_metrics_and_profiles_identical_to_diagnosis": true,
+    "baseline_truth_original_and_error_panels_match_prior_review": true,
+    "fixed_selections_and_11_unique_reviewed_images_verified": true,
+    "four_evaluation_source_hashes_match_current_and_preparation": true,
+    "local_zip_and_manifest_verified": true,
+    "metric_deltas_and_grid_changes_recomputed": true,
+    "selected_EMA_and_PSNR_reproduced": true,
+    "seven_trained_source_hashes_match": true,
+    "validation_only_frozen_model_no_optimizer_updates_reported": true
+  },
+  "evaluation_review_complete": true,
+  "evidence_limit": "ZIP/manifest, all paired numeric records and figure pixels reviewed locally. Full raw prediction/target arrays and checkpoint tensors remain remote; raw-image metrics and refined mean-map construction were not independently recomputed locally.",
+  "grid_changes": {
+    "boundary_excess_reduction_percent": 1.0072062035801705,
+    "boundary_reduction_percent": -0.3119509066161623,
+    "boundary_to_interior_ratio_delta": -0.0031512199852512524,
+    "interior_reduction_percent": -0.5760247774474754
+  },
+  "integrated_report_sha256": "7029513313dce897363f93c92b8484210b518554b2b3a9f02cfb13af73455353",
+  "interpretation": "Small validation PSNR/LPIPS/L1 gains with a slight SSIM decrease. Both absolute boundary and interior residual-gradient errors increased; clear artifact removal was not demonstrated.",
+  "local_review": "report/refiner_evaluation_979252.local.json",
+  "local_review_sha256": "d93f17a7add542cc264f0aa5f078fe93621a969b31a0b3a715dded998a9cffaa",
+  "next_gate": "Optional experiment and report integration complete, with no artifact-removal success claim. Final export and submission remain outside this review.",
+  "optional_attempt_documented": true,
+  "optional_complete": false,
+  "optional_experiment_complete": true,
+  "optional_success_claimed": false,
+  "relative_metric_reductions_percent": {
+    "l1": 1.274908285738875,
+    "lpips": 3.1337207322586704
+  },
+  "report_integration_complete": true,
+  "reported_result": "report/refiner_evaluation_979252.reported.json",
+  "reported_result_sha256": "db9caa8148a4260b8ac40c6b7b34c669dd23a46b0e2738776654de557450217d",
+  "review_bundle": {
+    "bytes": 3285441,
+    "manifest_sha256": "2f10751cb9ffdae41c2beeb76ab4fd26c71481d73f8883b17189c6fa9faef10c",
+    "members": 13,
+    "path": "/home/h/hongshan/cp4281/as3/outputs/optional_artifacts/validation_eval_979252/review_bundle.zip",
+    "sha256": "83c6fd6348eb80a0a35c891edb71e83d3402fec1e550e262897b4aa8e50f8a61"
+  },
+  "reviewed_at_utc": "2026-10-19T14:39:35.937974+00:00",
+  "slurm_accounting": {
+    "available": false,
+    "no_rerun_required_for_this_query_error": true,
+    "query_error": "sacct: error: Unknown error 1054",
+    "runner_status": "PASS"
+  },
+  "source_attachment_sha256": "2ab99cd8efe10bd2f1ecb0b3395c9769caa6218973ed76893fc77c27821d67bc",
+  "status": "PASS",
+  "transfer": {
+    "approved_scope": "Copy existing 3,285,441-byte review ZIP and visually inspect; no arrays/checkpoints or installation",
+    "completed": true,
+    "local_directory": "outputs/optional_review/validation_eval_979252",
+    "user_approved": true
+  },
+  "validation_metrics": {
+    "base": {
+      "l1": 0.0049641179992829625,
+      "lpips": 0.025266358552500607,
+      "psnr": 38.39337414226309,
+      "ssim": 0.9752325135126125
+    },
+    "refined": {
+      "l1": 0.004900830047596249,
+      "lpips": 0.024474581436254084,
+      "psnr": 38.41378635168294,
+      "ssim": 0.9752095413320878
+    }
+  },
+  "visual_review_complete": true
+}

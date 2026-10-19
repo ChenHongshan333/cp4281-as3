@@ -3,7 +3,7 @@
 Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
 See [assignment3.md](assignment3.md) for the full specification.
 
-**Status (2026-10-19):** Part 1, both formal training runs and E1-E7 are complete. The full [report](REPORT.md) passed the [assignment-content check](report/report_requirement_check.md); required figures and reviewed E4 videos are available. Final export/formatting and submission remain pending.
+**Status (2026-10-19):** Part 1, both formal training runs and E1-E7 are complete. The optional residual-refiner attempt is documented with mixed validation results; successful artifact removal is not claimed. The full [report](REPORT.md) passed the [assignment-content check](report/report_requirement_check.md); required figures and reviewed E4 videos are available. Final export/formatting and submission remain pending.
 
 ## 0. Setup
 
@@ -428,16 +428,63 @@ The preserved orbit supervisor also checks the completed E7.1 record. These comm
 | E6 / E7 raw records (cluster) | `outputs/permutation/e6_v1/`, `outputs/speed/` |
 | Full-precision results and reviewed evidence (local) | Linked JSON/CSV files under `report/` |
 
-The full [REPORT.md](REPORT.md) follows assignment sections 1.1-1.6 and 2.1-2.6, including model 2's rationale, both training settings/processes and E1-E7 comparisons. It embeds the final pilot sheet, all six E3 pages and the orbit PSNR plot. Tables were checked against saved JSON/CSV records; validation, test, OOD and orbit results are distinguished. Diagnostic/profile losses and timings are not formal quality or E7 results. The [pre-draft submission checklist](report/submission_readiness.md) maps requirements to source evidence.
+The full [REPORT.md](REPORT.md) follows assignment sections 1.1-1.6 and 2.1-2.6, including model 2's rationale, both training settings/processes and E1-E7 comparisons. It embeds the final pilot sheet, all six E3 pages, the orbit PSNR plot and the optional before/after evidence. Tables were checked against saved JSON/CSV records; validation, test, OOD and orbit results are distinguished. Diagnostic/profile losses and timings are not formal quality or E7 results. The [pre-draft submission checklist](report/submission_readiness.md) maps requirements to source evidence.
 
-## Optional tasks
+## Optional tasks: Remove artifacts
 
-Not performed or claimed. No optional improvement is needed to satisfy the mandatory deliverables.
+**Completed attempt; successful artifact removal was not demonstrated.** A frozen query-token renderer plus a small residual CNN gave modest validation PSNR/LPIPS/L1 gains, a slight SSIM decrease and larger absolute residual-gradient errors. Grid structure remained visible. The [report](REPORT.md) documents this mixed result separately from mandatory E1-E7; no optional test/OOD evaluation or higher-resolution experiment was performed.
+
+[Refiner](optional_artifacts/refiner.py): six overlapping 3x3 convolutions, width 32, five SiLU activations and a 13px receptive field; RGB plus four fixed period-four sine/cosine coordinate channels. Its zero-initialized final layer starts as exact identity; output is clamp(original + float32 residual, 0, 1). **39,907 trainable parameters**, **24,732,947** including the frozen transformer. The renderer's 62-D scene input is unchanged. No resampling, normalization, dropout or augmentation.
+
+| Training item | Recorded setting/result |
+|---|---|
+| Base / targets | Original query-token EMA 40000; original 128px uint8 targets / 255 |
+| Prediction cache | Train/validation only; float32 NCHW at `outputs/optional_artifacts/prediction_cache_v1/`, approximately 2.16 GB; base inference float32/batch 8 |
+| Steps / batch and micro-batch / seed | 5,000 / 64 / 428104 |
+| Loss | L1 + 0.15 LPIPS-VGG + 0.1 first-difference matching on all horizontal/vertical edges |
+| Optimizer / schedule | AdamW 2e-4, wd 0.01, betas 0.9/0.999, clip 1; 250-step warmup then cosine to 1e-5 |
+| Precision / EMA | bf16 convolutions, float32 skip/loss; EMA 0.999 |
+| Selection / recovery | Validation PSNR every 500 steps, including step-0 identity; earliest maximum; resumable checkpoint every 250 steps |
+| Completed jobs | Cache 979062: 01:13; training 979063: 14:14, both COMPLETED / 0:0 on xgpg7 A100-PCIE-40GB |
+| Selected EMA | Step 5,000: `outputs/optional_artifacts/refiner_v1/best_step_00005000.pt`; identity/hash in the linked training record |
+
+[Training/selection](report/refiner_training_979063.reported.json), [recovery check](report/refiner_recovery_979041.review.json), [paired validation result](report/refiner_evaluation_979252.reported.json), [completed local review](report/refiner_evaluation_979252.local.json). Recovery passed 14 tests and exact saved-state equivalence. Evaluation passed four tests, reproduced the selected PSNR, and exactly reproduced all baseline scores/prediction bytes from diagnosis. Validation inference is deterministic float32/batch 8, TF32 off; no updates. The evaluation runner reported PASS; `sacct` failed with error 1054, so its terminal state/elapsed is not asserted.
+
+| Validation metric | Original | Refined | Change |
+|---|---:|---:|---:|
+| PSNR (dB, higher better) | 38.3933741423 | 38.4137863517 | +0.0204122094 |
+| SSIM (higher better) | 0.975232514 | 0.975209541 | -0.0000229722 |
+| LPIPS (lower better) | 0.025266359 | 0.024474581 | -3.1337% |
+| L1 (lower better) | 0.004964118 | 0.004900830 | -1.2749% |
+
+Improved image counts: PSNR **839/1000**, SSIM **263/1000**, LPIPS **966/1000**, L1 **745/1000**. Pooled x/y boundary/interior residual-gradient means changed **0.005337025 -> 0.005353674 (+0.312%)** and **0.004446840 -> 0.004472455 (+0.576%)**. The ratio fell **1.200184 -> 1.197033** and boundary excess fell **1.0072%**, while both absolute errors increased. These statistics do not establish grid removal.
+
+Visual review used the same eight random, four lowest-PSNR and four largest-boundary-excess baseline selections, retaining overlaps (**11 unique images**). Original/refined outputs look very similar; grid structure and dominant head/contour/shadow errors remain. No obvious severe new global blur was seen in the reviewed samples; this does not cover every image. [Mean-error comparison](outputs/optional_review/validation_eval_979252/mean_error_comparison.png), [fixed boundary examples](outputs/optional_review/validation_eval_979252/largest_grid_excess.png), [phase chart](outputs/optional_review/validation_eval_979252/phase_profile.png), [all paired rows](outputs/optional_review/validation_eval_979252/per_image.csv). Error panels share x4 gain; mean errors share x20, with the correction separately labeled x100. The 13-member review ZIP, all 12 payload hashes, all 1,000 JSON/CSV rows and baseline image panels passed local checks. Raw prediction arrays/checkpoint tensors stayed remote; raw-image metrics were not independently recomputed locally.
+
+Key recorded commands, in the **cluster Linux terminal**. The jobs are complete; preserve existing outputs. Fresh independent runs require separate output/evidence namespaces; evaluation pins the reviewed 979063 checkpoint.
+
+```bash
+cd /home/h/hongshan/cp4281/as3
+# Recorded prerequisites/training; do not resubmit into the completed run:
+sbatch --time=00:10:00 cluster/train_refiner.sbatch --mode check
+sbatch --time=00:15:00 cluster/train_refiner.sbatch --mode cache --recovery-job 979041
+sbatch cluster/train_refiner.sbatch --mode train --recovery-job 979041 --stop-step 5000
+# For a stopped run only, append --resume to its training command.
+# Re-score the existing frozen EMA in a new evaluation job:
+sbatch --job-name=as3_refeval --partition=gpu --gres=gpu:a100-40:1 \
+  --cpus-per-task=2 --mem=16G --time=00:10:00 \
+  --chdir=/home/h/hongshan/cp4281/as3 --output=outputs/optional_artifacts/evaluate_%j.log \
+  --wrap="env OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 /home/h/hongshan/miniconda3/envs/vipe/bin/python -B -s -u cluster/evaluate_refiner.py"
+/usr/bin/python3 -B cluster/train_refiner.py --show-result 979063
+/usr/bin/python3 -B cluster/evaluate_refiner.py --show-result 979252
+```
+
+No further tuning followed this result. Original models, data, E1-E7 and E4 videos remain unchanged; the optional attempt is not evidence of successful artifact removal or unseen-split improvement.
 
 ## Submission
 
 **Deadline:** October 19, 2026, 23:59, according to the assignment.
 
-Submit the **complete report and both E4 MP4s**. [REPORT.md](REPORT.md) contains Part 1 sampler/statistics/calibration/re-render evidence, Part 2 architecture/training/E1-E7, all required E3 examples, the orbit PSNR plot and both E_temp values. Its [requirement check](report/report_requirement_check.md) passed, including 46 local links, eight embedded figures and table/derived-value checks. Experiments, media and report content are complete; final export/formatting and delivery organization remain pending. The Markdown figures reference existing local files under `outputs/`; preserve or embed those assets in the delivered report. Attach both videos as actual files. No PDF or submission bundle has been created in this step.
+Submit the **complete report and both E4 MP4s**. [REPORT.md](REPORT.md) contains Part 1 sampler/statistics/calibration/re-render evidence, Part 2 architecture/training/E1-E7, all required E3 examples, the orbit PSNR plot and both E_temp values. Its [requirement check](report/report_requirement_check.md) covers the current report, including local asset links, mandatory/optional figures and table/derived-value checks. Experiments, media and report content are complete; final export/formatting and delivery organization remain pending. The Markdown figures reference existing local files under `outputs/`; preserve or embed those assets in the delivered report. Attach both videos as actual files. No PDF or submission bundle has been created in this step.
 
 Do not submit dataset images. The handout does not request code/checkpoint uploads or specify report format, page limit or ZIP layout. [Current report-content check](report/report_requirement_check.md); [pre-draft evidence inventory](report/submission_readiness.md).

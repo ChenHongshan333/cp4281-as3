@@ -1,19 +1,39 @@
 {
-  "status": "PASS",
-  "reviewed_at_utc": "2026-10-19T05:38:31.293477+00:00",
-  "scope": "Mandatory REPORT.md content against assignment3.md; final export/upload not covered",
-  "report_sha256": "9232475482a8ea9715511460269c843344b889c94e509850b2ebd8e3659b2bb0",
+  "PDF_or_submission_bundle_created": false,
+  "actual_submission_confirmed": false,
+  "all_local_links_exist": true,
   "assignment_sha256": "7a714621faae987f6e968e897e592544c956631416489bac463b9e36a71684ff",
-  "all_46_local_links_exist": true,
-  "eight_embedded_figures": true,
-  "E3_eight_random_four_worst_each_model": true,
-  "E1_to_E7_both_models_present": true,
-  "displayed_tables_and_derived_comparisons_match": true,
-  "both_reviewed_video_payload_hashes_match": true,
-  "minor_clarifications": [
-    "Principled floor material explicitly named",
-    "36 mm sensor width and horizontal fit explicitly separated"
-  ],
-  "new_experiment_or_download": false,
-  "actual_submission_confirmed": false
+  "embedded_figures": 10,
+  "experiment_sources_unchanged": {
+    "mandatory": 38,
+    "optional_evaluation": 4,
+    "optional_training": 7
+  },
+  "figure_captions_numbered_1_to_10": true,
+  "local_links_verified": 58,
+  "mandatory_content_checks": {
+    "E3_eight_random_four_worst_each_model": true,
+    "Part_1_preserved": true,
+    "Part_2_encoding_models_training_E1_E7_preserved": true,
+    "both_reviewed_video_payload_hashes_match": true,
+    "previous_report_sha256": "9232475482a8ea9715511460269c843344b889c94e509850b2ebd8e3659b2bb0",
+    "prior_numeric_audit_retained_for_unchanged_sections": true
+  },
+  "new_experiments_downloads_or_installs_this_update": false,
+  "optional_checks": {
+    "architecture_loss_recipe_selection_match_implementation_and_records": true,
+    "fixed_pretraining_selections_and_display_gains_documented": true,
+    "four_metrics_deltas_direction_counts_and_grid_tables_match_records": true,
+    "optional_test_ood_or_higher_resolution_claimed": false,
+    "original_62D_input_and_mandatory_results_preserved": true,
+    "raw_metrics_and_fixed_panels_previously_reviewed": true,
+    "successful_artifact_removal_claimed": false,
+    "two_optional_figures_match_reviewed_manifest": true,
+    "validation_only_and_selection_set_scope_explicit": true
+  },
+  "report_sha256": "7029513313dce897363f93c92b8484210b518554b2b3a9f02cfb13af73455353",
+  "reviewed_at_utc": "2026-10-19T15:06:14.445164+00:00",
+  "scope": "Current REPORT.md against assignment3.md, including faithful optional attempt; final export/upload excluded",
+  "status": "PASS",
+  "word_count": 7107
 }

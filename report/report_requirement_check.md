@@ -2,7 +2,7 @@
 
 **Checked:** 2026-10-19. **Authority:** local [assignment3.md](../assignment3.md). **Result:** all explicitly required report content is present in [REPORT.md](../REPORT.md); no mandatory report-content omission was identified.
 
-This checks the completed Markdown report, superseding the earlier pre-draft readiness conclusion about an absent report. It does not record a final upload or verify a future PDF export.
+This checks the current Markdown report, including the documented optional attempt. Part 1 and Part 2 through E7 are unchanged from the previously checked draft; their numerical audit is retained. The new optional tables were compared with saved records at displayed precision. This check does not record an upload or verify a future PDF export.
 
 | Requirement | Location in REPORT.md | Result |
 |---|---|---|
@@ -27,18 +27,20 @@ This checks the completed Markdown report, superseding the earlier pre-draft rea
 | E7: batch-1 and batched network ms/image compared with Cycles s/image | E7: both model/batch cases, hardware, method, direct 128px Cycles and separately labeled 512px reference | Present |
 | 2.6 Clear comparison of both models | E1-E7 discussion and 2.6: quality, generalization, temporal behavior, permutation sensitivity, speed and limitations | Present |
 | Submission: report and E4 video; exclude raw dataset images | 2.6 and accompanying local MP4s; original dataset excluded, selected report figures embedded | Ready content/media; final delivery pending |
-| Optional tasks | 2.6 explicitly does not claim optional artifact-removal or higher-resolution work | Not a mandatory gap |
+| Optional tasks | Separate Remove artifacts section: diagnosis, refiner architecture/loss, 5,000-step training and EMA selection, paired validation metrics/grid diagnostic, two reviewed figures and limitations | Attempt documented; successful removal not demonstrated; no optional test/OOD or higher-resolution claim |
 
 ## Asset and numerical verification
 
-- All **46 local links** resolve, including **eight embedded figures**: one final-pilot contact sheet, six E3 pages, and the E4 PSNR plot.
+- All **58 local links** resolve, including **ten embedded figures**: one final-pilot contact sheet, six E3 pages, the E4 PSNR plot, and two optional before/after figures. Image payloads decode and captions are numbered 1-10.
 - The six E3 pages represent **eight random and four worst samples for each model**, with truth/prediction/error x4 in every row. Their IDs and supplied local artifacts match the saved E3 selection/review records.
 - Both E4 MP4 payload hashes match the reviewed manifest. Each is 96 frames / 12 fps / 8 seconds. Prior full decoding/static review and explicit user playback confirmation remain recorded.
 - Displayed pilot/split statistics, empirical training distribution rows, five re-render PSNRs, E1/E2/E5 tables, E4 scores, E6 PSNRs and E7 latencies match saved results at the displayed precision. Derived PSNR differences, temporal reduction and speed ratios are consistent.
-- Two scene-table descriptions were clarified during this check: floor Principled BSDF and camera 36 mm sensor width with horizontal sensor fit. No experimental result was changed.
+- Optional PSNR/SSIM/LPIPS/L1, metric changes, per-image improvement counts and boundary/interior means/excess/ratio agree with evaluation 979252. Selected step 5,000 and training settings match 979063 and the frozen implementation. No measured result was changed.
+- Optional figures match the locally verified review manifest. The 13-member ZIP, all 1,000 paired rows, baseline pixel identity and all six PNGs were checked during the completed local review. Clear grid removal was not observed.
+- The report distinguishes validation selection-set measurements from mandatory test/OOD results. Slightly better PSNR/LPIPS/L1, slightly worse SSIM and larger absolute residual-gradient errors are all disclosed; the smaller boundary/interior ratio is not presented as successful removal.
 
 The handout does not require a specific report format/page count, extra experiments, training-curve plots, statistical significance tests, code/checkpoint uploads or optional tasks. Empirical distribution tables satisfy the stated statistics/distributions content requirement; no specific histogram figure is mandated.
 
 ## Delivery boundary
 
-The Markdown report references existing local image assets. A submission/export must preserve or embed those figures; copying `REPORT.md` alone to another directory does not package them. The two MP4s must accompany the report as actual files; hyperlinks alone are not video submission. No raw dataset tree should be included. Actual upload and visual verification of a future exported report remain separate from this content check. No new training, rendering, download or installation was performed.
+The Markdown report references existing local image assets. A submission/export must preserve or embed those figures; copying `REPORT.md` alone to another directory does not package them. The two MP4s must accompany the report as actual files; hyperlinks alone are not video submission. No raw dataset tree should be included. Actual upload and visual verification of a future exported report remain separate from this content check. This documentation update performed no new training, rendering, download or installation. All mandatory and optional experiment source hashes remain unchanged.

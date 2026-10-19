@@ -1,0 +1,41 @@
+{
+  "dependencies": {
+    "optional_artifacts/diagnostics.py": "561aba178ab3e1b6e97f5f871ae6c16b77f411d3dda9f8155469b4a3e4bb5b61",
+    "optional_artifacts/evidence/refiner_training_979063.reported.json": "756506c9d21b2eaca3e4294eb603d64a036330838158efb240ad980a21bc351c"
+  },
+  "diagnosis_files": {
+    "per_image.json": "6bbcd5b1ad301de86f6f1500bd0d1bef5b01c15377017662f2fcee5579eb0ed4",
+    "selection.json": "77d54f149c1b4ee5bc40c00530fea0c972ea378084c17b919b14da57582605b1",
+    "summary.json": "ae9bb5e22b999be71441b6ccf0e17fe3b786a18d87eb491677bda83f1cbd5c4a"
+  },
+  "diagnosis_prediction_sha256": "0ed901c3705826301e8deca87dc6acc16cc0b36f5eb25b46021e40c603661997",
+  "fixed_selections": {
+    "largest_grid_excess": [
+      72,
+      702,
+      985,
+      8
+    ],
+    "random_01": [
+      702,
+      855,
+      629,
+      434
+    ],
+    "random_02": [
+      789,
+      306,
+      230,
+      807
+    ],
+    "worst_psnr": [
+      702,
+      72,
+      8,
+      629
+    ]
+  },
+  "schema": 1,
+  "scope": "Frozen selected refiner; validation-only paired comparison with unchanged diagnostic selections",
+  "selected_ema_sha256": "1e2063cb4f3c6dd5c7898ffe066bb14fb326184a73131fe5634143e4f731f49d"
+}

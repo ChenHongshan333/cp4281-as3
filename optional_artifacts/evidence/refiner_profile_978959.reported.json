@@ -1,0 +1,218 @@
+{
+  "architecture": {
+    "activation": "SiLU after first five convolutions",
+    "convolutions": 6,
+    "dropout": 0.0,
+    "image_size": 128,
+    "initialization": "zero final weight and bias; exact identity",
+    "input": "float32 RGB from frozen query-token EMA",
+    "kernel": 3,
+    "name": "residual_refiner_v1",
+    "output": "clamp(base + float32 residual, 0, 1)",
+    "padding": "zero, one pixel per convolution",
+    "phase_channels": "sin(x*pi/2), cos(x*pi/2), sin(y*pi/2), cos(y*pi/2)",
+    "receptive_field": 13,
+    "resampling": false,
+    "width": 32
+  },
+  "completed_at_utc": "2026-10-19T13:00:31.001604+00:00",
+  "cuda": {
+    "device": "NVIDIA A100 80GB PCIe MIG 3g.40gb",
+    "runtime": "12.8",
+    "total_memory_bytes": 42144366592
+  },
+  "dataset_read": false,
+  "deterministic_algorithms": true,
+  "finite_nonzero_final_gradients": true,
+  "formal_optional_training_started": false,
+  "host": "xgph13",
+  "improvement_demonstrated": false,
+  "initial_identity_float32_and_bf16": true,
+  "job_id": "978959",
+  "loss_weights": {
+    "backbone": {
+      "bytes": 553433881,
+      "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
+    },
+    "calibration": {
+      "bytes": 7289,
+      "sha256": "a78928a0af1e5f0fcb1f3b9e8f8c3a2a5a3de244d830ad5c1feddc79b8432868"
+    }
+  },
+  "mandatory_renderer_loaded": false,
+  "model_checkpoint_written": false,
+  "new_downloads": false,
+  "optimizer_created": true,
+  "optional_complete": false,
+  "parameter_count": 39907,
+  "peak_cuda_allocated_bytes": 5677476352,
+  "peak_cuda_reserved_bytes": 7700742144,
+  "perceptual_parameters_frozen": true,
+  "proposed_budget": {
+    "effective_batch": 64,
+    "excludes": "queue, code preparation, train prediction cache, checkpoint IO and final full-metric/visual review",
+    "not_a_quality_prediction": true,
+    "profile_based_seconds": 1648.7189769275574,
+    "training_steps": 5000,
+    "validation_every": 500,
+    "validation_passes_including_identity": 11,
+    "with_25_percent_planning_slack_seconds": 2060.8987211594467
+  },
+  "protected_inputs_unchanged": true,
+  "protected_mandatory_source_count": 38,
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "repeated_ema_output_exact": true,
+  "seed": 428104,
+  "source_sha256": {
+    "cluster/profile_refiner.py": "b7de4fc2538f680ad349104757db5981cd14bc0c260b806a66b43482cec22dcd",
+    "optional_artifacts/frozen_inputs.json": "1a7de9d72f5220546f71243f5740b571611d0e2a8be9ad197b4b68aae6d52ef9",
+    "optional_artifacts/refiner.py": "c1c552c9e477f7dd3b20c76d87748e0bd2e32a73547b3a1261d9f7d986381d74",
+    "tests/test_residual_refiner.py": "71cc60abf455f4e350d24e508317c537f7023c6f5a73e34e49e8457d5e5e7205"
+  },
+  "status": "PASS",
+  "synthetic_only": true,
+  "synthetic_parameter_updates": 12,
+  "tf32": false,
+  "torch_version": "2.7.0+cu128",
+  "training_probe": {
+    "effective_batch": 64,
+    "excludes": "disk IO, random dataset indexing, base renderer inference, checkpoints and full validation",
+    "includes": "CPU-to-CUDA copies, L1 + 0.15 LPIPS + 0.1 first-difference matching, backward, clipping, AdamW, EMA",
+    "mean_seconds_per_update": 0.32914026790094797,
+    "micro_batch": 64,
+    "precision": "bf16 model / float32 residual and loss",
+    "seconds_per_update": [
+      0.3285587100108387,
+      0.3296375990030356,
+      0.3280652030080091,
+      0.3285167189897038,
+      0.32978085899958387,
+      0.32763851499476004,
+      0.32988649600883946,
+      0.3292406770051457,
+      0.3294494849978946,
+      0.3306284159916686
+    ],
+    "synthetic_losses": [
+      {
+        "gradient_l1": 0.016916140913963318,
+        "gradient_norm": 0.0005396700580604374,
+        "l1": 0.011964187026023865,
+        "loss": 0.01421582791954279,
+        "lpips": 0.0037335078231990337,
+        "step": 1
+      },
+      {
+        "gradient_l1": 0.01691616326570511,
+        "gradient_norm": 0.036058209836483,
+        "l1": 0.01199427805840969,
+        "loss": 0.014247424900531769,
+        "lpips": 0.003743536304682493,
+        "step": 2
+      },
+      {
+        "gradient_l1": 0.01691613718867302,
+        "gradient_norm": 0.008713888935744762,
+        "l1": 0.011966018006205559,
+        "loss": 0.014217658899724483,
+        "lpips": 0.003733517602086067,
+        "step": 3
+      },
+      {
+        "gradient_l1": 0.01691613718867302,
+        "gradient_norm": 0.016280386596918106,
+        "l1": 0.011970060877501965,
+        "loss": 0.014222265221178532,
+        "lpips": 0.003737274557352066,
+        "step": 4
+      },
+      {
+        "gradient_l1": 0.016916144639253616,
+        "gradient_norm": 0.026126328855752945,
+        "l1": 0.011979669332504272,
+        "loss": 0.014232619665563107,
+        "lpips": 0.003742237575352192,
+        "step": 5
+      },
+      {
+        "gradient_l1": 0.016916142776608467,
+        "gradient_norm": 0.022890111431479454,
+        "l1": 0.011976098641753197,
+        "loss": 0.01422877237200737,
+        "lpips": 0.003740396350622177,
+        "step": 6
+      },
+      {
+        "gradient_l1": 0.01691613718867302,
+        "gradient_norm": 0.013069014996290207,
+        "l1": 0.011967981234192848,
+        "loss": 0.014220008626580238,
+        "lpips": 0.0037360908463597298,
+        "step": 7
+      },
+      {
+        "gradient_l1": 0.01691613718867302,
+        "gradient_norm": 0.001094288658350706,
+        "l1": 0.011964187026023865,
+        "loss": 0.01421582791954279,
+        "lpips": 0.0037335162051022053,
+        "step": 8
+      },
+      {
+        "gradient_l1": 0.016916140913963318,
+        "gradient_norm": 0.009408852085471153,
+        "l1": 0.011966316029429436,
+        "loss": 0.014217974618077278,
+        "lpips": 0.0037336298264563084,
+        "step": 9
+      },
+      {
+        "gradient_l1": 0.016916144639253616,
+        "gradient_norm": 0.015698019415140152,
+        "l1": 0.011970067396759987,
+        "loss": 0.014221890829503536,
+        "lpips": 0.0037347269244492054,
+        "step": 10
+      },
+      {
+        "gradient_l1": 0.016916140913963318,
+        "gradient_norm": 0.01691078022122383,
+        "l1": 0.011971019208431244,
+        "loss": 0.014222884550690651,
+        "lpips": 0.0037350081838667393,
+        "step": 11
+      },
+      {
+        "gradient_l1": 0.016916140913963318,
+        "gradient_norm": 0.013947966508567333,
+        "l1": 0.01196888368576765,
+        "loss": 0.014220642857253551,
+        "lpips": 0.003734301310032606,
+        "step": 12
+      }
+    ],
+    "timed_updates": 10,
+    "warmup_updates": 2
+  },
+  "unit_test_optimizer_updates": 1,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 9,
+    "skipped": 0
+  },
+  "validation_probe": {
+    "batch": 8,
+    "includes": "resident float32 EMA inference and float64 PSNR reduction",
+    "mean_seconds_per_batch": 0.002194645398412831,
+    "seconds_per_batch": [
+      0.002228760000434704,
+      0.0022049440012779087,
+      0.00218460000178311,
+      0.0021791539911646396,
+      0.002175768997403793
+    ],
+    "timed_batches": 5,
+    "warmups": 2
+  }
+}

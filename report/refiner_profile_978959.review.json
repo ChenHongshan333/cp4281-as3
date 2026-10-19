@@ -1,0 +1,41 @@
+{
+  "checks": {
+    "all_four_profile_source_hashes_match": true,
+    "all_twelve_loss_terms_consistent": true,
+    "budget_arithmetic_recomputed": true,
+    "exact_initial_identity_float32_and_bf16_reported": true,
+    "finite_nonzero_gradients_reported": true,
+    "frozen_perceptual_parameters_reported": true,
+    "mandatory_report_unchanged": true,
+    "mandatory_sources_unchanged": 38,
+    "memory_margin_sufficient": true,
+    "raw_timing_means_recomputed": true,
+    "repeated_ema_exact_reported": true,
+    "synthetic_only_no_model_saved": true,
+    "unit_tests_all_nine_pass_without_skips": true
+  },
+  "evidence_limit": "User-pasted JSON/accounting; local source identity, arithmetic and scope checked. CUDA tests and memory readings are reported cluster observations, not locally rerun.",
+  "exclusions": "queue, code preparation, train prediction cache, checkpoint IO and final full-metric/visual review",
+  "formal_optional_training_started": false,
+  "improvement_demonstrated": false,
+  "interpretation": "Correctness/capacity and approximate runtime passed. This synthetic probe provides no evidence of restoration quality or generalization. A 5,000-step training run remains a proposal.",
+  "job_id": "978959",
+  "next_gate": "Wait for next-step authorization before implementing the isolated prediction-cache/training pipeline.",
+  "optional_complete": false,
+  "peak_allocated_GiB": 5.287561893463135,
+  "peak_reserved_GiB": 7.171875,
+  "provisional_5000_steps_minutes": 27.47864961545929,
+  "reported_result": "report/refiner_profile_978959.reported.json",
+  "reported_result_sha256": "4917b9e678fd34d9b01618bfe43f22cbb8cc2428e46f2327ca9c2b6133972692",
+  "reported_slurm_accounting": {
+    "elapsed": "00:00:26",
+    "exit_code": "0:0",
+    "node": "xgph13",
+    "state": "COMPLETED"
+  },
+  "reviewed_at_utc": "2026-10-19T13:01:43.581109+00:00",
+  "seconds_per_update": 0.32914026790094797,
+  "source_attachment_sha256": "a2e5888e41301e11e257a760f71e93e9a80820e8c02382f6b89ac5d0bd0d8476",
+  "status": "PASS",
+  "with_25_percent_planning_slack_minutes": 34.34831201932411
+}

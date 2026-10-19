@@ -1,0 +1,111 @@
+{
+  "additional_training_started": false,
+  "artifact_reduction_confirmed": false,
+  "bundle_sha256": "83c6fd6348eb80a0a35c891edb71e83d3402fec1e550e262897b4aa8e50f8a61",
+  "checks": {
+    "CSV_rows_match_JSON": 1000,
+    "all_7_trained_4_eval_38_mandatory_source_hashes_unchanged": true,
+    "all_baseline_rows_exactly_match_previous_diagnosis": true,
+    "all_four_page_title_pixels_identical": true,
+    "all_per_row_phase_arithmetic_and_aggregates_checked": true,
+    "duplicate_selected_images_pixel_identical": true,
+    "fixed_selections_reproduced": true,
+    "hashed_payload_files": 12,
+    "mandatory_report_unchanged": true,
+    "metric_means_deltas_and_directions_recomputed": true,
+    "original_mean_map_matches_diagnosis_pixel_exactly": true,
+    "paired_json_rows": 1000,
+    "safe_zip_members_crc": 13,
+    "truth_original_and_original_error_panels_match_diagnosis_pixel_exactly": true,
+    "unique_visually_reviewed_sample_ids": [
+      8,
+      72,
+      230,
+      306,
+      434,
+      629,
+      702,
+      789,
+      807,
+      855,
+      985
+    ]
+  },
+  "conclusion": "Small validation PSNR/LPIPS/L1 gains with a slight SSIM decrease. Both absolute boundary and interior residual-gradient errors increased; clear artifact removal was not demonstrated.",
+  "evaluation_review_complete": true,
+  "evidence_limit": "ZIP/manifest, all paired numeric records and figure pixels reviewed locally. Full raw prediction/target arrays and checkpoint tensors remain remote; raw-image metrics and refined mean-map construction were not independently recomputed locally.",
+  "grid_changes": {
+    "boundary_excess_reduction_percent": 1.0072062035801705,
+    "boundary_reduction_percent": -0.3119509066161623,
+    "boundary_to_interior_ratio_delta": -0.0031512199852512524,
+    "interior_reduction_percent": -0.5760247774474754
+  },
+  "integrated_report_sha256": "7029513313dce897363f93c92b8484210b518554b2b3a9f02cfb13af73455353",
+  "manifest_sha256": "2f10751cb9ffdae41c2beeb76ab4fd26c71481d73f8883b17189c6fa9faef10c",
+  "optional_complete": false,
+  "optional_experiment_complete": true,
+  "optional_success_claimed": false,
+  "per_image_directions": {
+    "l1": {
+      "improved": 745,
+      "same": 0,
+      "worse": 255
+    },
+    "lpips": {
+      "improved": 966,
+      "same": 0,
+      "worse": 34
+    },
+    "psnr": {
+      "improved": 839,
+      "same": 0,
+      "worse": 161
+    },
+    "ssim": {
+      "improved": 263,
+      "same": 0,
+      "worse": 737
+    }
+  },
+  "recommended_next_step": "Optional attempt documented with mixed validation results and no success claim. Final export/submission remains separate; no more experiments proposed.",
+  "report_integration_at_utc": "2026-10-19T15:06:14.367842+00:00",
+  "report_integration_complete": true,
+  "reviewed_at_utc": "2026-10-19T14:43:35.589606+00:00",
+  "scope": "Completed integrity, paired-row and visual review of validation refiner evaluation 979252",
+  "status": "PASS",
+  "test_ood_evaluated": false,
+  "validation_metrics": {
+    "base": {
+      "l1": 0.0049641179992829625,
+      "lpips": 0.025266358552500607,
+      "psnr": 38.39337414226309,
+      "ssim": 0.9752325135126125
+    },
+    "refined": {
+      "l1": 0.004900830047596249,
+      "lpips": 0.024474581436254084,
+      "psnr": 38.41378635168294,
+      "ssim": 0.9752095413320878
+    }
+  },
+  "visual_review": {
+    "files": [
+      "largest_grid_excess.png",
+      "random_01.png",
+      "random_02.png",
+      "worst_psnr.png",
+      "mean_error_comparison.png",
+      "phase_profile.png"
+    ],
+    "observations": [
+      "Original and refined predictions are visually very similar at the displayed 2x nearest scale; changes are subtle.",
+      "The periodic grid remains visible in both fixed-gain aggregate mean-error maps; there is no clear systematic grid removal in the selected views.",
+      "Dominant errors around heads, horns, contours and shadow boundaries remain in both versions.",
+      "No obvious severe new global blur was observed in the eleven selected samples; this is not a guarantee for all validation images.",
+      "The correction map has periodic and image-border patterns at x100 amplification; this does not by itself establish a new artifact visible at normal scale.",
+      "The phase chart shows slightly higher refined absolute residual gradients at every combined phase, consistent with the numeric data."
+    ],
+    "status": "COMPLETE"
+  },
+  "visual_review_complete": true
+}

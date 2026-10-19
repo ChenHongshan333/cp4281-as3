@@ -1,0 +1,53 @@
+{
+  "artifact_reduction_confirmed": false,
+  "checks": {
+    "all_38_mandatory_source_hashes_unchanged": true,
+    "all_5000_updates_complete": true,
+    "all_eleven_scheduled_validation_records_present": true,
+    "earliest_validation_maximum_selected": true,
+    "environment_matches_recovery": true,
+    "identity_baseline_reproduced": true,
+    "mandatory_report_unchanged": true,
+    "no_test_ood_or_base_parameter_updates_reported": true,
+    "protected_inputs_unchanged_reported": true,
+    "seven_source_hashes_match_current_and_recovery": true
+  },
+  "evidence_limit": "Training JSON and Slurm accounting pasted by user. Local source identity and selection arithmetic checked. Attachment starts after the cache JSON, so only its accounting is available. The matching training runner reports successful cache/identity checks; remote cache arrays and selected checkpoint were not copied or independently rehashed locally.",
+  "improvement_demonstrated": false,
+  "interpretation": "Small validation PSNR gain only. Artifact reduction, perceptual quality and generalization have not yet been evaluated; optional improvement is not established.",
+  "next_step": "Evaluate the frozen selected refiner once on validation: full metrics, residual-grid errors and paired before/after figures using the same fixed IDs. No further training or test/OOD access before authorization.",
+  "optional_complete": false,
+  "optional_training_complete": true,
+  "reported_result": "report/refiner_training_979063.reported.json",
+  "reported_result_sha256": "756506c9d21b2eaca3e4294eb603d64a036330838158efb240ad980a21bc351c",
+  "reported_slurm_accounting": {
+    "cache": {
+      "elapsed": "00:01:13",
+      "exit_code": "0:0",
+      "job_id": "979062",
+      "node": "xgpg7",
+      "state": "COMPLETED"
+    },
+    "training": {
+      "elapsed": "00:14:14",
+      "exit_code": "0:0",
+      "job_id": "979063",
+      "node": "xgpg7",
+      "state": "COMPLETED"
+    }
+  },
+  "reviewed_at_utc": "2026-10-19T13:53:54.029387+00:00",
+  "selected_ema": {
+    "filename": "best_step_00005000.pt",
+    "score": 38.41378635168294,
+    "sha256": "1e2063cb4f3c6dd5c7898ffe066bb14fb326184a73131fe5634143e4f731f49d",
+    "step": 5000
+  },
+  "selected_validation_psnr": 38.41378635168294,
+  "source_attachment_sha256": "762ebfaa1ebef0fb57e58de68c2a3a0a12e1069584bd853706c66f18844464ef",
+  "status": "PASS",
+  "training_loop_seconds": 834.9594111610204,
+  "validation_baseline_psnr": 38.39337414226308,
+  "validation_gain_db": 0.02041220941985955,
+  "validation_history_strictly_increasing": true
+}

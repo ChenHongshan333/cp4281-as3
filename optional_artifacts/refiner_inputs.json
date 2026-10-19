@@ -1,0 +1,25 @@
+{
+  "base_sha256": "142067fd4bf0e4b1c566963e82425c18d47c21f2f59c5ee1e90780971b4dac91",
+  "dependencies": {
+    "cache_data.py": "cbf04de1f360a95c6e36f2a29e2dc5f2516d6888da24803095947f05a42b0012",
+    "encoding.py": "35070a10b75a806bd258112a94880e308fa3fd78da76a6106002f9e2c3990e92",
+    "models/__init__.py": "5d7cb7329729723aaaeddb26f72fb74ebac4a36bfb6d70fe77a407cd91158fdf",
+    "models/query_token.py": "7ace75e9b9047f2ea2a0b52d22a3d0b2461b02999a8ed40702788805d86cd554",
+    "optional_artifacts/evidence/refiner_profile_978959.reported.json": "4917b9e678fd34d9b01618bfe43f22cbb8cc2428e46f2327ca9c2b6133972692",
+    "preprocessing.py": "9ff345e39f0aeab7230f3915516f37163a442b4e3789dbf44eada8abea7a921e",
+    "training/__init__.py": "8a360e2df70bc8d79c157af2f0c6dcf55d103b9e0207b1a2d2f64ffeb78c95f3",
+    "training/config.py": "5537d026749c4430af003a98380c22d6d4e554dbe5fc9bddc584b6f4a3019fa5",
+    "training/core.py": "84adca3e05e6f8ddd737d56844ca1e0c1f7d02a8091d2265350c6c2dff78aa5a",
+    "training/data.py": "29cccb3198a36aac55312bc6a3f537b5b51454a3c40d7cecfedb966c61eda65d",
+    "training/loss.py": "4cfd6143c295f5e837b8425dfb948511f3a2d1c8c4c0c12f285c82d7987f633b"
+  },
+  "profile_job": "978959",
+  "profile_sources": {
+    "cluster/profile_refiner.py": "b7de4fc2538f680ad349104757db5981cd14bc0c260b806a66b43482cec22dcd",
+    "optional_artifacts/frozen_inputs.json": "1a7de9d72f5220546f71243f5740b571611d0e2a8be9ad197b4b68aae6d52ef9",
+    "optional_artifacts/refiner.py": "c1c552c9e477f7dd3b20c76d87748e0bd2e32a73547b3a1261d9f7d986381d74",
+    "tests/test_residual_refiner.py": "71cc60abf455f4e350d24e508317c537f7023c6f5a73e34e49e8457d5e5e7205"
+  },
+  "schema": 1,
+  "scope": "Optional residual refiner only; existing training/evaluation sources and selected base remain frozen"
+}

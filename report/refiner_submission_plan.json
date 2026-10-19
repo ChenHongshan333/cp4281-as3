@@ -1,0 +1,25 @@
+{
+  "all_seven_validated_source_hashes_unchanged": true,
+  "automatic_pretraining_checks": [
+    "matching passed recovery sources",
+    "prediction cache contract/hashes",
+    "original target cache identities",
+    "identity validation baseline"
+  ],
+  "cache_time_limit": "00:15:00",
+  "completion_review": "report/refiner_training_979063.review.json",
+  "dependency": "afterok cache job; cache failure prevents training start",
+  "job_ids": {
+    "cache": "979062",
+    "training": "979063"
+  },
+  "prepared_at_utc": "2026-10-19T13:27:01.493717+00:00",
+  "recovery_job": "979041",
+  "scope": "Respond to urgent request to begin training: submit prerequisite cache and dependent training together, without another manual gate",
+  "status": "COMPLETION_REPORTED",
+  "submitted": true,
+  "train_time_limit": "01:00:00",
+  "training_complete_confirmed": true,
+  "training_started_confirmed": true,
+  "training_steps": 5000
+}

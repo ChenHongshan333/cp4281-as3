@@ -6,7 +6,7 @@
 
 This project learns the mapping from camera, lighting and material parameters to an image of a fixed Stanford dragon scene. A reproducible Blender/Cycles pipeline generated 12,500 paired images and parameter records. After lighting calibration and data verification, two deterministic neural renderers were trained: the required query-token transformer and a feature-wise linear modulation (FiLM) convolutional decoder.
 
-The transformer achieved **38.442125 dB** test peak signal-to-noise ratio (PSNR), compared with **32.334418 dB** for FiLM. Both exceeded the mean-image and nearest-training-input baselines. FiLM provided lower inference latency and greater insensitivity to light-slot order, while the transformer achieved better image quality on the test split, the higher-viewpoint out-of-distribution (OOD) split and the prescribed camera orbit. The following sections cover the generator, dataset, calibration and reproducibility requirements in Part 1, followed by the encoding, architectures, training and E1–E7 evaluation in Part 2.
+The transformer achieved **38.442125 dB** test peak signal-to-noise ratio (PSNR), compared with **32.334418 dB** for FiLM. Both exceeded the mean-image and nearest-training-input baselines. FiLM provided lower inference latency and greater insensitivity to light-slot order, while the transformer achieved better image quality on the test split, the higher-viewpoint out-of-distribution (OOD) split and the prescribed camera orbit. The following sections cover the generator, dataset, calibration and reproducibility requirements in Part 1, followed by the encoding, architectures, training and E1–E7 evaluation in Part 2. An optional residual-refinement attempt is reported separately: small validation metric gains did not establish successful artifact removal.
 
 ## Part 1: Generate the data
 
@@ -411,13 +411,95 @@ The required transformer gives the strongest quality results in this experiment:
 
 The second model offers a distinct result. FiLM uses about **17.47M parameters** versus **24.69M**, runs faster at both measured batch sizes, and is nearly invariant numerically to light-slot reversal. Its shared light-set representation achieves the intended symmetry, but the observed image quality does not match the transformer. The experiment therefore demonstrates a measured tradeoff between these implementations rather than a uniformly superior replacement.
 
-The conclusions are limited to one fixed scene, one formal seed per architecture, the chosen sampling ranges and one prescribed orbit. No multi-seed uncertainty study or component ablation was performed. The OOD test changes only the camera-elevation proposal. Qualitative review samples selected views; full decoding and low temporal error do not guarantee absence of every perceptual artifact. Artifact-removal and higher-resolution optional tasks are not claimed.
+The conclusions are limited to one fixed scene, one formal seed per architecture, the chosen sampling ranges and one prescribed orbit. No multi-seed uncertainty study or component ablation was performed. The OOD test changes only the camera-elevation proposal. Qualitative review samples selected views; full decoding and low temporal error do not guarantee absence of every perceptual artifact. The optional artifact-removal attempt below did not establish successful removal. Higher-resolution work was not attempted.
 
 This report covers both models' architectures and design choices, identical training settings and the training/selection process, followed by E1–E7. The accompanying deliverables are the two E4 MP4 files linked above. Raw dataset images, cache arrays and pretrained/checkpoint files are not part of the report/video submission.
 
+## Optional task: Remove artifacts
+
+### Motivation and method
+
+The original transformer's validation mean absolute-error map showed a periodic grid, while individual residuals also involved horns, contours and cast shadows. A small convolutional postprocessor was tested to share information across the transformer's 4 x 4 output-patch boundaries. This experiment is separate from the two required models and does not replace their E1-E7 results or E4 videos.
+
+The query-token EMA selected at step 40,000 remains frozen. For its RGB prediction $p$, the refiner outputs
+
+$$
+\tilde p=\operatorname{clip}\bigl(p+g_\phi([p,c]),0,1\bigr),
+$$
+
+where $c$ contains four fixed coordinate channels: $\sin(\pi x/2)$, $\cos(\pi x/2)$, $\sin(\pi y/2)$ and $\cos(\pi y/2)$. These identify position within the known four-pixel period. They are image coordinates; the original renderer still receives exactly the prescribed 62-dimensional scene input.
+
+The refiner uses **six overlapping 3 x 3 convolutions**, width **32**, zero padding and SiLU after the first five layers. Its receptive field is **13 x 13**. It has no normalization, resampling or dropout. The final convolution's weights and bias start at zero, making the initial output exactly equal to $p$. Only **39,907 parameters** are trained; the frozen transformer plus refiner contains **24,732,947 parameters**. Overlapping convolutions and phase coordinates are design choices for addressing local periodic errors; no ablation isolates their contributions.
+
+### Training and selection
+
+Unquantized float32 base predictions were cached for the original **10,000 training and 1,000 validation images**, using float32 inference, batch 8, deterministic algorithms and TF32 disabled. Targets remain the original 128px uint8 cache divided by 255. No augmentation, re-rendering or preprocessing change was introduced. The original renderer received no parameter updates.
+
+The objective adds first-difference matching to the original reconstruction/perceptual loss:
+
+$$
+L=L_1+0.15L_{\mathrm{LPIPS}}+0.1L_{\mathrm{grad}},\qquad
+L_{\mathrm{grad}}=\tfrac12\left(\operatorname{mean}|\Delta_x r|+\operatorname{mean}|\Delta_y r|\right),
+\quad r=\tilde p-y.
+$$
+
+The means cover all horizontal/vertical RGB edges, including interiors and patch boundaries. This term matches local image changes against the target rather than directly penalizing all predicted edges.
+
+| Setting | Optional refiner |
+|---|---|
+| Steps / batch and micro-batch / seed | 5,000 / 64 / 428104 |
+| Optimizer | AdamW, LR 2e-4, weight decay 0.01, betas (0.9, 0.999), gradient clipping 1.0 |
+| Schedule | 250-step linear warmup, then cosine decay to 1e-5 |
+| Precision / EMA | bf16 convolutions; float32 residual addition and loss; EMA decay 0.999 |
+| Validation selection | Float32 EMA PSNR on all 1,000 images every 500 steps, including the step-0 identity; earliest maximum retained |
+| Recovery | Atomic state save every 250 steps; online/EMA/AdamW/RNG/shuffle state restored together |
+| Completion | 5,000 updates; training job 979063, 14 min 14 s on xgpg7 / NVIDIA A100-PCIE-40GB |
+
+The cache job completed in 1 min 13 s. All eleven validation passes, including step 0, were recorded. PSNR increased at each recorded pass, selecting **EMA step 5,000** with **38.413786 dB**, compared with **38.393374 dB** for identity. Synthetic recovery checks matched continuous and interrupted/resumed states exactly. This was one training attempt with the settings above; no additional tuning followed its evaluation.
+
+### Validation results and visual review
+
+The selected checkpoint was evaluated once for the full paired metric set, with float32/batch-8 inference and the same PSNR/SSIM/LPIPS definitions as Part 2. The baseline reproduced the earlier diagnosis exactly. Metrics use unquantized predictions; the refiner's output clamp is part of its architecture, and evaluation adds no further clipping or quantization. Because this validation split also selected the EMA, the table describes selection-set performance. **No optional test or OOD evaluation was performed.**
+
+| Validation metric | Original transformer | Transformer + refiner | Change |
+|---|---:|---:|---:|
+| PSNR (dB), higher better | 38.393374 | 38.413786 | +0.020412 |
+| SSIM, higher better | 0.975232514 | 0.975209541 | -0.000022972 |
+| LPIPS, lower better | 0.025266359 | 0.024474581 | -0.000791777 (3.13% lower) |
+| L1, lower better | 0.004964118 | 0.004900830 | -0.000063288 (1.27% lower) |
+
+PSNR improved on **839/1000** images, LPIPS on **966/1000**, L1 on **745/1000**, and SSIM on **263/1000**. The small PSNR/perceptual-distance gains therefore coexist with a slight SSIM decrease; the metrics do not indicate uniform improvement.
+
+For a patch-boundary diagnostic, let $r$ be prediction minus target. Absolute first differences $|\Delta_x r|$ and $|\Delta_y r|$ are grouped by the right/lower pixel coordinate modulo four. Phase 0 crosses patch boundaries; the remaining phases form the interior control. Aggregate means pool all applicable RGB edges across the 1,000 images using their actual counts.
+
+| Residual-gradient statistic | Original | Refined | Relative change |
+|---|---:|---:|---:|
+| Boundary mean $B$ | 0.005337025 | 0.005353674 | +0.312% |
+| Interior mean $I$ | 0.004446840 | 0.004472455 | +0.576% |
+| Boundary excess $B-I$ | 0.000890185 | 0.000881219 | -1.007% |
+| Boundary/interior ratio $B/I$ | 1.200184 | 1.197033 | -0.263% |
+
+Although the excess and ratio decreased, **absolute boundary and interior errors both increased**. The smaller ratio partly reflects the larger relative increase in interior error. It does not establish removal of patch artifacts. This diagnostic describes residual structure and does not, by itself, identify its architectural cause.
+
+![Validation mean error before and after residual refinement](outputs/optional_review/validation_eval_979252/mean_error_comparison.png)
+
+*Figure 9. Mean absolute RGB error over all 1,000 validation images, before and after refinement, both displayed at fixed gain x20. Periodic grid structure remains in both maps. The right panel shows mean absolute correction at its separately labeled gain x100; its periodic/border patterns at this amplification do not establish a new artifact visible at native scale.*
+
+Visual review retained the original diagnostic selections: eight random IDs from seed 428103, four lowest-baseline-PSNR IDs, and four largest-baseline-boundary-excess IDs. Overlaps were retained, giving **11 unique images** across four pages. No examples were replaced using the refiner's results. The original/refined predictions looked very similar at the displayed scale; dominant head/horn, contour and shadow discrepancies remained. No obvious severe new global blur was observed in these samples, without a claim covering every validation image.
+
+![Fixed validation boundary-excess examples before and after refinement](outputs/optional_review/validation_eval_979252/largest_grid_excess.png)
+
+*Figure 10. The four preselected largest-boundary-excess validation IDs, 72, 702, 985 and 8. Columns are truth, original, refined, original absolute error x4 and refined absolute error x4. Native 128px panels are enlarged 2x by nearest-neighbor only. Both error columns use the same fixed gain. Differences are subtle and the main geometric/shadow residuals remain; ID 985 also has a small PSNR decrease.*
+
+### Outcome and limitations
+
+**Successful artifact removal was not demonstrated.** The refiner produced modest validation PSNR, LPIPS and L1 improvements, with a slight SSIM decrease. The grid remained visible in aggregate error maps and there was no clear systematic removal in the fixed examples; the absolute boundary-error diagnostic also worsened. These results support a limited quality tradeoff from this single attempt, rather than completion of the optional removal objective.
+
+The experiment covers one scene, one refiner seed and 5,000 updates. There was no component ablation, alternative restoration-method comparison or independent optional test/OOD evaluation. Original Part 2 checkpoints, E1-E7 measurements and E4 videos remain the mandatory submission results. Higher-resolution work was not attempted.
+
 ## Evidence and reproducibility index
 
-The tables use saved experiment results, rounded for presentation. Part 1's final pixel statistics use the independent native-precision audit. Cluster job outputs were supplied by the project owner and preserved as reported records; copied E3/E4 artifacts additionally passed local integrity/visual checks. No new training, rendering or test-based tuning was carried out to write this report. Reproduction commands are in [README.md](README.md).
+The tables use saved experiment results, rounded for presentation. Part 1's final pixel statistics use the independent native-precision audit. Cluster job outputs were supplied by the project owner and preserved as reported records; copied E3/E4 and optional figures additionally passed local integrity/visual checks. This update uses the completed runs documented above; no additional training, rendering or test-based tuning was performed during writing. Reproduction commands are in [README.md](README.md).
 
 | Evidence | Saved record |
 |---|---|
@@ -433,3 +515,6 @@ The tables use saved experiment results, rounded for presentation. Part 1's fina
 | E4 | [Ground truth](report/orbit_ground_truth_973453.reported.json), [prediction metrics](report/orbit_predictions_975301.reported.json), [completed local media review](report/orbit_media_975549.local.json) |
 | E6 | [Permutation metrics](report/permutation_971699.reported.json) |
 | E7 | [Network timings](report/speed_network_971879.compact.reported.json), [Cycles timings](report/speed_cycles_972256.reported.json), [comparison CSV](report/speed_cycles_972256.reported.csv) |
+| Optional artifact diagnosis and method | [Validation diagnosis](report/artifact_diagnosis_978783.reported.json), [refiner](optional_artifacts/refiner.py), [training recipe/adapter](optional_artifacts/refiner_training.py) |
+| Optional training and selection | [Training result](report/refiner_training_979063.reported.json), [completion/selection review](report/refiner_training_979063.review.json) |
+| Optional paired validation and visual review | [Evaluation result](report/refiner_evaluation_979252.reported.json), [paired score CSV](outputs/optional_review/validation_eval_979252/per_image.csv), [fixed selections](outputs/optional_review/validation_eval_979252/selection.json), [completed local review](report/refiner_evaluation_979252.local.json), [phase chart](outputs/optional_review/validation_eval_979252/phase_profile.png) |

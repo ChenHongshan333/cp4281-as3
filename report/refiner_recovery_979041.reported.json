@@ -1,0 +1,106 @@
+{
+  "base_parameter_updates": 0,
+  "checkpoint_root": "/home/h/hongshan/cp4281/as3/outputs/optional_artifacts/recovery_979041",
+  "compared_states": [
+    "online",
+    "EMA",
+    "AdamW",
+    "RNG",
+    "shuffle/cursor",
+    "step",
+    "loss/LR history",
+    "validation history",
+    "selected EMA tensors"
+  ],
+  "completed_at_utc": "2026-10-19T13:22:59.586258+00:00",
+  "cuda": {
+    "device": "NVIDIA A100-PCIE-40GB",
+    "runtime": "12.8",
+    "total_memory_bytes": 42404806656
+  },
+  "dataset_read": false,
+  "deterministic_algorithms": true,
+  "diagnostic_artifact_bytes": 3266830,
+  "diagnostic_checkpoints_written": true,
+  "gpu_recovery_exact": true,
+  "gpu_synthetic_optimizer_updates": 8,
+  "host": "xgpg7",
+  "improvement_demonstrated": false,
+  "job_id": "979041",
+  "loss_weights": {
+    "backbone": {
+      "bytes": 553433881,
+      "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
+    },
+    "calibration": {
+      "bytes": 7289,
+      "sha256": "a78928a0af1e5f0fcb1f3b9e8f8c3a2a5a3de244d830ad5c1feddc79b8432868"
+    }
+  },
+  "mandatory_renderer_loaded": false,
+  "mode": "check",
+  "new_downloads": false,
+  "optional_complete": false,
+  "optional_training_complete": false,
+  "optional_training_started": false,
+  "peak_cuda_allocated_bytes": 140169216,
+  "perceptual_parameters_frozen": true,
+  "proposed_config": {
+    "batch_size": 64,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "ema_decay": 0.999,
+    "grad_clip": 1.0,
+    "gradient_weight": 0.1,
+    "image_size": 128,
+    "learning_rate": 0.0002,
+    "log_every": 50,
+    "lpips_weight": 0.15,
+    "micro_batch": 64,
+    "min_lr_ratio": 0.05,
+    "precision": "bf16",
+    "purpose": "optional_refiner",
+    "save_every": 250,
+    "seed": 428104,
+    "total_steps": 5000,
+    "validation_batch": 8,
+    "validation_every": 500,
+    "warmup_steps": 250,
+    "weight_decay": 0.01
+  },
+  "protected_inputs_unchanged": true,
+  "protected_mandatory_source_count": 38,
+  "python": "/home/h/hongshan/miniconda3/envs/vipe/bin/python",
+  "seed": 428104,
+  "source_sha256": {
+    "cluster/train_refiner.py": "6fd31bee3b7238d201d841a80789fdc8ba9c8eea894865c910f2812305177e2c",
+    "cluster/train_refiner.sbatch": "c3ead0fd90df27d08f17d329145a272eac9b3845bd44999e5f9019294b4be29b",
+    "optional_artifacts/refiner.py": "c1c552c9e477f7dd3b20c76d87748e0bd2e32a73547b3a1261d9f7d986381d74",
+    "optional_artifacts/refiner_inputs.json": "62543cd380fc7f0625eb4e0b4e9fb6166a54722cf35fd78c59503ba6cd3cb25a",
+    "optional_artifacts/refiner_pipeline.py": "7b674cce0cb53e2f37ebe99adc77d1494fd17b75284fc49d0f4cc0661e62ac1d",
+    "optional_artifacts/refiner_training.py": "582a4a9bdd3e62343dcccfd115366824f029c097af974c96fd17a58638b42a27",
+    "tests/test_refiner_training.py": "9b77e772aca05bb9eef828a5c750c691894e640c87453a8783102f7a35a0ef08"
+  },
+  "splits_read": [],
+  "status": "PASS",
+  "synthetic_only": true,
+  "test_ood_read": false,
+  "tf32": false,
+  "unit_test_synthetic_optimizer_updates": 13,
+  "unit_tests": {
+    "errors": 0,
+    "failures": 0,
+    "run": 14,
+    "skipped": 0
+  },
+  "versions": {
+    "lpips": "0.1.4",
+    "numpy": "2.1.2",
+    "scikit-image": "0.25.2",
+    "scipy": "1.15.1",
+    "torch": "2.7.0+cu128",
+    "torchvision": "0.22.0+cu128"
+  }
+}

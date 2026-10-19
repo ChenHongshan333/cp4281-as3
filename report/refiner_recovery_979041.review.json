@@ -1,0 +1,32 @@
+{
+  "cache_started": false,
+  "checks": {
+    "GPU_recovery_exact_reported": true,
+    "all_38_mandatory_source_hashes_unchanged": true,
+    "all_seven_source_hashes_match_preparation_and_current_files": true,
+    "config_matches_actual_defaults": true,
+    "environment_and_offline_weights_match_readiness": true,
+    "fourteen_tests_no_skips": true,
+    "mandatory_report_unchanged": true,
+    "synthetic_only_no_dataset_or_original_checkpoint_reads_reported": true
+  },
+  "diagnostic_artifact_bytes": 3266830,
+  "evidence_limit": "Cluster test outcomes and tensor equivalence are reported by the matching runner; the diagnostic tensor files were not copied or re-executed locally.",
+  "improvement_demonstrated": false,
+  "job_id": "979041",
+  "next_gate": "Prediction-cache generation is ready for the next explicitly authorized step, using recovery job 979041. No additional code upload is required.",
+  "optional_complete": false,
+  "optional_training_started": false,
+  "recovery_scope": "Four continuous synthetic CUDA optimizer updates versus two + disk save/load + two resumed updates, in one Slurm interpreter. Compared persisted online/EMA/AdamW/RNG/shuffle/loss/LR/history and selected EMA tensors.",
+  "reported_result": "report/refiner_recovery_979041.reported.json",
+  "reported_result_sha256": "7ec66048dc1fe464fcdc7a0eab58bd56973ffd775454b93f3e43b7269f43de2e",
+  "reported_slurm_accounting": {
+    "elapsed": "00:00:12",
+    "exit_code": "0:0",
+    "node": "xgpg7",
+    "state": "COMPLETED"
+  },
+  "reviewed_at_utc": "2026-10-19T13:24:23.892550+00:00",
+  "source": "User-pasted JSON and sacct output in conversation",
+  "status": "PASS"
+}
