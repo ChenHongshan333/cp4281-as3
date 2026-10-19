@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "reviewed_at_utc": "2026-10-19T05:38:31.293477+00:00",
+  "scope": "Mandatory REPORT.md content against assignment3.md; final export/upload not covered",
+  "report_sha256": "9232475482a8ea9715511460269c843344b889c94e509850b2ebd8e3659b2bb0",
+  "assignment_sha256": "7a714621faae987f6e968e897e592544c956631416489bac463b9e36a71684ff",
+  "all_46_local_links_exist": true,
+  "eight_embedded_figures": true,
+  "E3_eight_random_four_worst_each_model": true,
+  "E1_to_E7_both_models_present": true,
+  "displayed_tables_and_derived_comparisons_match": true,
+  "both_reviewed_video_payload_hashes_match": true,
+  "minor_clarifications": [
+    "Principled floor material explicitly named",
+    "36 mm sensor width and horizontal fit explicitly separated"
+  ],
+  "new_experiment_or_download": false,
+  "actual_submission_confirmed": false
+}

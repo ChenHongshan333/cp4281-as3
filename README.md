@@ -3,7 +3,7 @@
 Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
 See [assignment3.md](assignment3.md) for the full specification.
 
-**Status (2026-10-19):** Part 1 and both formal training runs are complete. E1-E7 results and reviewed E4 videos are ready; final report assembly and submission remain pending.
+**Status (2026-10-19):** Part 1, both formal training runs and E1-E7 are complete. The full [report](REPORT.md) passed the [assignment-content check](report/report_requirement_check.md); required figures and reviewed E4 videos are available. Final export/formatting and submission remain pending.
 
 ## 0. Setup
 
@@ -182,7 +182,7 @@ Final report formatting and distribution figures remain to be assembled from sav
 
 ## Part 2: Train the neural renderer
 
-**Complete:** both models trained for 40,000 updates; all E1-E7 results and E4 media are available. Final report assembly remains pending.
+**Complete:** both models trained for 40,000 updates; all E1-E7 results and E4 media are available. The full [report](REPORT.md) covers both parts and passed the assignment-content check; final export/formatting remains pending.
 
 **Pipeline:** fixed 62-D encoding -> one-time 128px cache -> two independent training runs -> validation-selected EMA checkpoints -> E1-E7 evaluation -> report and videos.
 
@@ -428,7 +428,7 @@ The preserved orbit supervisor also checks the completed E7.1 record. These comm
 | E6 / E7 raw records (cluster) | `outputs/permutation/e6_v1/`, `outputs/speed/` |
 | Full-precision results and reviewed evidence (local) | Linked JSON/CSV files under `report/` |
 
-The report must explain model 2's design, both training settings/processes and E1-E7 comparisons. Use full-precision source records for tables; distinguish validation, test, OOD and orbit results. Diagnostic/profile losses and timings are not formal quality or E7 results. [Submission checklist](report/submission_readiness.md) maps the report requirements to evidence.
+The full [REPORT.md](REPORT.md) follows assignment sections 1.1-1.6 and 2.1-2.6, including model 2's rationale, both training settings/processes and E1-E7 comparisons. It embeds the final pilot sheet, all six E3 pages and the orbit PSNR plot. Tables were checked against saved JSON/CSV records; validation, test, OOD and orbit results are distinguished. Diagnostic/profile losses and timings are not formal quality or E7 results. The [pre-draft submission checklist](report/submission_readiness.md) maps requirements to source evidence.
 
 ## Optional tasks
 
@@ -438,6 +438,6 @@ Not performed or claimed. No optional improvement is needed to satisfy the manda
 
 **Deadline:** October 19, 2026, 23:59, according to the assignment.
 
-Submit the **complete report and both E4 MP4s**. Include Part 1 sampler/statistics/calibration/re-render evidence, Part 2 architecture/training/E1-E7, all required E3 examples, the orbit PSNR plot and both E_temp values. Experiments and media are complete; report writing/layout and final delivery organization remain pending.
+Submit the **complete report and both E4 MP4s**. [REPORT.md](REPORT.md) contains Part 1 sampler/statistics/calibration/re-render evidence, Part 2 architecture/training/E1-E7, all required E3 examples, the orbit PSNR plot and both E_temp values. Its [requirement check](report/report_requirement_check.md) passed, including 46 local links, eight embedded figures and table/derived-value checks. Experiments, media and report content are complete; final export/formatting and delivery organization remain pending. The Markdown figures reference existing local files under `outputs/`; preserve or embed those assets in the delivered report. Attach both videos as actual files. No PDF or submission bundle has been created in this step.
 
-Do not submit dataset images. The handout does not request code/checkpoint uploads or specify report format, page limit or ZIP layout. [Full requirement audit](report/submission_readiness.md).
+Do not submit dataset images. The handout does not request code/checkpoint uploads or specify report format, page limit or ZIP layout. [Current report-content check](report/report_requirement_check.md); [pre-draft evidence inventory](report/submission_readiness.md).
