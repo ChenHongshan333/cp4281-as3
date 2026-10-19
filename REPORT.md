@@ -8,6 +8,37 @@ This project learns the mapping from camera, lighting and material parameters to
 
 The transformer achieved **38.442125 dB** test peak signal-to-noise ratio (PSNR), compared with **32.334418 dB** for FiLM. Both exceeded the mean-image and nearest-training-input baselines. FiLM provided lower inference latency and greater insensitivity to light-slot order, while the transformer achieved better image quality on the test split, the higher-viewpoint out-of-distribution (OOD) split and the prescribed camera orbit. The following sections cover the generator, dataset, calibration and reproducibility requirements in Part 1, followed by the encoding, architectures, training and E1–E7 evaluation in Part 2. An optional residual-refinement attempt is reported separately: small validation metric gains did not establish successful artifact removal.
 
+## Contents
+
+- [Overview](#overview)
+- [Part 1: Generate the data](#part-1-generate-the-data)
+  - [1.1 Fixed scene](#11-fixed-scene)
+  - [1.2 Generator and parameter sampling](#12-generator-and-parameter-sampling)
+  - [1.3 JSON records and deterministic generation](#13-json-records-and-deterministic-generation)
+  - [1.4 Calibration history](#14-calibration-history)
+  - [1.5 Final dataset: statistics, distributions and reproducibility](#15-final-dataset-statistics-distributions-and-reproducibility)
+  - [1.6 Part 1 outcome](#16-part-1-outcome)
+- [Part 2: Train the neural renderer](#part-2-train-the-neural-renderer)
+  - [2.1 Input encoding](#21-input-encoding)
+  - [2.2 Data pipeline](#22-data-pipeline)
+  - [2.3 Model architectures](#23-model-architectures)
+  - [2.4 Training settings and process](#24-training-settings-and-process)
+  - [2.5 Evaluation results](#25-evaluation-results)
+    - [E1: Test metrics and trivial predictors](#e1-test-metrics-and-trivial-predictors)
+    - [E2: Results by light count](#e2-results-by-light-count)
+    - [E3: Qualitative comparison and failure cases](#e3-qualitative-comparison-and-failure-cases)
+    - [E4: Camera-orbit video, PSNR and temporal error](#e4-camera-orbit-video-psnr-and-temporal-error)
+    - [E5: OOD generalization](#e5-ood-generalization)
+    - [E6: Light-slot permutation](#e6-light-slot-permutation)
+    - [E7: Inference speed versus Cycles](#e7-inference-speed-versus-cycles)
+  - [2.6 Discussion and deliverables](#26-discussion-and-deliverables)
+- [Optional task: Remove artifacts](#optional-task-remove-artifacts)
+  - [Motivation and method](#motivation-and-method)
+  - [Training and selection](#training-and-selection)
+  - [Validation results and visual review](#validation-results-and-visual-review)
+  - [Outcome and limitations](#outcome-and-limitations)
+- [Evidence and reproducibility index](#evidence-and-reproducibility-index)
+
 ## Part 1: Generate the data
 
 ### 1.1 Fixed scene

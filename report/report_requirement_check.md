@@ -2,7 +2,7 @@
 
 **Checked:** 2026-10-19. **Authority:** local [assignment3.md](../assignment3.md). **Result:** all explicitly required report content is present in [REPORT.md](../REPORT.md); no mandatory report-content omission was identified.
 
-This checks the current Markdown report, including the documented optional attempt. Part 1 and Part 2 through E7 are unchanged from the previously checked draft; their numerical audit is retained. The new optional tables were compared with saved records at displayed precision. This check does not record an upload or verify a future PDF export.
+This checks the current Markdown report, including the documented optional attempt and its added contents navigation. Part 1 and Part 2 through E7 retain their checked experimental content; their numerical audit is retained. Optional tables were compared with saved records at displayed precision. The final 27-page PDF and two actual MP4 files are prepared in `as3_submission/`; export checks are recorded separately in [submission_package_check.json](submission_package_check.json). This does not record an upload.
 
 | Requirement | Location in REPORT.md | Result |
 |---|---|---|
@@ -26,7 +26,7 @@ This checks the current Markdown report, including the documented optional attem
 | E6: reverse active light slots on eligible test scenes; before/after/paired PSNR for both | E6: all three requested PSNRs, 746-scene scope and floating-point/cap interpretation | Present |
 | E7: batch-1 and batched network ms/image compared with Cycles s/image | E7: both model/batch cases, hardware, method, direct 128px Cycles and separately labeled 512px reference | Present |
 | 2.6 Clear comparison of both models | E1-E7 discussion and 2.6: quality, generalization, temporal behavior, permutation sensitivity, speed and limitations | Present |
-| Submission: report and E4 video; exclude raw dataset images | 2.6 and accompanying local MP4s; original dataset excluded, selected report figures embedded | Ready content/media; final delivery pending |
+| Submission: report and E4 video; exclude raw dataset images | `as3_submission/REPORT.pdf` and both E4 MP4s; original dataset excluded, ten report figures embedded | Prepared; actual upload not recorded |
 | Optional tasks | Separate Remove artifacts section: diagnosis, refiner architecture/loss, 5,000-step training and EMA selection, paired validation metrics/grid diagnostic, two reviewed figures and limitations | Attempt documented; successful removal not demonstrated; no optional test/OOD or higher-resolution claim |
 
 ## Asset and numerical verification
@@ -43,4 +43,4 @@ The handout does not require a specific report format/page count, extra experime
 
 ## Delivery boundary
 
-The Markdown report references existing local image assets. A submission/export must preserve or embed those figures; copying `REPORT.md` alone to another directory does not package them. The two MP4s must accompany the report as actual files; hyperlinks alone are not video submission. No raw dataset tree should be included. Actual upload and visual verification of a future exported report remain separate from this content check. This documentation update performed no new training, rendering, download or installation. All mandatory and optional experiment source hashes remain unchanged.
+The final PDF embeds all ten image assets, with pixel identity checked against the source figures. Its single-page contents has correct page references and internal links; body text and captions are justified. All 27 rendered pages were visually inspected, with higher-resolution checks of the contents, orbit formula/chart and optional formula/settings. The two copied MP4 hashes match the previously decoded and playback-reviewed originals. The submission folder contains exactly those three files, without raw dataset images, caches or weights. Actual upload remains the owner's next action. This preparation performed no new experiments, downloads or installations. All experiment sources and recorded measurements remain unchanged.

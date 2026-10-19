@@ -1,5 +1,5 @@
 {
-  "PDF_or_submission_bundle_created": false,
+  "PDF_or_submission_bundle_created": true,
   "actual_submission_confirmed": false,
   "all_local_links_exist": true,
   "assignment_sha256": "7a714621faae987f6e968e897e592544c956631416489bac463b9e36a71684ff",
@@ -31,9 +31,22 @@
     "two_optional_figures_match_reviewed_manifest": true,
     "validation_only_and_selection_set_scope_explicit": true
   },
-  "report_sha256": "7029513313dce897363f93c92b8484210b518554b2b3a9f02cfb13af73455353",
-  "reviewed_at_utc": "2026-10-19T15:06:14.445164+00:00",
+  "report_sha256": "d0ba863f7402646358de9a58036895e69b6426d07ba7a69b848ba57ed9b5faec",
+  "reviewed_at_utc": "2026-10-19T15:54:10.273399+00:00",
   "scope": "Current REPORT.md against assignment3.md, including faithful optional attempt; final export/upload excluded",
   "status": "PASS",
-  "word_count": 7107
+  "word_count": 7255,
+  "markdown_contents_anchors_verified": 28,
+  "final_export": {
+    "record": "report/submission_package_check.json",
+    "PDF_pages": 27,
+    "embedded_figures": 10,
+    "contents_entries": 30,
+    "body_alignment": "justified",
+    "submission_files": [
+      "film_conv_orbit.mp4",
+      "query_token_orbit.mp4",
+      "REPORT.pdf"
+    ]
+  }
 }

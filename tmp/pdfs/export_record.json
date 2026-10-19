@@ -1,0 +1,236 @@
+{
+  "report_markdown_sha256": "d0ba863f7402646358de9a58036895e69b6426d07ba7a69b848ba57ed9b5faec",
+  "embedded_images": [
+    {
+      "path": "outputs\\smoke_review\\pilot_final\\contact_sheet.png",
+      "sha256": "7a51f7aa9a40c746b0ce4556850cbf32b658aeb5e7911cb23a86d3ccf88be2b1",
+      "drawn_width_points": 467.02702702702703,
+      "drawn_height_points": 540.0
+    },
+    {
+      "path": "outputs\\qualitative_review\\e3_v1\\query_token\\random_01.png",
+      "sha256": "7ddcf6d172a971a7c5ca3c6c60d40ba38dd727cfb5ca4ecb96a1c7ea20266fd6",
+      "drawn_width_points": 441.9889502762431,
+      "drawn_height_points": 625.0
+    },
+    {
+      "path": "outputs\\qualitative_review\\e3_v1\\query_token\\random_02.png",
+      "sha256": "e7b817267c550922c679ac8abf9a99d0a8003c654dd7473ddcc01255060934dd",
+      "drawn_width_points": 441.9889502762431,
+      "drawn_height_points": 625.0
+    },
+    {
+      "path": "outputs\\qualitative_review\\e3_v1\\film_conv\\random_01.png",
+      "sha256": "40b1326f2af5fdda1464d7e7bd1d74650ac72a4f346c644003c9eebffc79d94c",
+      "drawn_width_points": 441.9889502762431,
+      "drawn_height_points": 625.0
+    },
+    {
+      "path": "outputs\\qualitative_review\\e3_v1\\film_conv\\random_02.png",
+      "sha256": "7ff95bbb807822d0c396be4402ef449bd31a4a148cf26058a888ecbc830376d1",
+      "drawn_width_points": 441.9889502762431,
+      "drawn_height_points": 625.0
+    },
+    {
+      "path": "outputs\\qualitative_review\\e3_v1\\query_token\\worst_01.png",
+      "sha256": "b2a537555c6bfbfb1aadba90c6ec178d334de1c3c8f2992d3fadac9079621cc6",
+      "drawn_width_points": 441.9889502762431,
+      "drawn_height_points": 625.0
+    },
+    {
+      "path": "outputs\\qualitative_review\\e3_v1\\film_conv\\worst_01.png",
+      "sha256": "5e3f47f0b3035202210174768b58bc907014cfbe0c7539fced4276f679cd3531",
+      "drawn_width_points": 441.9889502762431,
+      "drawn_height_points": 625.0
+    },
+    {
+      "path": "outputs\\orbit_review\\e4_media_975549\\orbit_psnr.png",
+      "sha256": "9279095a09015ec03df2bf134f5c716d75cbd91134fa5042216e9f7bb5184ce8",
+      "drawn_width_points": 507.27559055118115,
+      "drawn_height_points": 281.819772528434
+    },
+    {
+      "path": "outputs\\optional_review\\validation_eval_979252\\mean_error_comparison.png",
+      "sha256": "22b47289fe8627c960cf6c1f6468b16e49b88e15c0ff575c16ca44309d574ca1",
+      "drawn_width_points": 507.27559055118115,
+      "drawn_height_points": 194.5377264735112
+    },
+    {
+      "path": "outputs\\optional_review\\validation_eval_979252\\largest_grid_excess.png",
+      "sha256": "2826537af82dd3aafbb24cd21ae2039f76fe688d26b6d758ed01e8947fb832d4",
+      "drawn_width_points": 507.27559055118115,
+      "drawn_height_points": 493.5654394552033
+    }
+  ],
+  "tables": 23,
+  "display_equations": 8,
+  "table_of_contents": [
+    {
+      "level": 0,
+      "title": "Overview",
+      "page": 1
+    },
+    {
+      "level": 0,
+      "title": "Part 1: Generate the data",
+      "page": 3
+    },
+    {
+      "level": 1,
+      "title": "1.1 Fixed scene",
+      "page": 3
+    },
+    {
+      "level": 1,
+      "title": "1.2 Generator and parameter sampling",
+      "page": 3
+    },
+    {
+      "level": 1,
+      "title": "1.3 JSON records and deterministic generation",
+      "page": 4
+    },
+    {
+      "level": 1,
+      "title": "1.4 Calibration history",
+      "page": 4
+    },
+    {
+      "level": 1,
+      "title": "1.5 Final dataset: statistics, distributions and reproducibility",
+      "page": 6
+    },
+    {
+      "level": 1,
+      "title": "1.6 Part 1 outcome",
+      "page": 8
+    },
+    {
+      "level": 0,
+      "title": "Part 2: Train the neural renderer",
+      "page": 9
+    },
+    {
+      "level": 1,
+      "title": "2.1 Input encoding",
+      "page": 9
+    },
+    {
+      "level": 1,
+      "title": "2.2 Data pipeline",
+      "page": 9
+    },
+    {
+      "level": 1,
+      "title": "2.3 Model architectures",
+      "page": 9
+    },
+    {
+      "level": 2,
+      "title": "Model 1: required query-token transformer",
+      "page": 10
+    },
+    {
+      "level": 2,
+      "title": "Model 2: FiLM convolutional decoder",
+      "page": 10
+    },
+    {
+      "level": 1,
+      "title": "2.4 Training settings and process",
+      "page": 11
+    },
+    {
+      "level": 1,
+      "title": "2.5 Evaluation results",
+      "page": 12
+    },
+    {
+      "level": 2,
+      "title": "E1: Test metrics and trivial predictors",
+      "page": 12
+    },
+    {
+      "level": 2,
+      "title": "E2: Results by light count",
+      "page": 12
+    },
+    {
+      "level": 2,
+      "title": "E3: Qualitative comparison and failure cases",
+      "page": 13
+    },
+    {
+      "level": 2,
+      "title": "E4: Camera-orbit video, PSNR and temporal error",
+      "page": 20
+    },
+    {
+      "level": 2,
+      "title": "E5: OOD generalization",
+      "page": 21
+    },
+    {
+      "level": 2,
+      "title": "E6: Light-slot permutation",
+      "page": 21
+    },
+    {
+      "level": 2,
+      "title": "E7: Inference speed versus Cycles",
+      "page": 22
+    },
+    {
+      "level": 1,
+      "title": "2.6 Discussion and deliverables",
+      "page": 22
+    },
+    {
+      "level": 0,
+      "title": "Optional task: Remove artifacts",
+      "page": 23
+    },
+    {
+      "level": 1,
+      "title": "Motivation and method",
+      "page": 23
+    },
+    {
+      "level": 1,
+      "title": "Training and selection",
+      "page": 23
+    },
+    {
+      "level": 1,
+      "title": "Validation results and visual review",
+      "page": 24
+    },
+    {
+      "level": 1,
+      "title": "Outcome and limitations",
+      "page": 26
+    },
+    {
+      "level": 0,
+      "title": "Evidence and reproducibility index",
+      "page": 27
+    }
+  ],
+  "body_alignment": "justified",
+  "downloads": false,
+  "installations": false,
+  "files": {
+    "film_conv_orbit.mp4": {
+      "bytes": 2047985,
+      "sha256": "37fcbe96774ae87e4d0bfa9ed858392df7c5d345d32b75cea33bf70f3ba3d563"
+    },
+    "query_token_orbit.mp4": {
+      "bytes": 1893158,
+      "sha256": "6b2b723385afc084456695b257c44c3a8836ba7b965b00da990aa84d9c66f2bc"
+    },
+    "REPORT.pdf": {
+      "bytes": 4556163,
+      "sha256": "0e7ff28250191a5e03b08dacb3ef0e8ba738f8a7835c0f35f812aecf70cf066e"
+    }
+  }
+}
