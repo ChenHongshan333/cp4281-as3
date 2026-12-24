@@ -34,7 +34,6 @@ This project learns to replace a path tracer for one fixed scene. Given camera, 
   - [Part 1: Generate the data](#part-1-generate-the-data)
   - [Part 2: Train the neural renderer](#part-2-train-the-neural-renderer)
   - [Optional tasks: Remove artifacts](#optional-tasks-remove-artifacts)
-  - [Submission](#submission)
 
 ## Highlights
 
@@ -536,11 +535,3 @@ sbatch --job-name=as3_refeval --partition=gpu --gres=gpu:a100-40:1 \
 ```
 
 No further tuning followed this result. Original models, data, E1-E7 and E4 videos remain unchanged; the optional attempt is not evidence of successful artifact removal or unseen-split improvement.
-
-### Submission
-
-**Deadline:** October 19, 2026, 23:59, according to the assignment.
-
-Submit the three files in [as3_submission/](as3_submission/): **REPORT.pdf**, **query_token_orbit.mp4** and **film_conv_orbit.mp4**. The 27-page PDF has a clickable, paginated contents page, justified body text, all ten figures embedded, Part 1 evidence, Part 2 architecture/training/E1-E7 and the honestly documented optional attempt. Page rendering, text bounds, section coverage, image pixels and video hashes passed local checks; see [package verification](report/submission_package_check.json). [REPORT.md](REPORT.md) remains the editable source, with reproduction commands in this README. This package was submitted.
-
-Do not submit dataset images. The handout does not request code/checkpoint uploads or specify report format, page limit or ZIP layout. [Current report-content check](report/report_requirement_check.md); [pre-draft evidence inventory](report/submission_readiness.md).
