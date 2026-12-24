@@ -1,6 +1,6 @@
 <h1 align="center">Neural Rendering: Replacing a Path Tracer for One Scene</h1>
 
-<p align="center"><b>NUS CP4281 · Assignment 3</b> · AY2026/27 Semester 1</p>
+<p align="center"><b>CP4281 (AI for Graphics, AY2026/27 Semester 1) Assignment 3</b></p>
 
 <p align="center">
   <a href="as3_submission/REPORT.pdf"><img alt="Report (PDF)" src="https://img.shields.io/badge/Report-PDF-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white"></a>
