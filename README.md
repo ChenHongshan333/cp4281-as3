@@ -1,8 +1,6 @@
-<h1 align="center">A Neural Renderer for One Scene</h1>
+<h1 align="center">Neural Rendering: Replacing a Path Tracer for One Scene</h1>
 
-<p align="center">
-  <img src="docs/banner.svg" alt="NUS CP4281 Assignment 3: A Neural Renderer for One Scene" width="100%">
-</p>
+<p align="center"><b>NUS CP4281 · Assignment 3</b> · AY2026/27 Semester 1</p>
 
 <p align="center">
   <a href="as3_submission/REPORT.pdf"><img alt="Report (PDF)" src="https://img.shields.io/badge/Report-PDF-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white"></a>
@@ -18,16 +16,25 @@
   <img alt="LPIPS" src="https://img.shields.io/badge/LPIPS-VGG-555555?style=flat-square">
 </p>
 
-This project learns to replace a path tracer for one fixed scene. Given camera, lighting and material parameters, a neural network produces the image of a Stanford dragon that Blender Cycles would render. A reproducible pipeline generated 12,500 calibrated image/parameter pairs. Two renderers were then trained and evaluated on held-out, out-of-distribution and orbit tests.
-
-## Demo
-
 <p align="center">
   <img src="docs/demo/orbit_comparison.gif" alt="Camera orbit: ground truth, prediction and error for both models" width="85%">
 </p>
 <p align="center"><sub>Prescribed 96-frame camera orbit. Each row shows Cycles ground truth, the network prediction and the absolute error (×4).<br>
 Top: query-token transformer · Bottom: FiLM convolutional decoder &nbsp;·&nbsp;
 <a href="as3_submission/query_token_orbit.mp4">▶ Transformer video</a> · <a href="as3_submission/film_conv_orbit.mp4">▶ FiLM video</a></sub></p>
+
+This project learns to replace a path tracer for one fixed scene. Given camera, lighting and material parameters, a neural network produces the image of a Stanford dragon that Blender Cycles would render. A reproducible pipeline generated 12,500 calibrated image/parameter pairs. Two renderers were then trained and evaluated on held-out, out-of-distribution and orbit tests.
+
+## Contents
+
+- [Highlights](#highlights)
+- [Report](#report)
+- [Reproduction guide](#reproduction-guide)
+  - [0. Setup](#0-setup)
+  - [Part 1: Generate the data](#part-1-generate-the-data)
+  - [Part 2: Train the neural renderer](#part-2-train-the-neural-renderer)
+  - [Optional tasks: Remove artifacts](#optional-tasks-remove-artifacts)
+  - [Submission](#submission)
 
 ## Highlights
 
