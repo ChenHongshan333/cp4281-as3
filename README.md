@@ -30,7 +30,7 @@ This project learns to replace a path tracer for one fixed scene. Given camera, 
 - [Highlights](#highlights)
 - [Report](#report)
 - [Reproduction guide](#reproduction-guide)
-  - [0. Setup](#0-setup)
+  - [Setup](#setup)
   - [Part 1: Generate the data](#part-1-generate-the-data)
   - [Part 2: Train the neural renderer](#part-2-train-the-neural-renderer)
   - [Optional tasks: Remove artifacts](#optional-tasks-remove-artifacts)
@@ -61,7 +61,7 @@ This section is the original project log, with the commands for every stage. See
 
 **Status:** complete and submitted on 19 October 2026. The optional residual-refiner attempt is documented with mixed validation results; successful artifact removal is not claimed.
 
-### 0. Setup
+### Setup
 
 Rendering and training run on the NUS SoC cluster; local Windows is used for development and reviewing results.
 
