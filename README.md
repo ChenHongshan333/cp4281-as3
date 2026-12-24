@@ -1,11 +1,60 @@
-# Assignment 3: A Neural Renderer for One Scene
+<h1 align="center">A Neural Renderer for One Scene</h1>
 
-Render a fixed Stanford dragon scene with Blender, then train two neural renderers.
-See [assignment3.md](assignment3.md) for the full specification.
+<p align="center">
+  <img src="docs/banner.svg" alt="NUS CP4281 Assignment 3: A Neural Renderer for One Scene" width="100%">
+</p>
 
-**Status (2026-10-19):** Part 1, both formal training runs and E1-E7 are complete. The optional residual-refiner attempt is documented with mixed validation results; successful artifact removal is not claimed. The full [report](REPORT.md) passed the [assignment-content check](report/report_requirement_check.md); required figures and reviewed E4 videos are available. Final export/formatting and submission remain pending.
+<p align="center">
+  <a href="as3_submission/REPORT.pdf"><img alt="Report (PDF)" src="https://img.shields.io/badge/Report-PDF-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white"></a>
+  <a href="REPORT.md"><img alt="Report (Markdown)" src="https://img.shields.io/badge/Report-Markdown-24292F?style=for-the-badge&logo=markdown&logoColor=white"></a>
+  <a href="as3_submission/query_token_orbit.mp4"><img alt="Demo video" src="https://img.shields.io/badge/Demo-Video-0369A1?style=for-the-badge"></a>
+</p>
 
-## 0. Setup
+<p align="center">
+  <img alt="Python 3.10" src="https://img.shields.io/badge/Python-3.10-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="PyTorch 2.7" src="https://img.shields.io/badge/PyTorch-2.7-EE4C2C?style=flat-square&logo=pytorch&logoColor=white">
+  <img alt="Blender 5.0 Cycles" src="https://img.shields.io/badge/Blender-5.0_Cycles-F5792A?style=flat-square&logo=blender&logoColor=white">
+  <img alt="Slurm A100" src="https://img.shields.io/badge/Slurm-A100-76B900?style=flat-square&logo=nvidia&logoColor=white">
+  <img alt="LPIPS" src="https://img.shields.io/badge/LPIPS-VGG-555555?style=flat-square">
+</p>
+
+This project learns to replace a path tracer for one fixed scene. Given camera, lighting and material parameters, a neural network produces the image of a Stanford dragon that Blender Cycles would render. A reproducible pipeline generated 12,500 calibrated image/parameter pairs. Two renderers were then trained and evaluated on held-out, out-of-distribution and orbit tests.
+
+## Demo
+
+<p align="center">
+  <img src="docs/demo/orbit_comparison.gif" alt="Camera orbit: ground truth, prediction and error for both models" width="85%">
+</p>
+<p align="center"><sub>Prescribed 96-frame camera orbit. Each row shows Cycles ground truth, the network prediction and the absolute error (×4).<br>
+Top: query-token transformer · Bottom: FiLM convolutional decoder &nbsp;·&nbsp;
+<a href="as3_submission/query_token_orbit.mp4">▶ Transformer video</a> · <a href="as3_submission/film_conv_orbit.mp4">▶ FiLM video</a></sub></p>
+
+## Highlights
+
+- **Data generation.** A deterministic Blender/Cycles generator produced 12,500 renders (10,000 train, 1,000 validation, 1,000 test, 500 higher-viewpoint OOD). It includes exposure calibration, JSON records checked by re-rendering (within one 16-bit step), and full dataset statistics.
+- **Two neural renderers.** The required query-token transformer is compared with a FiLM convolutional decoder. FiLM pools the lights as a set, so its output does not depend on light order.
+- **Results.** Both models beat the mean-image and nearest-neighbour baselines. The transformer gives better quality on the test, OOD and orbit splits, and FiLM is faster.
+
+| Model | Test PSNR | Inference (batch 64) | Speed-up vs 128 px Cycles |
+|---|---:|---:|---:|
+| Query-token transformer | **38.44 dB** | 9.5 ms / image | 137× |
+| FiLM conv decoder | 32.33 dB | 1.0 ms / image | 1,254× |
+
+- **Optional: artifact removal.** A residual refiner was tried and is reported honestly. It gave small validation gains, but it did not clearly remove the artifacts.
+
+## Report
+
+The 27-page [report (PDF)](as3_submission/REPORT.pdf) covers the scene and generator, calibration history, dataset statistics and reproducibility (Part 1), the input encoding, both architectures, training and evaluations E1–E7 (Part 2), and the optional refiner. The Markdown source is [REPORT.md](REPORT.md).
+
+---
+
+## Reproduction guide
+
+This section is the original project log, with the commands for every stage. See [assignment3.md](assignment3.md) for the full specification.
+
+**Status:** complete and submitted on 19 October 2026. The optional residual-refiner attempt is documented with mixed validation results; successful artifact removal is not claimed.
+
+### 0. Setup
 
 Rendering and training run on the NUS SoC cluster; local Windows is used for development and reviewing results.
 
@@ -34,11 +83,11 @@ cd /home/h/hongshan/cp4281/as3
 bash cluster/check_cuda.sh
 ```
 
-## Part 1: Generate the data
+### Part 1: Generate the data
 
 **Pipeline:** fixed scene -> deterministic sampling -> smoke test -> exposure calibration -> formal rendering -> JSON re-render checks -> dataset statistics and visual review.
 
-### 1.1 Fixed scene
+#### 1.1 Fixed scene
 
 Implemented in [generate.py](generate.py); frozen settings in [calibration/scene_config.json](calibration/scene_config.json).
 
@@ -47,7 +96,7 @@ Implemented in [generate.py](generate.py); frozen settings in [calibration/scene
 - Perspective camera: 36 mm horizontal sensor, no depth of field. White world background with sampled ambient strength.
 - Cycles CUDA, **512x512**, **128 samples**, adaptive threshold **0.01**, denoising enabled; AgX, exposure 0, opaque **16-bit RGB PNG**.
 
-### 1.2 What to randomize
+#### 1.2 What to randomize
 
 [sampler.py](sampler.py) uses independent uniform draws within these ranges, before camera rejection and light-energy scaling:
 
@@ -67,7 +116,7 @@ Cameras and lights point at the origin with zero roll and remain above the floor
 
 **OOD changes only camera elevation to 60-70 deg**, disjoint from the training range, to test extrapolation to higher viewpoints. Individual light energy has an unconditional possible range of **22.5-180 W**, relevant to later input normalization.
 
-### 1.3 Generator requirements and reproduction
+#### 1.3 Generator requirements and reproduction
 
 The global seed is **4281**. Each sample uses the first eight SHA-256 bytes of `global_seed:split:sample_id` as its random seed. Every PNG has a matching JSON containing camera, world, material and all light parameters, plus config/render settings, mesh hash, geometry and Blender version.
 
@@ -94,7 +143,7 @@ srun --partition=gpu --gres=gpu:a100-40:1 --cpus-per-task=4 --mem=16G --time=00:
   --output-file outputs/manual_rerender/00000979.png --device CUDA
 ```
 
-### 1.4 Pilot runs and exposure calibration
+#### 1.4 Pilot runs and exposure calibration
 
 | Stage | Action and outcome |
 |---|---|
@@ -122,7 +171,7 @@ bash cluster/extend_pilot.sh
 
 Review the results before formal rendering. The existing [calibration/result.json](calibration/result.json) records the completed calibration; [final pilot artifacts](outputs/smoke_review/pilot_final/) preserve statistics and visual-review evidence.
 
-### 1.5 Final dataset and results
+#### 1.5 Final dataset and results
 
 All **12,500 original PNG/JSON pairs** were decoded and checked, with **12,500 distinct deterministic seeds**.
 
@@ -162,7 +211,7 @@ bash cluster/submit_part1_audit.sh
 cat outputs/part1_external_audit/result.json
 ```
 
-### 1.6 Deliverables and saved artifacts
+#### 1.6 Deliverables and saved artifacts
 
 | Artifact | Location |
 |---|---|
@@ -178,11 +227,11 @@ cat outputs/part1_external_audit/result.json
 
 The [Part 1 evidence audit](report/part1_readiness.md) maps every report requirement to saved results and records sampling rationales and calibration history. Standalone analysis passed with Python 3.11.13, NumPy 1.26.4 and OpenImageIO 3.0.9.1, with no Blender process: all 12,500 pairs, 124 parameter distributions, both pilots and five re-renders passed. Maximum per-image mean difference from the earlier loader was only `6.17e-9`. No new installation or rendering was needed. The local transcription preserves the user's pasted result; the original result, request and job log remain on the cluster.
 
-Final report formatting and distribution figures remain to be assembled from saved evidence. Raw dataset images must not be submitted.
+The final report assembles the distribution figures from saved evidence. Raw dataset images must not be submitted.
 
-## Part 2: Train the neural renderer
+### Part 2: Train the neural renderer
 
-**Complete:** both models trained for 40,000 updates; all E1-E7 results and E4 media are available. The full [report](REPORT.md) covers both parts and passed the assignment-content check; final export/formatting remains pending.
+**Complete:** both models trained for 40,000 updates; all E1-E7 results and E4 media are available. The full [report](REPORT.md) covers both parts and passed the assignment-content check; the exported PDF is in [as3_submission/](as3_submission/).
 
 **Pipeline:** fixed 62-D encoding -> one-time 128px cache -> two independent training runs -> validation-selected EMA checkpoints -> E1-E7 evaluation -> report and videos.
 
@@ -197,7 +246,7 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 
 Training/evaluation use existing Python 3.10.20, PyTorch 2.7.0+cu128, torchvision 0.22.0+cu128, LPIPS 0.1.4 and NumPy 2.1.2. LPIPS-VGG uses the verified local VGG16 backbone in `.cache-training/torch/hub/checkpoints/` and the calibration weights bundled with LPIPS; no automatic downloads. Cache construction uses the separate Blender-bundled Python 3.11.13 with NumPy 1.26.4 / OpenImageIO 3.0.9.1, outside Blender.
 
-### 2.1 Input encoding
+#### 2.1 Input encoding
 
 [encoding.py](encoding.py) returns float32 `(62,)`: camera/global values (10) plus four light slots (13 each). Constants come from the frozen training ranges and are identical for every split.
 
@@ -213,7 +262,7 @@ Actual light power is `Uniform(45,180)/sqrt(light_count)`, so 45 W is not its gl
 
 All 12,500 records passed shape, active-count, finite-value and range checks; quaternion sign and zero-padding behavior are unit-tested. Full cache construction below also runs the encoding tests.
 
-### 2.2 Data pipeline
+#### 2.2 Data pipeline
 
 [preprocessing.py](preprocessing.py) reads native 512px uint16 RGB with OpenImageIO, averages each 4x4 area in uint64, then quantizes once to uint8 at 128px. It applies no extra gamma/color transform, orientation change or augmentation. The same preprocessing is used for E4. Debugging uses 64px.
 
@@ -228,7 +277,7 @@ sbatch --job-name=as3_cache --partition=normal --cpus-per-task=2 \
 cat outputs/cache_build/result_JOBID.json
 ```
 
-### 2.3 Models
+#### 2.3 Models
 
 Both models map one 62-D input to a deterministic **3 x 128 x 128** RGB image in one forward pass, with sigmoid output and no dropout.
 
@@ -243,7 +292,7 @@ Both models map one 62-D input to a deterministic **3 x 128 x 128** RGB image in
 
 Model 2 uses spatial convolutions to share information across neighboring output pixels and FiLM to condition features on the scene. Masked light pooling removes dependence on slot order mathematically, subject to floating-point rounding. These are design motivations; no controlled ablation established that they remove quilting or explain all accuracy differences. Synthetic forward/backward checks passed in float32 and bfloat16 for both models; checkpoint recovery was checked at 64px.
 
-### 2.4 Training
+#### 2.4 Training
 
 The models trained from fresh initialization in **separate Slurm jobs**, using only train/validation caches. Resource profiling selected micro-batch 64 for both; effective batch remained 64. [Frozen configs](training/configs/), [training/recovery details](training/README.md).
 
@@ -275,13 +324,13 @@ cat checkpoints/{query_token,film_conv}_v1/last_invocation.json
 # Use --model film_conv for the other model.
 ```
 
-### 2.5 Evaluation
+#### 2.5 Evaluation
 
 All E1-E7 evaluations use the **same validation-selected EMA checkpoints**. Quality inference is float32, batch 8, eval/inference mode, deterministic algorithms, TF32 disabled and automatic SDPA. Targets are cached uint8 / 255; predictions remain unquantized float32.
 
 PSNR uses float64 RGB MSE per image, then averages image PSNRs; MSE floor 1e-12 caps identity at 120 dB. SSIM uses an 11x11 Gaussian window, sigma 1.5, population covariance and data range 1, averaged over RGB. LPIPS is raw VGG v0.1 distance on [-1,1], without the training multiplier. Baselines use the mean of all training images and the nearest training sample by Euclidean distance in the fixed 62-D encoding. [Metric implementation](evaluation/metrics.py), [detailed protocols](evaluation/README.md).
 
-#### E1: Metrics and baselines
+##### E1: Metrics and baselines
 
 | Split | Predictor | PSNR (dB) | SSIM | LPIPS |
 |---|---|---:|---:|---:|
@@ -305,7 +354,7 @@ sbatch --job-name=as3_e125 --partition=gpu --gres=gpu:a100-40:1 \
   --wrap="$CP4281_PYTHON -B -s -u cluster/evaluate_metrics.py"
 ```
 
-#### E2: Light count
+##### E2: Light count
 
 | Test lights | Count | Model | PSNR (dB) | SSIM | LPIPS |
 |---|---:|---|---:|---:|---:|
@@ -320,7 +369,7 @@ sbatch --job-name=as3_e125 --partition=gpu --gres=gpu:a100-40:1 \
 
 Query-token leads on every light-count group; both models beat the baselines on all three group metrics. Overall results match count-weighted group means. FiLM accuracy is not monotonic in light count; these observational groups do not isolate a causal light-count effect. [All groups/baselines, including OOD](report/evaluation_light_counts_971300.reported.csv).
 
-#### E3: Qualitative results
+##### E3: Qualitative results
 
 Each model has **8 common random test samples and its 4 lowest-PSNR samples**, displayed as truth / prediction / clipped absolute error x4. Random IDs: 734, 61, 34, 405, 119, 621, 367, 995. Worst IDs: query-token 657/519/526/923; FiLM 858/830/514/58. Selection was fixed from saved E1 scores; figures required no new inference.
 
@@ -335,7 +384,7 @@ sbatch --job-name=as3_e3 --partition=normal --cpus-per-task=2 \
 
 <a id="e43-orbit-plot-and-videos-complete"></a>
 
-#### E4: Orbit video
+##### E4: Orbit video
 
 Use the **first two-light test sample, ID 1**, keeping its lights/order, ambient and roughness. Render 96 frames at azimuth `i*3.75` degrees (0-356.25), radius **4.1**, elevation **31 degrees**, height **2.111656**, focal length **45 mm**, origin-facing with zero roll. All cameras passed framing checks. Ground truth uses frozen 512px Cycles settings and the same native-RGB16 area preprocessing as the cache.
 
@@ -366,11 +415,11 @@ sbatch --job-name=as3_orbit_media --partition=normal --cpus-per-task=2 \
   --wrap="$CP4281_PYTHON -B -s -u cluster/make_orbit_media.py"
 ```
 
-#### E5: OOD
+##### E5: OOD
 
 The E1 table places full OOD metrics beside test results. Only the camera-elevation proposal shifts from **12-50 to 60-70 degrees**; encoding constants/checkpoints are unchanged. Query-token PSNR drops **5.385196 dB**, FiLM **4.368351 dB**. Query-token retains better absolute OOD scores on every metric despite the larger PSNR drop. OOD light-count groups contain 105/128/134/133 images. No OOD-based tuning was performed.
 
-#### E6: Light permutation
+##### E6: Light permutation
 
 Reverse only active light slots on all **746 test samples with at least two lights**; keep empty slots and other inputs unchanged.
 
@@ -388,7 +437,7 @@ sbatch --job-name=as3_perm --partition=gpu --gres=gpu:a100-40:1 \
   --wrap="$CP4281_PYTHON -B -s -u cluster/evaluate_permutation.py"
 ```
 
-#### E7: Speed
+##### E7: Speed
 
 Measured on the **same xgph12 A100 80GB MIG 3g.40gb** allocation identity, with approximately 40 GB usable memory, driver 580.178.04 and CUDA 12.8. Network inference is float32: 20 warmups, 100 synchronized measurements per case. Primary latency is mean wall time per image, excluding loading, transfers, encoding, IO and metrics. Batched times are divided by 64 once.
 
@@ -415,7 +464,7 @@ sbatch --job-name=as3_cycles --partition=gpu --nodelist=xgph12 --gres=gpu:a100-4
 
 The preserved orbit supervisor also checks the completed E7.1 record. These commands reproduce stages within the recorded project, with its existing manifests and pinned result IDs; they are not a portable launcher for a new experiment. Repeated test forwards for E4/E6/speed do not select or tune checkpoints.
 
-### 2.6 Deliverables and saved artifacts
+#### 2.6 Deliverables and saved artifacts
 
 | Artifact | Location |
 |---|---|
@@ -430,7 +479,7 @@ The preserved orbit supervisor also checks the completed E7.1 record. These comm
 
 The full [REPORT.md](REPORT.md) follows assignment sections 1.1-1.6 and 2.1-2.6, including model 2's rationale, both training settings/processes and E1-E7 comparisons. It embeds the final pilot sheet, all six E3 pages, the orbit PSNR plot and the optional before/after evidence. Tables were checked against saved JSON/CSV records; validation, test, OOD and orbit results are distinguished. Diagnostic/profile losses and timings are not formal quality or E7 results. The [pre-draft submission checklist](report/submission_readiness.md) maps requirements to source evidence.
 
-## Optional tasks: Remove artifacts
+### Optional tasks: Remove artifacts
 
 **Completed attempt; successful artifact removal was not demonstrated.** A frozen query-token renderer plus a small residual CNN gave modest validation PSNR/LPIPS/L1 gains, a slight SSIM decrease and larger absolute residual-gradient errors. Grid structure remained visible. The [report](REPORT.md) documents this mixed result separately from mandatory E1-E7; no optional test/OOD evaluation or higher-resolution experiment was performed.
 
@@ -481,10 +530,10 @@ sbatch --job-name=as3_refeval --partition=gpu --gres=gpu:a100-40:1 \
 
 No further tuning followed this result. Original models, data, E1-E7 and E4 videos remain unchanged; the optional attempt is not evidence of successful artifact removal or unseen-split improvement.
 
-## Submission
+### Submission
 
 **Deadline:** October 19, 2026, 23:59, according to the assignment.
 
-Submit the three files in [as3_submission/](as3_submission/): **REPORT.pdf**, **query_token_orbit.mp4** and **film_conv_orbit.mp4**. The 27-page PDF has a clickable, paginated contents page, justified body text, all ten figures embedded, Part 1 evidence, Part 2 architecture/training/E1-E7 and the honestly documented optional attempt. Page rendering, text bounds, section coverage, image pixels and video hashes passed local checks; see [package verification](report/submission_package_check.json). [REPORT.md](REPORT.md) remains the editable source, with reproduction commands in this README. The folder is prepared; actual upload is not recorded.
+Submit the three files in [as3_submission/](as3_submission/): **REPORT.pdf**, **query_token_orbit.mp4** and **film_conv_orbit.mp4**. The 27-page PDF has a clickable, paginated contents page, justified body text, all ten figures embedded, Part 1 evidence, Part 2 architecture/training/E1-E7 and the honestly documented optional attempt. Page rendering, text bounds, section coverage, image pixels and video hashes passed local checks; see [package verification](report/submission_package_check.json). [REPORT.md](REPORT.md) remains the editable source, with reproduction commands in this README. This package was submitted.
 
 Do not submit dataset images. The handout does not request code/checkpoint uploads or specify report format, page limit or ZIP layout. [Current report-content check](report/report_requirement_check.md); [pre-draft evidence inventory](report/submission_readiness.md).
